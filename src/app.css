@@ -1,0 +1,50 @@
+/* Tuşla — temel stil. Temalar yalnızca bu değişkenleri değiştirir. */
+:root {
+	--bg: #16181d;
+	--surface: #1e2128;
+	--text: #e6e1d6;
+	--text-dim: #6b7080;
+	--accent: #f2b84b;
+	--error: #ef6f6c;
+	--font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+	--radius: 10px;
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) {
+		--bg: #f6f3ec;
+		--surface: #ebe6db;
+		--text: #2b2a28;
+		--text-dim: #8c877c;
+		--accent: #c97f0e;
+		--error: #c4403d;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	min-height: 100%;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-ui);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}
