@@ -173,14 +173,35 @@ export function sanitizeSettings(input: unknown): Settings {
 	return out;
 }
 
-/** localStorage'daki ham metni çözümler; null / bozuk JSON → varsayılanlar. */
+/**
+ * Kayıtlı ayarların şema sürümü (`v`). Sürümsüz veri Faz 2 öncesidir.
+ * v2: eski varsayılan tema 'gece' yeni varsayılan 'grafit'e taşınır (bir kez).
+ */
+export const SETTINGS_VERSION = 2;
+
+/** Eski sürüm kayıtlarını günceller (saf). Girdi değiştirilmez. */
+export function migrateSettings(input: unknown): unknown {
+	if (!isRecord(input)) return input;
+	const v = typeof input.v === 'number' && Number.isFinite(input.v) ? input.v : 1;
+	if (v >= SETTINGS_VERSION) return input;
+	const out: Record<string, unknown> = { ...input, v: SETTINGS_VERSION };
+	if (v < 2 && out.theme === 'gece') out.theme = DEFAULT_SETTINGS.theme;
+	return out;
+}
+
+/** localStorage'daki ham metni çözümler (gerekirse taşır); null / bozuk JSON → varsayılanlar. */
 export function parseSettings(raw: string | null | undefined): Settings {
 	if (!raw) return defaults();
 	try {
-		return sanitizeSettings(JSON.parse(raw));
+		return sanitizeSettings(migrateSettings(JSON.parse(raw)));
 	} catch {
 		return defaults();
 	}
+}
+
+/** Depoya yazılacak metin: ayarlar + şema sürümü. */
+export function serializeSettings(s: Settings): string {
+	return JSON.stringify({ ...s, v: SETTINGS_VERSION });
 }
 
 function readStorage(): string | null {
@@ -193,7 +214,8 @@ function readStorage(): string | null {
 
 function writeStorage(s: Settings): void {
 	try {
-		if (typeof window !== 'undefined') window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+		if (typeof window !== 'undefined')
+			window.localStorage.setItem(SETTINGS_KEY, serializeSettings(s));
 	} catch {
 		/* gizli pencere / kota dolu: yok say */
 	}

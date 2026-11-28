@@ -11,12 +11,12 @@
 		type TestResult
 	} from '#lib/engine/index.ts';
 	import { loadQuotes, loadWords } from '#lib/data/loader.ts';
-	import { settings, testConfigFrom } from '#lib/stores/settings.svelte.ts';
+	import { resolvedLayout, settings, testConfigFrom } from '#lib/stores/settings.svelte.ts';
 	import { averageWpm, getPersonalBest, saveResult } from '#lib/stores/history.ts';
 	import { getKeyAggregate, recordResultStats } from '#lib/stores/keystats.ts';
 	import { dueWords, recordMissed, reviewOutcome, reviewOutcomes } from '#lib/stores/missed.ts';
 	import { addKeySample } from '#lib/stores/layout-detect.svelte.ts';
-	import { on } from '#lib/stores/events.ts';
+	import { emit, on } from '#lib/stores/events.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { playError, playKey, type KeyVariant } from '#lib/audio/sounds.ts';
 	import { getT, langFromParam } from '#lib/i18n/index.ts';
@@ -24,7 +24,14 @@
 	import WordsView from './WordsView.svelte';
 	import LiveStats from './LiveStats.svelte';
 	import ResultScreen from './ResultScreen.svelte';
+	import ReplayPlayer from './ReplayPlayer.svelte';
+	import SharePanel from './SharePanel.svelte';
+	import KeysPanel from './KeysPanel.svelte';
+	import LiveKeyboard from '#lib/components/keyboard/LiveKeyboard.svelte';
+	import LayoutSuggest from '#lib/components/keyboard/LayoutSuggest.svelte';
+	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import {
+		EDITABLE_SELECTOR,
 		charsPerMs,
 		comparePb,
 		configKey,
@@ -295,6 +302,7 @@
 			if (valid) {
 				await saveResult(r);
 				if (my === token) saved = typeof indexedDB !== 'undefined';
+				emit('result-saved');
 				await recordAnalysis(r);
 			}
 			if (my === token && track) pb = comparePb(r, prev);
@@ -336,10 +344,7 @@
 			started,
 			zen: cfg?.mode === 'zen',
 			onNextButton: !!ae?.hasAttribute('data-next-test'),
-			inEditable:
-				other &&
-				(!!ae.closest('dialog') ||
-					ae.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')),
+			inEditable: other && (!!ae.closest('dialog') || ae.matches(EDITABLE_SELECTOR)),
 			onControl: other && !!ae.closest('a[href], button, summary, select, [role="button"]'),
 			paletteOpen: ui.paletteOpen,
 			resultLocked: phase === 'result' && performance.now() < resultLockUntil
@@ -406,6 +411,15 @@
 		return pacePosition(lengths, charsPerMs(paceWpm) * elapsedMs);
 	});
 
+	// Ekran klavyesi: sıradaki karakter (aktif kelimenin sıradaki harfi ya da boşluk).
+	const nextChar = $derived.by(() => {
+		if (phase !== 'test' || cfg?.mode === 'zen') return null;
+		const w = views[index];
+		if (!w) return null;
+		const len = lengths[index] ?? 0;
+		return w.typedLen < len ? (w.letters[w.typedLen]?.ch ?? null) : ' ';
+	});
+
 	const overlay = $derived(phase === 'test' && !focused && !busy);
 
 	const hints = $derived.by(() => {
@@ -430,12 +444,19 @@
 </script>
 
 <svelte:window onkeydown={onWindowKey} onmousemove={onMouseMove} />
+<LayoutSuggest {lang} />
 
 <div class="typing-test" class:typing>
 	<ModeBar bind:this={modeBar} {t} hidden={typing} />
 
 	{#if phase === 'result' && result}
-		<ResultScreen {t} {result} {pb} {invalid} {saved} onnext={restart} onrepeat={repeat} />
+		<!-- Kod parçacıklarında daraltma kaybolmasın diye sonuç sabitlenir. -->
+		{@const res = result}
+		<ResultScreen {t} result={res} {pb} {invalid} {saved} onnext={restart} onrepeat={repeat}>
+			{#snippet keys()}<KeysPanel {t} result={res} {lang} />{/snippet}
+			{#snippet replay()}<ReplayPlayer {t} result={res} />{/snippet}
+			{#snippet share()}<SharePanel {t} result={res} {lang} />{/snippet}
+		</ResultScreen>
 	{:else}
 		<div class="stage">
 			<div class="meta">
@@ -550,6 +571,17 @@
 					</svg>
 				</button>
 			</div>
+
+			{#if settings.showKeyboard && (phase === 'test' || phase === 'loading')}
+				<div class="live-kb">
+					<LiveKeyboard
+						layout={resolvedLayout(settings, layoutDetect.detected)}
+						next={nextChar}
+						{lang}
+						compact
+					/>
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -730,6 +762,17 @@
 
 	.typing .below {
 		opacity: 0;
+	}
+
+	/* Ekran klavyesi yalnızca ince işaretçili ve geniş ekranlarda. */
+	.live-kb {
+		padding-top: var(--sp-2);
+	}
+
+	@media (pointer: coarse), (max-width: 640px) {
+		.live-kb {
+			display: none;
+		}
 	}
 
 	.hints {

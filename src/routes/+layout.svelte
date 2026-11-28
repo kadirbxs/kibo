@@ -6,6 +6,7 @@
 	import { applyFont } from '#lib/themes/fonts.ts';
 	import { unlockAudio } from '#lib/audio/sounds.ts';
 	import Toast from '#lib/components/ui/Toast.svelte';
+	import UpdateToast from '#lib/components/layout/UpdateToast.svelte';
 	// Varsayılan yazı tiplerinin (latin) dosyaları: ilk boyamada metin kaymasın diye önceden yüklenir.
 	import uiFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
 	import monoFont from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
@@ -41,3 +42,4 @@
 {@render children()}
 
 <Toast />
+<UpdateToast />

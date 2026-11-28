@@ -1,5 +1,6 @@
 // Basit, tipli olay yolu: bileşenler arası komutlar (komut paleti → test vb.).
-export type EventName = 'restart' | 'repeat' | 'focus-input';
+// result-saved: geçerli bir sonuç geçmişe kaydedildi (günlük hedef göstergesi yenilenir).
+export type EventName = 'restart' | 'repeat' | 'focus-input' | 'result-saved';
 
 type Handler = () => void;
 

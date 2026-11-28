@@ -84,3 +84,28 @@ describe('ayarlar', () => {
 		expect(cfg.seed).toBe(7);
 	});
 });
+
+describe('ayar taşıma (v2)', () => {
+	it("sürümsüz kayıtta eski varsayılan 'gece' teması 'grafit' olur", async () => {
+		const { migrateSettings, SETTINGS_VERSION } = await import('#lib/stores/settings.svelte.ts');
+		expect(parseSettings(JSON.stringify({ theme: 'gece', mode: 'words' })).theme).toBe('grafit');
+		expect(parseSettings(JSON.stringify({ theme: 'gece', mode: 'words' })).mode).toBe('words');
+		expect(migrateSettings({ theme: 'gece' })).toEqual({ theme: 'grafit', v: SETTINGS_VERSION });
+	});
+
+	it('sürümlü kayıtta kullanıcının seçtiği gece teması korunur', () => {
+		expect(parseSettings(JSON.stringify({ theme: 'gece', v: 2 })).theme).toBe('gece');
+	});
+
+	it('sürümsüz kayıtta başka temalar korunur', () => {
+		expect(parseSettings(JSON.stringify({ theme: 'lale' })).theme).toBe('lale');
+	});
+
+	it('kaydedilen metin sürümü içerir ve geri okununca aynı ayarları verir', async () => {
+		const { serializeSettings, SETTINGS_VERSION } = await import('#lib/stores/settings.svelte.ts');
+		const s = { ...DEFAULT_SETTINGS, theme: 'gece' };
+		const raw = serializeSettings(s as never);
+		expect(JSON.parse(raw).v).toBe(SETTINGS_VERSION);
+		expect(parseSettings(raw)).toEqual(s);
+	});
+});

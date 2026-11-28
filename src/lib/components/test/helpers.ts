@@ -220,6 +220,14 @@ export function testTypeLabel(cfg: TestConfig, t: Dict): string {
 	return parts.join(' · ');
 }
 
+/**
+ * Odaktayken klavye kısayollarının devre dışı kaldığı alanlar (tuşlar onlara aittir).
+ * Tüm `input` türleri dahil: örn. tekrar oynatıcısının zaman çubuğu (range) ok ve boşluk
+ * tuşlarını kendisi kullanır, sonuç ekranının "her tuş yeni test" kuralını tetiklemez.
+ */
+export const EDITABLE_SELECTOR =
+	'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
 export type Shortcut = 'restart' | 'finish' | 'focus' | 'next' | 'swallow' | null;
 
 export interface KeyLike {

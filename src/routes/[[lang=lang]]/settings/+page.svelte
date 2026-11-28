@@ -2,7 +2,9 @@
 	import { onMount } from 'svelte';
 	import { fmt, getT, langFromParam } from '#lib/i18n/index.ts';
 	import { playError, playKey } from '#lib/audio/sounds.ts';
-	import { clearHistory, exportHistory, listResults } from '#lib/stores/history.ts';
+	import { listResults } from '#lib/stores/history.ts';
+	import DataControls from '#lib/components/stats/DataControls.svelte';
+	import GoalSetting from '#lib/components/stats/GoalSetting.svelte';
 	import { resetSettings, settings, type Settings } from '#lib/stores/settings.svelte.ts';
 	import {
 		optionLabel,
@@ -58,27 +60,6 @@
 	function previewSound() {
 		if (settings.sound !== 'off') playKey(settings.sound);
 		else if (settings.errorSound) playError();
-	}
-
-	async function doExport() {
-		const json = await exportHistory();
-		const blob = new Blob([json], { type: 'application/json' });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = `tusla-gecmis-${new Date().toISOString().slice(0, 10)}.json`;
-		document.body.append(a);
-		a.click();
-		a.remove();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
-		status = t.settings.data.exported;
-	}
-
-	async function doClear() {
-		if (!confirm(t.settings.data.clearConfirm)) return;
-		await clearHistory();
-		await refreshCount();
-		status = t.settings.data.cleared;
 	}
 
 	function doReset() {
@@ -269,6 +250,17 @@
 							</div>
 						</div>
 					{/each}
+					{#if group === 'behavior'}
+						<div class="row" id="setting-dailyGoal">
+							<div class="text">
+								<h3 id="setting-dailyGoal-label">{t.goal.title}</h3>
+								<p id="setting-dailyGoal-desc">{t.goal.desc}</p>
+							</div>
+							<div class="control">
+								<GoalSetting {t} labelledby="setting-dailyGoal-label" />
+							</div>
+						</div>
+					{/if}
 				</section>
 			{/each}
 
@@ -283,28 +275,8 @@
 						{fmt(t.settings.data.count, { n: resultCount })}
 					{/if}
 				</p>
-				<div class="row">
-					<div class="text">
-						<h3>{t.settings.data.export}</h3>
-						<p>{t.settings.data.exportDesc}</p>
-					</div>
-					<div class="control">
-						<button type="button" class="keycap sm" onclick={doExport}>
-							{t.settings.data.export}
-						</button>
-					</div>
-				</div>
-				<div class="row">
-					<div class="text">
-						<h3>{t.settings.data.clear}</h3>
-						<p>{t.settings.data.clearDesc}</p>
-					</div>
-					<div class="control">
-						<button type="button" class="keycap sm danger" onclick={doClear}>
-							{t.settings.data.clear}
-						</button>
-					</div>
-				</div>
+				<p class="data-desc">{t.data.desc}</p>
+				<DataControls {t} onchange={refreshCount} />
 				<div class="row">
 					<div class="text">
 						<h3>{t.settings.reset}</h3>
@@ -605,6 +577,13 @@
 
 	.swatch-name::first-letter {
 		text-transform: uppercase;
+	}
+
+	.data-desc {
+		margin: var(--sp-2) 0 0;
+		max-width: 60ch;
+		font-size: var(--fs-sm);
+		color: var(--text-dim);
 	}
 
 	.count {

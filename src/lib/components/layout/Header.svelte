@@ -5,6 +5,7 @@
 	import { href } from '#lib/i18n/links.ts';
 	import { openPalette } from '#lib/stores/ui.svelte.ts';
 	import Logo from './Logo.svelte';
+	import GoalRing from './GoalRing.svelte';
 
 	let { lang, path }: { lang: Language; path: string } = $props();
 
@@ -69,6 +70,7 @@
 	</nav>
 
 	<div class="tools">
+		<GoalRing {lang} />
 		<button
 			type="button"
 			class="keycap quiet sm palette"

@@ -14,7 +14,11 @@
 
 	/** Dil öneki olmayan mevcut yol: '/[[lang=lang]]/settings' → '/settings/'. */
 	const basePath = $derived(
-		(page.route.id ?? '/[[lang=lang]]').replace(/^\/\[\[lang=lang\]\]/, '') + '/'
+		(page.route.id ?? '/[[lang=lang]]')
+			.replace(/^\/\[\[lang=lang\]\]/, '')
+			// Dinamik parametreler (ör. /lessons/[id]) gerçek değerleriyle doldurulur.
+			.replace(/\[(\w+)\]/g, (_, k: string) => (page.params as Record<string, string>)[k] ?? '') +
+			'/'
 	);
 
 	// İstemci tarafı gezinmede de <html lang> doğru kalsın (prerender'ı hooks.server.ts yazar).
