@@ -1,0 +1,276 @@
+{
+	"language": "en",
+	"version": 1,
+	"quotes": [
+		{
+			"id": 1,
+			"text": "To be, or not to be, that is the question.",
+			"source": "William Shakespeare — Hamlet"
+		},
+		{
+			"id": 2,
+			"text": "Brevity is the soul of wit.",
+			"source": "William Shakespeare — Hamlet"
+		},
+		{
+			"id": 3,
+			"text": "The course of true love never did run smooth.",
+			"source": "William Shakespeare — A Midsummer Night's Dream"
+		},
+		{
+			"id": 4,
+			"text": "The fault, dear Brutus, is not in our stars, but in ourselves, that we are underlings.",
+			"source": "William Shakespeare — Julius Caesar"
+		},
+		{
+			"id": 5,
+			"text": "What's in a name? That which we call a rose by any other word would smell as sweet.",
+			"source": "William Shakespeare — Romeo and Juliet"
+		},
+		{
+			"id": 6,
+			"text": "I declare after all there is no enjoyment like reading!",
+			"source": "Jane Austen — Pride and Prejudice"
+		},
+		{
+			"id": 7,
+			"text": "Marley was dead: to begin with. There is no doubt whatever about that.",
+			"source": "Charles Dickens — A Christmas Carol"
+		},
+		{
+			"id": 8,
+			"text": "The truth is rarely pure and never simple.",
+			"source": "Oscar Wilde — The Importance of Being Earnest"
+		},
+		{
+			"id": 9,
+			"text": "We are all in the gutter, but some of us are looking at the stars.",
+			"source": "Oscar Wilde — Lady Windermere's Fan"
+		},
+		{
+			"id": 10,
+			"text": "I can resist everything except temptation.",
+			"source": "Oscar Wilde — Lady Windermere's Fan"
+		},
+		{
+			"id": 11,
+			"text": "All art is quite useless.",
+			"source": "Oscar Wilde — The Picture of Dorian Gray"
+		},
+		{
+			"id": 12,
+			"text": "Early to bed and early to rise, makes a man healthy, wealthy, and wise.",
+			"source": "Benjamin Franklin — Poor Richard's Almanack"
+		},
+		{
+			"id": 13,
+			"text": "A house divided against itself cannot stand.",
+			"source": "Abraham Lincoln — House Divided Speech"
+		},
+		{
+			"id": 14,
+			"text": "The mass of men lead lives of quiet desperation.",
+			"source": "Henry David Thoreau — Walden"
+		},
+		{
+			"id": 15,
+			"text": "To be great is to be misunderstood.",
+			"source": "Ralph Waldo Emerson — Self-Reliance"
+		},
+		{
+			"id": 16,
+			"text": "Trust thyself: every heart vibrates to that iron string.",
+			"source": "Ralph Waldo Emerson — Self-Reliance"
+		},
+		{
+			"id": 17,
+			"text": "I would prefer not to.",
+			"source": "Herman Melville — Bartleby, the Scrivener"
+		},
+		{
+			"id": 18,
+			"text": "All that we see or seem is but a dream within a dream.",
+			"source": "Edgar Allan Poe — A Dream Within a Dream"
+		},
+		{
+			"id": 19,
+			"text": "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)",
+			"source": "Walt Whitman — Song of Myself"
+		},
+		{
+			"id": 20,
+			"text": "Begin at the beginning, and go on till you come to the end: then stop.",
+			"source": "Lewis Carroll — Alice's Adventures in Wonderland"
+		},
+		{
+			"id": 21,
+			"text": "Because I could not stop for Death, he kindly stopped for me.",
+			"source": "Emily Dickinson — Because I could not stop for Death"
+		},
+		{
+			"id": 22,
+			"text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+			"source": "Jane Austen — Pride and Prejudice"
+		},
+		{
+			"id": 23,
+			"text": "This above all: to thine own self be true, and it must follow, as the night the day, thou canst not then be false to any man.",
+			"source": "William Shakespeare — Hamlet"
+		},
+		{
+			"id": 24,
+			"text": "Shall I compare thee to a summer's day? Thou art more lovely and more temperate: rough winds do shake the darling buds of May, and summer's lease hath all too short a date.",
+			"source": "William Shakespeare — Sonnet 18"
+		},
+		{
+			"id": 25,
+			"text": "Friends, Romans, countrymen, lend me your ears; I come to bury Caesar, not to praise him. The evil that men do lives after them; the good is oft interred with their bones.",
+			"source": "William Shakespeare — Julius Caesar"
+		},
+		{
+			"id": 26,
+			"text": "It is a far, far better thing that I do, than I have ever done; it is a far, far better rest that I go to than I have ever known.",
+			"source": "Charles Dickens — A Tale of Two Cities"
+		},
+		{
+			"id": 27,
+			"text": "Whether I shall turn out to be the hero of my own life, or whether that station will be held by anybody else, these pages must show.",
+			"source": "Charles Dickens — David Copperfield"
+		},
+		{
+			"id": 28,
+			"text": "You don't know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain't no matter.",
+			"source": "Mark Twain — Adventures of Huckleberry Finn"
+		},
+		{
+			"id": 29,
+			"text": "There is only one thing in the world worse than being talked about, and that is not being talked about.",
+			"source": "Oscar Wilde — The Picture of Dorian Gray"
+		},
+		{
+			"id": 30,
+			"text": "There is no such thing as a moral or an immoral book. Books are well written, or badly written. That is all.",
+			"source": "Oscar Wilde — The Picture of Dorian Gray"
+		},
+		{
+			"id": 31,
+			"text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+			"source": "Abraham Lincoln — Gettysburg Address"
+		},
+		{
+			"id": 32,
+			"text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+			"source": "Henry David Thoreau — Walden"
+		},
+		{
+			"id": 33,
+			"text": "If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away.",
+			"source": "Henry David Thoreau — Walden"
+		},
+		{
+			"id": 34,
+			"text": "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines.",
+			"source": "Ralph Waldo Emerson — Self-Reliance"
+		},
+		{
+			"id": 35,
+			"text": "I celebrate myself, and sing myself, and what I assume you shall assume, for every atom belonging to me as good belongs to you.",
+			"source": "Walt Whitman — Song of Myself"
+		},
+		{
+			"id": 36,
+			"text": "Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all.",
+			"source": "Emily Dickinson — Hope is the thing with feathers"
+		},
+		{
+			"id": 37,
+			"text": "I wandered lonely as a cloud that floats on high o'er vales and hills, when all at once I saw a crowd, a host, of golden daffodils; beside the lake, beneath the trees, fluttering and dancing in the breeze.",
+			"source": "William Wordsworth — I Wandered Lonely as a Cloud"
+		},
+		{
+			"id": 38,
+			"text": "Tyger Tyger, burning bright, in the forests of the night; what immortal hand or eye, could frame thy fearful symmetry?",
+			"source": "William Blake — The Tyger"
+		},
+		{
+			"id": 39,
+			"text": "True! - nervous - very, very dreadfully nervous I had been and am; but why will you say that I am mad?",
+			"source": "Edgar Allan Poe — The Tell-Tale Heart"
+		},
+		{
+			"id": 40,
+			"text": "A thing of beauty is a joy for ever: its loveliness increases; it will never pass into nothingness.",
+			"source": "John Keats — Endymion"
+		},
+		{
+			"id": 41,
+			"text": "Shall I compare thee to a summer's day? Thou art more lovely and more temperate: rough winds do shake the darling buds of May, and summer's lease hath all too short a date; sometime too hot the eye of heaven shines, and often is his gold complexion dimm'd; and every fair from fair sometime declines, by chance or nature's changing course untrimm'd.",
+			"source": "William Shakespeare — Sonnet 18"
+		},
+		{
+			"id": 42,
+			"text": "Tomorrow, and tomorrow, and tomorrow, creeps in this petty pace from day to day, to the last syllable of recorded time; and all our yesterdays have lighted fools the way to dusty death. Out, out, brief candle! Life's but a walking shadow, a poor player that struts and frets his hour upon the stage and then is heard no more.",
+			"source": "William Shakespeare — Macbeth"
+		},
+		{
+			"id": 43,
+			"text": "All the world's a stage, and all the men and women merely players; they have their exits and their entrances; and one man in his time plays many parts, his acts being seven ages.",
+			"source": "William Shakespeare — As You Like It"
+		},
+		{
+			"id": 44,
+			"text": "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune, or to take arms against a sea of troubles and by opposing end them. To die: to sleep; no more; and by a sleep to say we end the heart-ache and the thousand natural shocks that flesh is heir to.",
+			"source": "William Shakespeare — Hamlet"
+		},
+		{
+			"id": 45,
+			"text": "Let me not to the marriage of true minds admit impediments. Love is not love which alters when it alteration finds, or bends with the remover to remove: O no! it is an ever-fixed mark that looks on tempests and is never shaken; it is the star to every wandering bark, whose worth's unknown, although his height be taken.",
+			"source": "William Shakespeare — Sonnet 116"
+		},
+		{
+			"id": 46,
+			"text": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair.",
+			"source": "Charles Dickens — A Tale of Two Cities"
+		},
+		{
+			"id": 47,
+			"text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.",
+			"source": "Jane Austen — Pride and Prejudice"
+		},
+		{
+			"id": 48,
+			"text": "Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence; and had lived nearly twenty-one years in the world with very little to distress or vex her.",
+			"source": "Jane Austen — Emma"
+		},
+		{
+			"id": 49,
+			"text": "Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live.",
+			"source": "Abraham Lincoln — Gettysburg Address"
+		},
+		{
+			"id": 50,
+			"text": "With malice toward none, with charity for all, with firmness in the right as God gives us to see the right, let us strive on to finish the work we are in, to bind up the nation's wounds, to care for him who shall have borne the battle and for his widow and his orphan, to do all which may achieve and cherish a just and lasting peace among ourselves and with all nations.",
+			"source": "Abraham Lincoln — Second Inaugural Address"
+		},
+		{
+			"id": 51,
+			"text": "Call me Ishmael. Some years ago - never mind how long precisely - having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation.",
+			"source": "Herman Melville — Moby-Dick"
+		},
+		{
+			"id": 52,
+			"text": "Once upon a midnight dreary, while I pondered, weak and weary, over many a quaint and curious volume of forgotten lore - while I nodded, nearly napping, suddenly there came a tapping, as of some one gently rapping, rapping at my chamber door. 'Tis some visitor,' I muttered, 'tapping at my chamber door - only this and nothing more.'",
+			"source": "Edgar Allan Poe — The Raven"
+		},
+		{
+			"id": 53,
+			"text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness. That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed.",
+			"source": "Thomas Jefferson — Declaration of Independence"
+		},
+		{
+			"id": 54,
+			"text": "Our life is frittered away by detail. An honest man has hardly need to count more than his ten fingers, or in extreme cases he may add his ten toes, and lump the rest. Simplicity, simplicity, simplicity! I say, let your affairs be as two or three, and not a hundred or a thousand.",
+			"source": "Henry David Thoreau — Walden"
+		}
+	]
+}

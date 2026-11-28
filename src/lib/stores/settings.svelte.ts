@@ -1,0 +1,221 @@
+// Kullanıcı ayarları — tek kaynak. localStorage `tusla:settings` içinde saklanır.
+// Bozuk / eski / eksik veride alan alan doğrulanır, geçersiz alan varsayılana döner.
+import type {
+	Confidence,
+	Difficulty,
+	Language,
+	Mode,
+	QuoteLength,
+	StopOnError,
+	TestConfig,
+	Wordlist
+} from '#lib/engine/types.ts';
+
+export type FontId = 'jetbrains' | 'roboto' | 'plex' | 'system' | 'lexend';
+export type CaretStyle = 'line' | 'block' | 'underline' | 'outline';
+export type PaceCaret = 'off' | 'pb' | 'average' | 'custom';
+export type SoundPack = 'off' | 'click' | 'soft' | 'typewriter';
+export type QuickRestart = 'tab' | 'esc';
+
+export interface Settings {
+	// — test (TestConfig'in seed hariç alanları) —
+	mode: Mode;
+	language: Language;
+	wordlist: Wordlist;
+	time: number;
+	words: number;
+	quoteLength: QuoteLength;
+	punctuation: boolean;
+	numbers: boolean;
+	difficulty: Difficulty;
+	stopOnError: StopOnError;
+	confidence: Confidence;
+	blind: boolean;
+	asciiTolerant: boolean;
+	customText: string;
+	// — görünüm / davranış —
+	theme: string;
+	font: FontId;
+	/** rem, 1–3 */
+	fontSize: number;
+	caretStyle: CaretStyle;
+	smoothCaret: boolean;
+	liveWpm: boolean;
+	liveAcc: boolean;
+	showProgress: boolean;
+	focusMode: boolean;
+	paceCaret: PaceCaret;
+	paceWpm: number;
+	sound: SoundPack;
+	errorSound: boolean;
+	quickRestart: QuickRestart;
+	showKeyboard: boolean;
+}
+
+export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
+	mode: 'time',
+	language: 'tr',
+	wordlist: '200',
+	time: 30,
+	words: 25,
+	quoteLength: 'medium',
+	punctuation: false,
+	numbers: false,
+	difficulty: 'normal',
+	stopOnError: 'off',
+	confidence: 'off',
+	blind: false,
+	asciiTolerant: false,
+	customText: '',
+	theme: 'gece',
+	font: 'jetbrains',
+	fontSize: 1.5,
+	caretStyle: 'line',
+	smoothCaret: true,
+	liveWpm: true,
+	liveAcc: false,
+	showProgress: true,
+	focusMode: true,
+	paceCaret: 'off',
+	paceWpm: 60,
+	sound: 'off',
+	errorSound: false,
+	quickRestart: 'tab',
+	showKeyboard: false
+});
+
+/** Seçenekli alanların izin verilen değerleri (ayarlar sayfası ve komut paleti de kullanır). */
+export const SETTING_OPTIONS = {
+	mode: ['time', 'words', 'quote', 'zen', 'custom'],
+	language: ['tr', 'en'],
+	wordlist: ['200', '1k'],
+	quoteLength: ['short', 'medium', 'long', 'all'],
+	difficulty: ['normal', 'expert', 'master'],
+	stopOnError: ['off', 'letter', 'word'],
+	confidence: ['off', 'on', 'max'],
+	font: ['jetbrains', 'roboto', 'plex', 'system', 'lexend'],
+	caretStyle: ['line', 'block', 'underline', 'outline'],
+	paceCaret: ['off', 'pb', 'average', 'custom'],
+	sound: ['off', 'click', 'soft', 'typewriter'],
+	quickRestart: ['tab', 'esc']
+} as const satisfies Partial<Record<keyof Settings, readonly string[]>>;
+
+/** Sayısal alanların sınırları. */
+export const SETTING_RANGES = {
+	time: { min: 1, max: 3600, step: 1 },
+	words: { min: 1, max: 1000, step: 1 },
+	fontSize: { min: 1, max: 3, step: 0.125 },
+	paceWpm: { min: 10, max: 300, step: 1 }
+} as const satisfies Partial<Record<keyof Settings, { min: number; max: number; step: number }>>;
+
+/** Hazır süre / kelime seçenekleri (mod çubuğu). */
+export const TIME_PRESETS = [15, 30, 60, 120] as const;
+export const WORD_PRESETS = [10, 25, 50, 100] as const;
+
+export const SETTINGS_KEY = 'tusla:settings';
+const MAX_CUSTOM_TEXT = 20000;
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+	return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** Herhangi bir değeri geçerli bir Settings nesnesine dönüştürür (saf, test edilebilir). */
+export function sanitizeSettings(input: unknown): Settings {
+	const out: Settings = { ...DEFAULT_SETTINGS };
+	if (!isRecord(input)) return out;
+	const rec = out as unknown as Record<string, unknown>;
+
+	for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
+		const value = input[key];
+		if (value === undefined) continue;
+		const def = DEFAULT_SETTINGS[key];
+
+		if (key in SETTING_OPTIONS) {
+			const allowed = SETTING_OPTIONS[key as keyof typeof SETTING_OPTIONS] as readonly string[];
+			if (typeof value === 'string' && allowed.includes(value)) rec[key] = value;
+		} else if (key in SETTING_RANGES) {
+			const r = SETTING_RANGES[key as keyof typeof SETTING_RANGES];
+			if (typeof value === 'number' && Number.isFinite(value)) {
+				rec[key] = Math.min(r.max, Math.max(r.min, value));
+			}
+		} else if (typeof def === 'boolean') {
+			if (typeof value === 'boolean') rec[key] = value;
+		} else if (key === 'customText') {
+			if (typeof value === 'string') rec[key] = value.slice(0, MAX_CUSTOM_TEXT);
+		} else if (key === 'theme') {
+			if (typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value)) rec[key] = value;
+		}
+	}
+	return out;
+}
+
+/** localStorage'daki ham metni çözümler; null / bozuk JSON → varsayılanlar. */
+export function parseSettings(raw: string | null | undefined): Settings {
+	if (!raw) return { ...DEFAULT_SETTINGS };
+	try {
+		return sanitizeSettings(JSON.parse(raw));
+	} catch {
+		return { ...DEFAULT_SETTINGS };
+	}
+}
+
+function readStorage(): string | null {
+	try {
+		return typeof window === 'undefined' ? null : window.localStorage.getItem(SETTINGS_KEY);
+	} catch {
+		return null;
+	}
+}
+
+function writeStorage(s: Settings): void {
+	try {
+		if (typeof window !== 'undefined') window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+	} catch {
+		/* gizli pencere / kota dolu: yok say */
+	}
+}
+
+/** Reaktif ayarlar nesnesi. Alanları doğrudan değiştirin: `settings.mode = 'words'`. */
+export const settings: Settings = $state(parseSettings(readStorage()));
+
+if (typeof window !== 'undefined') {
+	// Her değişiklikte kaydet. Modül düzeyinde kalıcı bir efekt kökü.
+	$effect.root(() => {
+		$effect(() => {
+			writeStorage($state.snapshot(settings) as Settings);
+		});
+	});
+
+	// Başka sekmede değişirse eşitle.
+	window.addEventListener('storage', (e) => {
+		if (e.key !== SETTINGS_KEY) return;
+		Object.assign(settings, parseSettings(e.newValue));
+	});
+}
+
+/** Tüm ayarları varsayılana döndürür. */
+export function resetSettings(): void {
+	Object.assign(settings, { ...DEFAULT_SETTINGS });
+}
+
+/** Ayarlardan motor için TestConfig üretir. customText yalnızca custom modunda taşınır. */
+export function testConfigFrom(s: Settings, seed: number): TestConfig {
+	const cfg: TestConfig = {
+		mode: s.mode,
+		language: s.language,
+		wordlist: s.wordlist,
+		time: s.time,
+		words: s.words,
+		quoteLength: s.quoteLength,
+		punctuation: s.punctuation,
+		numbers: s.numbers,
+		difficulty: s.difficulty,
+		stopOnError: s.stopOnError,
+		confidence: s.confidence,
+		blind: s.blind,
+		asciiTolerant: s.asciiTolerant,
+		seed
+	};
+	if (s.mode === 'custom') cfg.customText = s.customText;
+	return cfg;
+}

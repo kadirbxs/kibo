@@ -1,0 +1,226 @@
+{
+	"language": "tr",
+	"version": 1,
+	"quotes": [
+		{
+			"id": 1,
+			"text": "Yurtta sulh, cihanda sulh.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 2,
+			"text": "Ne mutlu Türküm diyene!",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		},
+		{
+			"id": 3,
+			"text": "Şu Boğaz harbi nedir? Var mı ki dünyada eşi?",
+			"source": "Mehmet Âkif Ersoy — Çanakkale Şehitlerine"
+		},
+		{
+			"id": 4,
+			"text": "Bir insanı sevmekle başlayacak her şey.",
+			"source": "Sait Faik Abasıyanık — Haritada Bir Nokta"
+		},
+		{
+			"id": 5,
+			"text": "Yazmasam deli olacaktım.",
+			"source": "Sait Faik Abasıyanık — Haritada Bir Nokta"
+		},
+		{
+			"id": 6,
+			"text": "Ete kemiğe büründüm, Yunus diye göründüm.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 7,
+			"text": "Sana dün bir tepeden baktım aziz İstanbul!",
+			"source": "Yahya Kemal Beyatlı — Bir Tepeden"
+		},
+		{
+			"id": 8,
+			"text": "Dönülmez akşamın ufkundayız. Vakit çok geç; bu son fasıldır ey ömrüm, nasıl geçersen geç!",
+			"source": "Yahya Kemal Beyatlı — Rindlerin Akşamı"
+		},
+		{
+			"id": 9,
+			"text": "Öğretmenler! Cumhuriyet sizden fikri hür, vicdanı hür, irfanı hür nesiller ister.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 10,
+			"text": "Sanatsız kalan bir milletin hayat damarlarından biri kopmuş olur.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 11,
+			"text": "Gelin tanış olalım, işi kolay kılalım, sevelim sevilelim, dünya kimseye kalmaz.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 12,
+			"text": "İlim ilim bilmektir, ilim kendin bilmektir; sen kendini bilmezsin, ya nice okumaktır.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 13,
+			"text": "Vatanın bağrına düşman dayadı hançerini, yoğimiş kurtaracak bahtı kara maderini.",
+			"source": "Namık Kemal — Vatan Mersiyesi"
+		},
+		{
+			"id": 14,
+			"text": "Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız.",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		},
+		{
+			"id": 15,
+			"text": "Mevcudiyetinin ve istikbalinin yegâne temeli budur. Bu temel, senin en kıymetli hazinendir.",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 16,
+			"text": "İncecikten bir kar yağar, tozar Elif Elif deyi; deli gönül abdal olmuş, gezer Elif Elif deyi.",
+			"source": "Karacaoğlan — Elif"
+		},
+		{
+			"id": 17,
+			"text": "Bu dünyada bir nesneye yanar içim göynür özüm; yiğit iken ölenlere gök ekini biçmiş gibi.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 18,
+			"text": "Ey Türk gençliği! Birinci vazifen, Türk istiklâlini, Türk Cumhuriyetini, ilelebet muhafaza ve müdafaa etmektir.",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 19,
+			"text": "Dünyada her şey için, medeniyet için, hayat için, muvaffakiyet için en hakiki mürşit ilimdir, fendir.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 20,
+			"text": "Hattı müdafaa yoktur, sathı müdafaa vardır. O satıh bütün vatandır. Vatanın her karış toprağı, vatandaşın kanıyla ıslanmadıkça terk olunamaz.",
+			"source": "Mustafa Kemal Atatürk — Nutuk"
+		},
+		{
+			"id": 21,
+			"text": "Benim naçiz vücudum elbet bir gün toprak olacaktır, fakat Türkiye Cumhuriyeti ilelebet payidar kalacaktır.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 22,
+			"text": "Türk Milleti! Kurtuluş Savaşı'na başladığımızın on beşinci yılındayız. Bugün, Cumhuriyetimizin onuncu senesini doldurduğu en büyük bayramdır. Kutlu olsun!",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		},
+		{
+			"id": 23,
+			"text": "Az zamanda çok ve büyük işler yaptık. Bu işlerin en büyüğü, temeli Türk kahramanlığı ve yüksek Türk kültürü olan Türkiye Cumhuriyeti'dir.",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		},
+		{
+			"id": 24,
+			"text": "Ey Türk istikbalinin evlâdı! İşte, bu ahval ve şerait içinde dahi vazifen, Türk istiklâl ve cumhuriyetini kurtarmaktır! Muhtaç olduğun kudret, damarlarındaki asil kanda mevcuttur!",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 25,
+			"text": "Korkma, sönmez bu şafaklarda yüzen al sancak; sönmeden yurdumun üstünde tüten en son ocak. O benim milletimin yıldızıdır, parlayacak; o benimdir, o benim milletimindir ancak.",
+			"source": "Mehmet Âkif Ersoy — İstiklâl Marşı"
+		},
+		{
+			"id": 26,
+			"text": "Çatma, kurban olayım, çehreni ey nazlı hilâl! Kahraman ırkıma bir gül! Ne bu şiddet, bu celâl? Sana olmaz dökülen kanlarımız sonra helâl. Hakkıdır, Hakk'a tapan milletimin istiklâl.",
+			"source": "Mehmet Âkif Ersoy — İstiklâl Marşı"
+		},
+		{
+			"id": 27,
+			"text": "Ben ezelden beridir hür yaşadım, hür yaşarım. Hangi çılgın bana zincir vuracakmış? Şaşarım! Kükremiş sel gibiyim, bendimi çiğner, aşarım. Yırtarım dağları, enginlere sığmam, taşarım.",
+			"source": "Mehmet Âkif Ersoy — İstiklâl Marşı"
+		},
+		{
+			"id": 28,
+			"text": "Artık demir almak günü gelmişse zamandan, meçhule giden bir gemi kalkar bu limandan. Hiç yolcusu yokmuş gibi sessizce alır yol; sallanmaz o kalkışta ne mendil ne de bir kol.",
+			"source": "Yahya Kemal Beyatlı — Sessiz Gemi"
+		},
+		{
+			"id": 29,
+			"text": "Rıhtımda kalanlar bu seyahatle elemli, günlerce siyah ufka bakar gözleri nemli. Biçare gönüller! Ne giden son gemidir bu! Hicranlı hayatın ne de son matemidir bu!",
+			"source": "Yahya Kemal Beyatlı — Sessiz Gemi"
+		},
+		{
+			"id": 30,
+			"text": "Dünyada sevilmiş ve seven nafile bekler; bilmez ki giden sevgililer dönmeyecekler. Birçok gidenin her biri memnun ki yerinden, birçok seneler geçti; dönen yok seferinden.",
+			"source": "Yahya Kemal Beyatlı — Sessiz Gemi"
+		},
+		{
+			"id": 31,
+			"text": "Ağır ağır çıkacaksın bu merdivenlerden, eteklerinde güneş rengi bir yığın yaprak, ve bir zaman bakacaksın semâya ağlayarak... Sular sarardı... yüzün perde perde solmakta, kızıl havaları seyret ki akşam olmakta...",
+			"source": "Ahmet Haşim — Merdiven"
+		},
+		{
+			"id": 32,
+			"text": "Söz ola kese savaşı, söz ola kestire başı, söz ola ağulu aşı bal ile yağ ede bir söz.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 33,
+			"text": "Ben gelmedim dava için, benim işim sevgi için; dostun evi gönüllerdir, gönüller yapmaya geldim.",
+			"source": "Yunus Emre — Divan"
+		},
+		{
+			"id": 34,
+			"text": "Bir millet ki resim yapmaz, bir millet ki heykel yapmaz, bir millet ki fennin icap ettirdiği şeyleri yapmaz; itiraf etmeli ki o milletin tarih huzurunda yeri yoktur.",
+			"source": "Mustafa Kemal Atatürk — Söylevler"
+		},
+		{
+			"id": 35,
+			"text": "Ey Türk gençliği! Birinci vazifen, Türk istiklâlini, Türk Cumhuriyetini, ilelebet muhafaza ve müdafaa etmektir. Mevcudiyetinin ve istikbalinin yegâne temeli budur. Bu temel, senin en kıymetli hazinendir. İstikbalde dahi, seni bu hazineden mahrum etmek isteyecek, dahilî ve haricî bedhahların olacaktır.",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 36,
+			"text": "Bir gün, istiklâl ve cumhuriyeti müdafaa mecburiyetine düşersen, vazifeye atılmak için, içinde bulunacağın vaziyetin imkân ve şeraitini düşünmeyeceksin! Bu imkân ve şerait, çok namüsait bir mahiyette tezahür edebilir. İstiklâl ve cumhuriyetine kastedecek düşmanlar, bütün dünyada emsali görülmemiş bir galibiyetin mümessili olabilirler.",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 37,
+			"text": "Cebren ve hile ile aziz vatanın, bütün kaleleri zapt edilmiş, bütün tersanelerine girilmiş, bütün orduları dağıtılmış ve memleketin her köşesi bilfiil işgal edilmiş olabilir. Bütün bu şeraitten daha elim ve daha vahim olmak üzere, memleketin dahilinde iktidara sahip olanlar gaflet ve dalalet ve hatta hıyanet içinde bulunabilirler.",
+			"source": "Mustafa Kemal Atatürk — Gençliğe Hitabe"
+		},
+		{
+			"id": 38,
+			"text": "Korkma, sönmez bu şafaklarda yüzen al sancak; sönmeden yurdumun üstünde tüten en son ocak. O benim milletimin yıldızıdır, parlayacak; o benimdir, o benim milletimindir ancak. Çatma, kurban olayım, çehreni ey nazlı hilâl! Kahraman ırkıma bir gül! Ne bu şiddet, bu celâl? Sana olmaz dökülen kanlarımız sonra helâl.",
+			"source": "Mehmet Âkif Ersoy — İstiklâl Marşı"
+		},
+		{
+			"id": 39,
+			"text": "Ben ezelden beridir hür yaşadım, hür yaşarım. Hangi çılgın bana zincir vuracakmış? Şaşarım! Kükremiş sel gibiyim, bendimi çiğner, aşarım. Yırtarım dağları, enginlere sığmam, taşarım. Garbın âfâkını sarmışsa çelik zırhlı duvar, benim iman dolu göğsüm gibi serhaddim var. Ulusun, korkma! Nasıl böyle bir imanı boğar, 'Medeniyet!' dediğin tek dişi kalmış canavar?",
+			"source": "Mehmet Âkif Ersoy — İstiklâl Marşı"
+		},
+		{
+			"id": 40,
+			"text": "Artık demir almak günü gelmişse zamandan, meçhule giden bir gemi kalkar bu limandan. Hiç yolcusu yokmuş gibi sessizce alır yol; sallanmaz o kalkışta ne mendil ne de bir kol. Rıhtımda kalanlar bu seyahatle elemli, günlerce siyah ufka bakar gözleri nemli. Biçare gönüller! Ne giden son gemidir bu! Hicranlı hayatın ne de son matemidir bu!",
+			"source": "Yahya Kemal Beyatlı — Sessiz Gemi"
+		},
+		{
+			"id": 41,
+			"text": "Rıhtımda kalanlar bu seyahatle elemli, günlerce siyah ufka bakar gözleri nemli. Biçare gönüller! Ne giden son gemidir bu! Hicranlı hayatın ne de son matemidir bu! Dünyada sevilmiş ve seven nafile bekler; bilmez ki giden sevgililer dönmeyecekler. Birçok gidenin her biri memnun ki yerinden, birçok seneler geçti; dönen yok seferinden.",
+			"source": "Yahya Kemal Beyatlı — Sessiz Gemi"
+		},
+		{
+			"id": 42,
+			"text": "Türk Milleti! Kurtuluş Savaşı'na başladığımızın on beşinci yılındayız. Bugün, Cumhuriyetimizin onuncu senesini doldurduğu en büyük bayramdır. Kutlu olsun! Bu anda büyük Türk milletinin bir ferdi olarak, bu kutlu güne kavuşmanın en derin sevinci ve heyecanı içindeyim. Yurttaşlarım! Az zamanda çok ve büyük işler yaptık.",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		},
+		{
+			"id": 43,
+			"text": "Hattı müdafaa yoktur, sathı müdafaa vardır. O satıh bütün vatandır. Vatanın her karış toprağı, vatandaşın kanıyla ıslanmadıkça terk olunamaz. Onun için küçük büyük her cüz'i tam, bulunabileceği mevziden atılabilir. Fakat küçük büyük her cüz'i tam, ilk durabildiği noktada tekrar düşmana karşı cephe teşkil edip muharebeye devam eder.",
+			"source": "Mustafa Kemal Atatürk — Nutuk"
+		},
+		{
+			"id": 44,
+			"text": "Türk milletinin karakteri yüksektir; Türk milleti çalışkandır; Türk milleti zekidir. Çünkü Türk milleti millî birlik ve beraberlikle güçlükleri yenmesini bilmiştir. Ve çünkü, yürüdüğü terakki ve medeniyet yolunda, elinde ve kafasında tuttuğu meşale, müspet ilimdir.",
+			"source": "Mustafa Kemal Atatürk — Onuncu Yıl Nutku"
+		}
+	]
+}

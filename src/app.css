@@ -1,31 +1,43 @@
-/* Tuşla — temel stil. Temalar yalnızca bu değişkenleri değiştirir. */
+/* Tuşla — temel stil. Temalar yalnızca renk değişkenlerini değiştirir (src/lib/themes). */
 :root {
-	--bg: #16181d;
-	--surface: #1e2128;
-	--text: #e6e1d6;
-	--text-dim: #6b7080;
-	--accent: #f2b84b;
-	--error: #ef6f6c;
-	--font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-	--radius: 10px;
-}
+	/* Varsayılan tema "gece" — applyTheme ve app.html'deki betik bunları ezer. */
+	--bg: #0e1726;
+	--surface: #16223a;
+	--text: #e3ebf3;
+	--text-dim: #7489a3;
+	--accent: #5fe3c4;
+	--error: #ff7b8a;
+	--error-extra: #c75d6c;
+	--caret: #5fe3c4;
 
-@media (prefers-color-scheme: light) {
-	:root:not([data-theme]) {
-		--bg: #f6f3ec;
-		--surface: #ebe6db;
-		--text: #2b2a28;
-		--text-dim: #8c877c;
-		--accent: #c97f0e;
-		--error: #c4403d;
-	}
+	--font-ui:
+		'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
+		'Noto Sans', sans-serif;
+	--font-mono:
+		'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+		monospace;
+	--test-font-size: 1.5rem;
+
+	--radius: 10px;
+	--radius-sm: 6px;
+	--gutter: 16px;
+	--content-max: 1040px;
+	--focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--dur: 180ms;
+
+	color-scheme: dark;
 }
 
 *,
 *::before,
 *::after {
 	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 html,
@@ -35,16 +47,156 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-ui);
+	line-height: 1.55;
 	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body {
+	overflow-x: hidden;
+	transition:
+		background-color var(--dur) var(--ease),
+		color var(--dur) var(--ease);
 }
 
 a {
 	color: var(--accent);
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--accent) 35%, transparent);
+	color: var(--text);
+}
+
+/* Tüm etkileşimli öğelerde görünür odak halkası. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: var(--radius-sm);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+kbd {
+	font-family: var(--font-mono);
+	font-size: 0.78em;
+	padding: 0.1em 0.45em;
+	border-radius: 4px;
+	background: var(--surface);
+	color: var(--text);
+	border: 1px solid color-mix(in srgb, var(--text-dim) 45%, transparent);
+	border-bottom-width: 2px;
+	white-space: nowrap;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Ortak düğme stilleri (sayfalar ve test arayüzü kullanabilir). */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.5em 1em;
+	border-radius: var(--radius-sm);
+	border: 1px solid color-mix(in srgb, var(--text-dim) 40%, transparent);
+	background: var(--surface);
+	color: var(--text);
+	text-decoration: none;
+	transition:
+		background-color var(--dur) var(--ease),
+		border-color var(--dur) var(--ease);
+}
+
+.btn:hover {
+	border-color: var(--accent);
+}
+
+.btn.danger {
+	color: var(--error);
+}
+
+.btn.danger:hover {
+	border-color: var(--error);
+}
+
+/* Okunabilir metin sayfaları (hakkında, gizlilik, ayarlar). */
+.prose {
+	max-width: 68ch;
+}
+
+.prose h1 {
+	font-size: clamp(1.75rem, 4vw, 2.4rem);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	margin: 0 0 0.5rem;
+}
+
+.prose h2 {
+	font-size: 1.1rem;
+	margin: 2.25rem 0 0.5rem;
+	color: var(--accent);
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+.prose p,
+.prose li {
+	color: color-mix(in srgb, var(--text) 88%, var(--text-dim));
+}
+
+.prose .lead {
+	font-size: 1.15rem;
+	color: var(--text);
+}
+
+/* Odak modu: TypingTest yazarken body'ye 'typing' sınıfı ekler;
+   ayar açıksa (html[data-focus-mode]) üst ve alt menüler soluklaşır. */
+.chrome {
+	transition: opacity 320ms var(--ease);
+}
+
+:root[data-focus-mode] body.typing .chrome {
+	opacity: 0.08;
+}
+
+:root[data-focus-mode] body.typing .chrome:hover,
+:root[data-focus-mode] body.typing .chrome:focus-within {
+	opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	* {
-		animation: none !important;
-		transition: none !important;
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
