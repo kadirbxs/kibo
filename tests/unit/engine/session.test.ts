@@ -176,7 +176,7 @@ describe('TypingSession — stopOnError', () => {
 		feed(s, 'b cd', 200);
 		expect(s.finished).toBe(true);
 		const r = s.result();
-		expect(r.keylog[0]).toEqual({ t: 0, k: 'char', c: 'x', ok: false });
+		expect(r.keylog[0]).toEqual({ t: 0, k: 'char', c: 'x', ok: false, e: 'a' });
 		// 7 vuruş (x, a, boşluk✗, b, boşluk, c, d), 5 doğru
 		expect(r.accuracy).toBe(round(5 / 7));
 		expect(r.correctWords).toBe(2);

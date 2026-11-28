@@ -23,7 +23,8 @@
 		onrepeat: () => void;
 	} = $props();
 
-	let nextBtn = $state<HTMLButtonElement>();
+	let root = $state<HTMLElement>();
+	let ready = $state(false);
 	let shownWpm = $state(0);
 	let shownAcc = $state(0);
 
@@ -39,12 +40,14 @@
 	});
 
 	onMount(() => {
-		nextBtn?.focus({ preventScroll: true });
+		// Odak sonuç kapsayıcısına (düğmeye değil): yazmaya devam eden boşluk düğmeyi tetiklemesin.
+		root?.focus({ preventScroll: true });
+		const readyTimer = setTimeout(() => (ready = true), 800);
 		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		if (reduce) {
 			shownWpm = result.wpm;
 			shownAcc = result.accuracy;
-			return;
+			return () => clearTimeout(readyTimer);
 		}
 		const start = performance.now();
 		const dur = 650;
@@ -56,11 +59,14 @@
 			if (k < 1) raf = requestAnimationFrame(step);
 		};
 		raf = requestAnimationFrame(step);
-		return () => cancelAnimationFrame(raf);
+		return () => {
+			cancelAnimationFrame(raf);
+			clearTimeout(readyTimer);
+		};
 	});
 </script>
 
-<section class="result" aria-labelledby="tusla-result-title">
+<section class="result" aria-labelledby="tusla-result-title" tabindex="-1" bind:this={root}>
 	<h2 id="tusla-result-title" class="visually-hidden">{t.result.title}</h2>
 
 	<div class="top">
@@ -158,7 +164,6 @@
 		<button
 			type="button"
 			class="act primary"
-			bind:this={nextBtn}
 			onclick={onnext}
 			title={t.result.nextTestHint}
 			data-next-test
@@ -168,12 +173,31 @@
 		</button>
 	</div>
 
+	<p class="anykey" class:ready aria-hidden={!ready}>{t.result.pressAnyKey}</p>
+
 	{#if saved}
 		<p class="saved">{t.result.saved}</p>
 	{/if}
 </section>
 
 <style>
+	.result:focus {
+		outline: none;
+	}
+
+	.anykey {
+		margin: 0;
+		text-align: center;
+		font-size: 0.85rem;
+		color: var(--text-dim);
+		opacity: 0;
+		transition: opacity 300ms var(--ease);
+	}
+
+	.anykey.ready {
+		opacity: 1;
+	}
+
 	.result {
 		display: flex;
 		flex-direction: column;

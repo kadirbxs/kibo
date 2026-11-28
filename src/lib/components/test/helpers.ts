@@ -153,10 +153,12 @@ export function testTypeLabel(cfg: TestConfig, t: Dict): string {
 	return parts.join(' · ');
 }
 
-export type Shortcut = 'restart' | 'finish' | 'focus' | null;
+export type Shortcut = 'restart' | 'finish' | 'focus' | 'next' | 'swallow' | null;
 
 export interface KeyLike {
 	key: string;
+	/** basılı tutulan tuşun otomatik tekrarı */
+	repeat?: boolean;
 	shiftKey: boolean;
 	ctrlKey: boolean;
 	altKey: boolean;
@@ -179,7 +181,26 @@ export interface ShortcutState {
 	/** Odak bir düğme/bağlantı gibi başka bir denetimde mi (tuşlar ona aittir) */
 	onControl: boolean;
 	paletteOpen: boolean;
+	/** Sonuç ekranı kilidi sürüyor mu (bitişten hemen sonraki tuşlar yutulur) */
+	resultLocked?: boolean;
 }
+
+const MODIFIER_KEYS = new Set([
+	'Shift',
+	'Control',
+	'Alt',
+	'AltGraph',
+	'Meta',
+	'CapsLock',
+	'NumLock',
+	'ScrollLock',
+	'Fn',
+	'OS',
+	'ContextMenu',
+	'Dead',
+	'Unidentified',
+	'Process'
+]);
 
 /**
  * Klavye kısayolu kararı (saf).
@@ -191,10 +212,10 @@ export interface ShortcutState {
  */
 export function shortcutFor(e: KeyLike, s: ShortcutState): Shortcut {
 	if (s.paletteOpen || s.inEditable || s.phase === 'other') return null;
+	if (s.phase === 'result') return resultShortcut(e, s);
 	if (e.key === 'Escape' && s.quickRestart === 'esc') return 'restart';
 	if (e.key === 'Tab' && s.quickRestart === 'tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
 		if (s.phase === 'test' && s.inputFocused && s.started) return 'restart';
-		if (s.phase === 'result' && s.onNextButton) return 'restart';
 		return null;
 	}
 	if (e.key === 'Enter' && e.shiftKey && s.zen && s.phase === 'test' && s.started) return 'finish';
@@ -209,6 +230,29 @@ export function shortcutFor(e: KeyLike, s: ShortcutState): Shortcut {
 	)
 		return 'focus';
 	return null;
+}
+
+/**
+ * Sonuç ekranı: bitişten sonraki kısa kilitte tuşlar yutulur (yazmaya devam eden kullanıcı
+ * sonucu kaçırmasın). Kilitten sonra değiştiricisiz her tuş yeni test açar; Tab ve gezinme
+ * tuşları ise odakta bir denetim varken ona aittir.
+ */
+function resultShortcut(e: KeyLike, s: ShortcutState): Shortcut {
+	const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
+	if (s.resultLocked) return plain && e.key !== 'Tab' ? 'swallow' : null;
+	if (!plain || e.repeat || MODIFIER_KEYS.has(e.key)) return null;
+	if (e.key === 'Escape' && s.quickRestart === 'esc') return 'restart';
+	if (e.key === 'Tab') {
+		if (s.quickRestart === 'tab' && !e.shiftKey && (s.onNextButton || !s.onControl))
+			return 'restart';
+		return null;
+	}
+	if (s.onControl) {
+		// Odaktaki düğme Enter/Space ile çalışır; ok tuşları vb. gezinme içindir.
+		if (e.key === 'Enter' || e.key === ' ' || e.key.length > 1) return null;
+	}
+	if (e.key.length > 1 && e.key !== 'Enter' && e.key !== 'Escape') return null;
+	return 'next';
 }
 
 /** Sayı animasyonu için yumuşak çıkış. */

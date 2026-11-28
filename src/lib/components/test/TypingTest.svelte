@@ -63,6 +63,9 @@
 	let saved = $state(false);
 	let paceWpm = $state<number | null>(null);
 	let cfg = $state.raw<TestConfig | null>(null);
+	/** Sonuç ekranı tuş kilidi (performance.now() ms). */
+	let resultLockUntil = 0;
+	const RESULT_LOCK_MS = 800;
 
 	let input = $state<HTMLInputElement>();
 	let modeBar = $state<ReturnType<typeof ModeBar>>();
@@ -247,6 +250,7 @@
 		invalid = !valid;
 		pb = null;
 		saved = false;
+		resultLockUntil = performance.now() + RESULT_LOCK_MS;
 		phase = 'result';
 		const my = token;
 		void (async () => {
@@ -273,6 +277,10 @@
 		const ae = document.activeElement as HTMLElement | null;
 		const inputFocused = !!input && ae === input;
 		const other = !inputFocused && !!ae && ae !== document.body;
+		if (phase === 'result' && e.key === 'Tab' && performance.now() < resultLockUntil) {
+			e.preventDefault();
+			return;
+		}
 		const sc = shortcutFor(e, {
 			quickRestart: settings.quickRestart,
 			phase: phase === 'result' ? 'result' : phase === 'loading' ? 'other' : 'test',
@@ -285,8 +293,18 @@
 				(!!ae.closest('dialog') ||
 					ae.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')),
 			onControl: other && !!ae.closest('a[href], button, summary, select, [role="button"]'),
-			paletteOpen: ui.paletteOpen
+			paletteOpen: ui.paletteOpen,
+			resultLocked: phase === 'result' && performance.now() < resultLockUntil
 		});
+		if (sc === 'swallow') {
+			e.preventDefault();
+			return;
+		}
+		if (sc === 'next') {
+			e.preventDefault();
+			restart();
+			return;
+		}
 		if (sc === 'restart') {
 			e.preventDefault();
 			restart();

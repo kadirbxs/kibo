@@ -122,6 +122,7 @@ export const tr = {
 		tryAgainHint: 'aynı metinle tekrar',
 		nextTest: 'sonraki test',
 		nextTestHint: 'yeni metinle başla',
+		pressAnyKey: 'yeni test için bir tuşa bas',
 		chartLabel: 'Saniyelik wpm, raw ve hata grafiği',
 		chartWpm: 'wpm',
 		chartRaw: 'raw',

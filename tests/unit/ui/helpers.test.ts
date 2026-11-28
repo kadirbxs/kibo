@@ -275,7 +275,44 @@ describe('shortcutFor', () => {
 
 	it('sonuç ekranında odak "sonraki test"teyken Tab devam eder', () => {
 		expect(shortcutFor(key('Tab'), st({ phase: 'result', onNextButton: true }))).toBe('restart');
-		expect(shortcutFor(key('Tab'), st({ phase: 'result', onNextButton: false }))).toBe(null);
+		expect(shortcutFor(key('Tab'), st({ phase: 'result', onNextButton: false }))).toBe('restart');
+		expect(
+			shortcutFor(key('Tab'), st({ phase: 'result', onNextButton: false, onControl: true }))
+		).toBe(null);
+	});
+
+	describe('sonuç ekranı', () => {
+		const res = (over: Partial<ShortcutState> = {}) =>
+			st({ phase: 'result', inputFocused: false, ...over });
+
+		it('kilit sırasında boşluk ve harfler yutulur (sonuç kaçmasın)', () => {
+			expect(shortcutFor(key(' '), res({ resultLocked: true }))).toBe('swallow');
+			expect(shortcutFor(key('a'), res({ resultLocked: true }))).toBe('swallow');
+			expect(shortcutFor(key('Enter'), res({ resultLocked: true }))).toBe('swallow');
+		});
+
+		it('kilitten sonra her tuş yeni test açar', () => {
+			expect(shortcutFor(key(' '), res())).toBe('next');
+			expect(shortcutFor(key('k'), res())).toBe('next');
+			expect(shortcutFor(key('Enter'), res())).toBe('next');
+		});
+
+		it('değiştiriciler, basılı tutma ve gezinme tuşları yeni test açmaz', () => {
+			expect(shortcutFor(key('Shift', { shiftKey: true }), res())).toBe(null);
+			expect(shortcutFor(key('k', { ctrlKey: true }), res())).toBe(null);
+			expect(shortcutFor(key(' ', { repeat: true }), res())).toBe(null);
+			expect(shortcutFor(key('ArrowLeft'), res())).toBe(null);
+		});
+
+		it('odak bir düğmedeyken Enter/Space o düğmeye aittir', () => {
+			expect(shortcutFor(key('Enter'), res({ onControl: true }))).toBe(null);
+			expect(shortcutFor(key(' '), res({ onControl: true }))).toBe(null);
+			expect(shortcutFor(key('a'), res({ onControl: true }))).toBe('next');
+		});
+
+		it('palet açıkken hiçbir şey olmaz', () => {
+			expect(shortcutFor(key('a'), res({ paletteOpen: true }))).toBe(null);
+		});
 	});
 
 	it('esc ayarı: Esc yeniden başlatır, Tab başlatmaz', () => {

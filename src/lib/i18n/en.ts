@@ -123,6 +123,7 @@ export const en: Dict = {
 		tryAgainHint: 'same text again',
 		nextTest: 'next test',
 		nextTestHint: 'start with new text',
+		pressAnyKey: 'press any key for a new test',
 		chartLabel: 'Per-second wpm, raw and error chart',
 		chartWpm: 'wpm',
 		chartRaw: 'raw',

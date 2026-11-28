@@ -3,12 +3,13 @@
 // Biçim: "1:" sürüm öneki + art arda kayıtlar. Her kayıt:
 //   <önceki kayda göre ms farkı, base36> <tür işareti> [karakter]
 // Tür işaretleri: '+' doğru karakter, '!' yanlış karakter (ardından tek kod noktası),
+// '?' yanlış karakter + beklenen karakter (iki kod noktası),
 // '_' doğru boşluk, '~' yanlış boşluk, '<' geri silme, '^' kelime silme.
 // Karakter herhangi bir kod noktası olabilir; işaret ondan önce geldiği için ayrıştırma tektir.
 import type { KeyLogEntry, StopOnError } from './types';
 
 const PREFIX = '1:';
-const KIND_CHARS = '+!_~<^';
+const KIND_CHARS = '+!?_~<^';
 
 export function encodeKeylog(log: KeyLogEntry[]): string {
 	let out = PREFIX;
@@ -19,7 +20,8 @@ export function encodeKeylog(log: KeyLogEntry[]): string {
 		prev = Math.max(prev, t);
 		switch (e.k) {
 			case 'char':
-				out += (e.ok === false ? '!' : '+') + (e.c ?? '');
+				if (e.ok === false && e.e) out += '?' + (e.c ?? '') + e.e;
+				else out += (e.ok === false ? '!' : '+') + (e.c ?? '');
 				break;
 			case 'space':
 				out += e.ok === false ? '~' : '_';
@@ -54,6 +56,11 @@ export function decodeKeylog(s: string): KeyLogEntry[] {
 			case '!': {
 				if (i >= cps.length) throw new Error('Corrupt keylog');
 				out.push({ t, k: 'char', c: cps[i++], ok: kind === '+' });
+				break;
+			}
+			case '?': {
+				if (i + 1 >= cps.length) throw new Error('Corrupt keylog');
+				out.push({ t, k: 'char', c: cps[i++], ok: false, e: cps[i++] });
 				break;
 			}
 			case '_':

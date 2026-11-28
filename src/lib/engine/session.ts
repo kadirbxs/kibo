@@ -122,7 +122,9 @@ export class TypingSession {
 
 		if (pos >= target.length + EXTRA_LIMIT) return false;
 		const ok = pos < target.length && charsEqual(c, target[pos], this.config.asciiTolerant);
-		this.recordKey(t, { t: 0, k: 'char', c, ok });
+		const entry: KeyLogEntry = { t: 0, k: 'char', c, ok };
+		if (!ok && pos < target.length) entry.e = target[pos];
+		this.recordKey(t, entry);
 
 		if (!ok && this.config.stopOnError === 'letter') {
 			if (this.config.difficulty === 'master') this.fail(t);
@@ -300,6 +302,9 @@ export class TypingSession {
 			charCounts: counts,
 			history,
 			keylog: this.keylog.slice(),
+			targets: this.words
+				.slice(0, Math.min(this.words.length, this.index + 1))
+				.map((w) => w.target),
 			wordsTyped,
 			correctWords,
 			failed: this.failed,

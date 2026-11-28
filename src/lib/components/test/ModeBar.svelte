@@ -279,13 +279,17 @@
 	.opt {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.35em;
-		padding: 0.3em 0.65em;
+		height: 2.1em;
+		padding: 0 0.75em;
 		border: 0;
 		border-radius: 999px;
 		background: transparent;
 		color: var(--text-dim);
-		line-height: 1.3;
+		/* Satır yüksekliği 1 + sabit yükseklik: yedek fontların asimetrik metrikleri metni kaydırmasın. */
+		line-height: 1;
+		text-box: trim-both cap alphabetic;
 		transition:
 			color var(--dur) var(--ease),
 			background-color var(--dur) var(--ease);

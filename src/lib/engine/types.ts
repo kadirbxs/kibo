@@ -1,7 +1,11 @@
 // Tuşla yazma motoru — ortak tipler (sözleşme). Değiştirmeden önce docs/architecture.md'yi güncelleyin.
 
 export type Language = 'tr' | 'en';
-export type Mode = 'time' | 'words' | 'quote' | 'zen' | 'custom';
+export type Mode = 'time' | 'words' | 'quote' | 'zen' | 'custom' | 'practice';
+/** practice modu: weak = zayıf tuş/bigram ağırlıklı kelimeler; missed = kaçırılan kelimeler tekrarı */
+export type PracticeKind = 'weak' | 'missed';
+/** Klavye düzeni (dersler, ısı haritası, ekran klavyesi). */
+export type KeyboardLayout = 'tr-q' | 'tr-f' | 'us';
 export type Wordlist = '200' | '1k';
 export type QuoteLength = 'short' | 'medium' | 'long' | 'all';
 /** normal; expert: yanlış kelime commit edilirse test başarısız; master: tek yanlış tuş = başarısız */
@@ -29,6 +33,13 @@ export interface TestConfig {
 	/** ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c, İ→I kabul edilir */
 	asciiTolerant: boolean;
 	customText?: string;
+	/** mode === 'practice' */
+	practiceKind?: PracticeKind;
+	/**
+	 * practice modunda üretim girdisi (UI hazırlar, sonuçla saklanır): weak için kelime ağırlıkları
+	 * yerine doğrudan üretilmiş kelimeler kullanılır; bu alan replay/tekrar için metni taşır.
+	 */
+	practiceWords?: string[];
 	seed: number;
 }
 
@@ -73,6 +84,8 @@ export interface KeyLogEntry {
 	c?: string;
 	/** 'char'/'space' için doğru muydu */
 	ok?: boolean;
+	/** yanlış 'char' vuruşunda beklenen karakter (fazla harfte yok) */
+	e?: string;
 }
 
 export interface SecondSample {
@@ -115,6 +128,8 @@ export interface TestResult {
 	/** expert/master modunda başarısız oldu mu */
 	failed: boolean;
 	quote?: { id: number; source: string };
+	/** testte ulaşılan hedef kelimeler (aktif kelime dahil); analiz ve replay için */
+	targets?: string[];
 	wordlistVersion: number;
 	generatorVersion: number;
 	/** Date.now() — UI doldurur */
