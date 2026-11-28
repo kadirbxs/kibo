@@ -76,6 +76,8 @@ export function dispatchOps(ops: InputOp[], h: InputHandlers, t: number): void {
 }
 
 const LETTER = /^\p{L}$/u;
+/** Composition verisi gerçek bir kelime parçası mı (ölü tuş değil). */
+const COMPOSING_WORD = /^[\p{L}\p{N}]+$/u;
 
 /** Düzen algılamaya uygun keydown mı: tek harf, Ctrl/Alt/Meta yok, composition yok. */
 export function isLetterSample(e: {
@@ -130,7 +132,19 @@ export function attachInput(el: HTMLInputElement, h: InputHandlers): () => void 
 	};
 
 	const onInput = (e: Event) => {
-		if (composing || (e as InputEvent).isComposing) return;
+		const ie = e as InputEvent;
+		if (composing || ie.isComposing) {
+			// Android Gboard tüm kelimeyi composition içinde tutar: harfler bitişi beklemeden
+			// işlenir. Masaüstü ölü tuşları ('^', '¨' gibi harf olmayan veri) bitişe kadar bekler.
+			if (ie.data && COMPOSING_WORD.test(ie.data)) {
+				const value = el.value;
+				if (value !== last) {
+					dispatchOps(diffInput(last, value), h, e.timeStamp);
+					last = value;
+				}
+			}
+			return;
+		}
 		flush(e.timeStamp);
 	};
 

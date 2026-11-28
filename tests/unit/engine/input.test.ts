@@ -104,11 +104,12 @@ describe('attachInput (jsdom)', () => {
 		el.value = '';
 		el.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentBackward' }));
 
-		// composition sırasında bekle
+		// masaüstü ölü tuş: composition sırasında bekle ('^' harf değil)
 		el.dispatchEvent(new CompositionEvent('compositionstart'));
-		el.value = S + 'â';
-		el.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: 'â' }));
+		el.value = S + '^';
+		el.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: '^' }));
 		expect(calls).toEqual(['c:a', 'bs', 'c:b', 'space', 'bs']);
+		el.value = S + 'â';
 		el.dispatchEvent(new CompositionEvent('compositionend', { data: 'â' }));
 
 		el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', ctrlKey: true }));
@@ -119,5 +120,28 @@ describe('attachInput (jsdom)', () => {
 			new InputEvent('beforeinput', { inputType: 'insertText', data: 'z', cancelable: true })
 		);
 		expect(calls).toHaveLength(7);
+	});
+
+	it('Android Gboard: composition içindeki harfler hemen işlenir', () => {
+		const el = document.createElement('input');
+		document.body.appendChild(el);
+		const { calls, h } = recorder();
+		const detach = attachInput(el, h);
+		el.dispatchEvent(new CompositionEvent('compositionstart'));
+		for (const v of ['k', 'ka', 'kal']) {
+			el.value = S + v;
+			el.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: v }));
+		}
+		expect(calls).toEqual(['c:k', 'c:a', 'c:l']);
+		// Gboard geri silme: composition küçülür
+		el.value = S + 'ka';
+		el.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: 'ka' }));
+		expect(calls).toEqual(['c:k', 'c:a', 'c:l', 'bs']);
+		// boşlukla composition biter
+		el.value = S + 'ka ';
+		el.dispatchEvent(new CompositionEvent('compositionend', { data: 'ka' }));
+		expect(calls).toEqual(['c:k', 'c:a', 'c:l', 'bs', 'space']);
+		expect(el.value).toBe(S);
+		detach();
 	});
 });

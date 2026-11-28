@@ -444,7 +444,7 @@
 </script>
 
 <svelte:window onkeydown={onWindowKey} onmousemove={onMouseMove} />
-<LayoutSuggest {lang} />
+<LayoutSuggest {lang} ready={phase === 'result'} />
 
 <div class="typing-test" class:typing>
 	<ModeBar bind:this={modeBar} {t} hidden={typing} />

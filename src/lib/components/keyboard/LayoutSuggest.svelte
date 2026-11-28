@@ -16,11 +16,12 @@
 	import { toast } from '#lib/stores/toast.svelte.ts';
 	import { assumedLayout } from './geometry.ts';
 
-	let { lang }: { lang: Language } = $props();
+	/** ready: yalnızca yazma bitince (sonuç ekranında) göster — yazarken araya girmesin. */
+	let { lang, ready = true }: { lang: Language; ready?: boolean } = $props();
 
 	$effect(() => {
 		const detected = layoutDetect.detected;
-		if (!detected || shown) return;
+		if (!detected || shown || !ready) return;
 		const assumed = assumedLayout(settings.layout, settings.language);
 		if (detected === assumed) return;
 		shown = true;

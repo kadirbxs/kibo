@@ -126,20 +126,6 @@
 		<p class="notice">{t.result.invalid}</p>
 	{/if}
 
-	<Tabs label={t.resultTabs.label} {tabs} bind:active={activeTab}>
-		{#snippet panel(id)}
-			{#if id === 'keys' && keys}
-				{@render keys()}
-			{:else if id === 'replay' && replay}
-				{@render replay()}
-			{:else if id === 'share' && share}
-				{@render share()}
-			{:else}
-				{@render summary()}
-			{/if}
-		{/snippet}
-	</Tabs>
-
 	<div class="actions">
 		<button type="button" class="keycap" onclick={onrepeat} title={t.result.tryAgainHint}>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -160,6 +146,20 @@
 	</div>
 
 	<p class="anykey" class:ready aria-hidden={!ready}>{t.result.pressAnyKey}</p>
+
+	<Tabs label={t.resultTabs.label} {tabs} bind:active={activeTab}>
+		{#snippet panel(id)}
+			{#if id === 'keys' && keys}
+				{@render keys()}
+			{:else if id === 'replay' && replay}
+				{@render replay()}
+			{:else if id === 'share' && share}
+				{@render share()}
+			{:else}
+				{@render summary()}
+			{/if}
+		{/snippet}
+	</Tabs>
 
 	{#if saved}
 		<p class="saved">{t.result.saved}</p>

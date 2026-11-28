@@ -138,11 +138,11 @@ function fitFont(
 }
 
 function legend(ctx: Ctx, text: string, x: number, y: number, c: CardColors, lang: Language) {
-	ctx.font = `500 20px ${MONO}`;
+	ctx.font = `500 20px ${SANS}`;
 	ctx.fillStyle = c.dim;
 	ctx.textAlign = 'left';
 	ctx.textBaseline = 'top';
-	ctx.fillText(text.toLocaleUpperCase(lang), x, y);
+	ctx.fillText(text, x, y);
 }
 
 export interface ShareCardOptions {
@@ -203,7 +203,7 @@ export async function renderShareCard(
 	if (result.failed) {
 		ctx.font = `600 20px ${SANS}`;
 		ctx.fillStyle = c.error;
-		ctx.fillText(t.share.failedBadge.toLocaleUpperCase(lang), CARD_WIDTH - 64, 110);
+		ctx.fillText(t.share.failedBadge, CARD_WIDTH - 64, 110);
 	}
 
 	// Sol: büyük WPM keycap.
