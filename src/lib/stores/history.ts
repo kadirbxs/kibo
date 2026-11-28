@@ -15,16 +15,18 @@ function getStore(): UseStore | null {
 	return store;
 }
 
-/** Sonucu kaydeder. Anahtar: timestamp (yoksa Date.now()). */
-export async function saveResult(r: TestResult): Promise<void> {
+/** Sonucu kaydeder. Anahtar: timestamp (yoksa Date.now()). Kaydedildiyse true. */
+export async function saveResult(r: TestResult): Promise<boolean> {
 	const s = getStore();
-	if (!s) return;
+	if (!s) return false;
 	const ts = r.timestamp || Date.now();
 	try {
 		// Aynı milisaniyede iki sonuç gelirse ezilmesin diye küçük rastgele son ek.
 		await set(`${ts}-${Math.floor(Math.random() * 1e6)}`, { ...r, timestamp: ts }, s);
+		return true;
 	} catch (err) {
 		console.warn('[history] kaydedilemedi', err);
+		return false;
 	}
 }
 

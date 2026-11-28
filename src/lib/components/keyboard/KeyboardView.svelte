@@ -16,7 +16,14 @@
 	import type { Finger } from '#lib/engine/layout.ts';
 	import type { KeyboardLayout, Language } from '#lib/engine/types.ts';
 	import { fmt, getT } from '#lib/i18n/index.ts';
-	import { heatForKey, heatPercent, keyboardCells, keysForChar, type KeyCell } from './geometry.ts';
+	import {
+		heatForKey,
+		heatPercent,
+		keyboardCells,
+		keysForChar,
+		showsShiftLegend,
+		type KeyCell
+	} from './geometry.ts';
 
 	let {
 		layout,
@@ -76,8 +83,7 @@
 
 	/** Shift karakteri yalnızca harfin büyüğü değilse ayrıca yazılır. */
 	function showShift(c: KeyCell): boolean {
-		if (!c.shift || !c.normal || c.shift === c.normal) return false;
-		return c.shift !== c.normal.toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en');
+		return showsShiftLegend(c.normal, c.shift, layout);
 	}
 
 	function legend(c: KeyCell): string {

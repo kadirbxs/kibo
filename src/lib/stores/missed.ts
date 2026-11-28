@@ -90,12 +90,16 @@ export function reviewOutcomes(
 	const missed = new Set(missedFromResult(r));
 	const seen = new Set<string>();
 	const out: { word: string; correct: boolean }[] = [];
-	for (const t of r.targets ?? []) {
+	const targets = r.targets ?? [];
+	targets.forEach((t, i) => {
 		const w = normalizeWord(t, lang);
-		if (!w || !review.has(w) || seen.has(w)) continue;
+		if (!w || !review.has(w) || seen.has(w)) return;
+		// Başarısız testte son (aktif) kelime yarım kalmış olabilir: yalnızca yanlış commit
+		// edildiyse sayılır, aksi halde tekrar sayılmaz (doğru yazılmış gibi terfi etmesin).
+		if (r.failed && i === targets.length - 1 && !missed.has(w)) return;
 		seen.add(w);
 		out.push({ word: w, correct: !missed.has(w) });
-	}
+	});
 	return out;
 }
 

@@ -300,8 +300,8 @@
 				}
 			}
 			if (valid) {
-				await saveResult(r);
-				if (my === token) saved = typeof indexedDB !== 'undefined';
+				const ok = await saveResult(r);
+				if (my === token) saved = ok;
 				emit('result-saved');
 				await recordAnalysis(r);
 			}

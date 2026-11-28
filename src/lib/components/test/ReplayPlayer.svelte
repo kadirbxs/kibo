@@ -9,13 +9,14 @@
 	import type { TestResult } from '#lib/engine/types.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import { settings } from '#lib/stores/settings.svelte.ts';
-	import { formatClock } from '#lib/components/stats/helpers.ts';
+	import { formatClock, replayStep, seekPosition } from '#lib/components/stats/helpers.ts';
 	import WordsView from './WordsView.svelte';
 	import { snapshotWord, syncViews, type WordView } from './helpers.ts';
 
 	let { t, result }: { t: Dict; result: TestResult } = $props();
 
 	const SPEEDS = [0.5, 1, 2] as const;
+	const SEEK_STEP = 100;
 
 	const playable = $derived(
 		(result.targets?.length ?? 0) > 0 && result.keylog.length > 0 && result.duration > 0
@@ -57,9 +58,9 @@
 	}
 
 	function frame(now: number) {
-		const dt = now - last;
+		// Arka plandaki sekmede kare gelmez; dönünce geçen süre kadar sıçramasın.
+		const next = replayStep(time, now - last, speed, duration);
 		last = now;
-		const next = Math.min(duration, time + dt * speed);
 		render(next);
 		if (next >= duration) {
 			playing = false;
@@ -91,7 +92,7 @@
 	function onSeek(e: Event & { currentTarget: HTMLInputElement }) {
 		const v = Number(e.currentTarget.value);
 		if (!Number.isFinite(v)) return;
-		render(Math.min(duration, Math.max(0, v)));
+		render(seekPosition(v, duration, SEEK_STEP));
 		last = performance.now();
 	}
 
@@ -165,7 +166,7 @@
 					type="range"
 					min="0"
 					max={duration}
-					step="100"
+					step={SEEK_STEP}
 					value={time}
 					aria-label={t.replay.seek}
 					aria-valuetext={clock}

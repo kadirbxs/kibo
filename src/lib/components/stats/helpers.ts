@@ -201,3 +201,21 @@ export function formatClock(ms: number): string {
 	const s = Math.floor((tenths % 600) / 10);
 	return `${m}:${String(s).padStart(2, '0')}.${tenths % 10}`;
 }
+
+/** Tek kare için en fazla bu kadar ms ilerlenir (arka plan sekmesinden dönünce sıçrama olmasın). */
+export const REPLAY_MAX_FRAME_MS = 100;
+
+/** Oynatıcıda bir sonraki konum: kare süresi sınırlanır, sonuç [0, duration] aralığında. */
+export function replayStep(time: number, dt: number, speed: number, duration: number): number {
+	const step = Math.min(REPLAY_MAX_FRAME_MS, Math.max(0, dt)) * speed;
+	return Math.min(duration, Math.max(0, time + step));
+}
+
+/**
+ * Zaman çubuğu değerini konuma çevirir. Range girdisi değeri `step`'e yuvarladığından süre adımın
+ * katı değilse sona ulaşılamaz; son adım aralığındaki değer sona eşlenir.
+ */
+export function seekPosition(value: number, duration: number, step: number): number {
+	const v = Math.min(duration, Math.max(0, value));
+	return v + step > duration ? duration : v;
+}

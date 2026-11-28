@@ -136,6 +136,8 @@
 		(async () => {
 			try {
 				Ctor = (await import('uplot')).default;
+				// Yükleme sürerken bileşen kaldırıldıysa gözlemciler kurulmasın (sızıntı).
+				if (disposed) return;
 				build();
 				if (typeof ResizeObserver !== 'undefined' && host) {
 					ro = new ResizeObserver(() => {

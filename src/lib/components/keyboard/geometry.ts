@@ -236,3 +236,16 @@ export function normalizeHeat(
 export function heatPercent(v: number): number {
 	return Math.round(clamp01(v) * 100);
 }
+
+/**
+ * Shift karakteri tuşta ayrıca yazılsın mı: yalnızca harfin büyüğü değilse. Büyük harf kuralı
+ * arayüz dilinden değil düzenden gelir (TR düzenlerinde i → İ, US'de i → I).
+ */
+export function showsShiftLegend(
+	normal: string | undefined,
+	shift: string | undefined,
+	layout: KeyboardLayout
+): boolean {
+	if (!shift || !normal || shift === normal) return false;
+	return shift !== normal.toLocaleUpperCase(layout === 'us' ? 'en' : 'tr');
+}
