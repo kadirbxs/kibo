@@ -5,6 +5,10 @@
 	import { applyTheme } from '#lib/themes/index.ts';
 	import { applyFont } from '#lib/themes/fonts.ts';
 	import { unlockAudio } from '#lib/audio/sounds.ts';
+	import Toast from '#lib/components/ui/Toast.svelte';
+	// Varsayılan yazı tiplerinin (latin) dosyaları: ilk boyamada metin kaymasın diye önceden yüklenir.
+	import uiFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+	import monoFont from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -30,6 +34,10 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
 {@render children()}
+
+<Toast />

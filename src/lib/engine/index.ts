@@ -6,3 +6,6 @@ export * from './stats';
 export * from './session';
 export * from './keylog';
 export * from './input';
+export * from './analysis';
+export * from './replay';
+export * from './layout';

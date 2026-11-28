@@ -112,3 +112,74 @@ export function pickQuote(data: QuoteData, len: QuoteLength, rng: () => number):
 	if (pool.length === 0) throw new Error('No quotes available');
 	return pool[randInt(rng, pool.length)];
 }
+
+/** Ağırlıklı pratikte düz (ağırlıksız) seçilen kelimelerin oranı. */
+export const PLAIN_RATIO = 0.3;
+
+/** Kelimenin ağırlık puanı: içerdiği karakterlerin ve bigramların ağırlıkları toplamı. */
+export function wordWeight(
+	word: string,
+	weights: ReadonlyMap<string, number>,
+	lang: Language
+): number {
+	const cps = Array.from(word.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en'));
+	let score = 0;
+	for (let i = 0; i < cps.length; i++) {
+		score += weights.get(cps[i]) ?? 0;
+		if (i > 0) score += weights.get(cps[i - 1] + cps[i]) ?? 0;
+	}
+	return score;
+}
+
+/**
+ * Zayıf tuş / yavaş bigram ağırlıklı kelime üretimi (pratik modu). Kelime puanı = wordWeight;
+ * seçimlerin ~%30'u düz rastgele, kalanı puanla orantılı. Art arda aynı kelime gelmez.
+ * Noktalama / sayı uygulanmaz. Puanlı kelime yoksa düz rastgele seçer.
+ */
+export function generateWeighted(
+	cfg: Pick<TestConfig, 'language'>,
+	data: WordData,
+	weights: ReadonlyMap<string, number>,
+	count: number,
+	rng: () => number
+): string[] {
+	const list = data.words.map((w) => nfc(w));
+	const out: string[] = [];
+	if (list.length === 0 || count <= 0) return out;
+	const idx: number[] = [];
+	const cum: number[] = [];
+	let total = 0;
+	for (let i = 0; i < list.length; i++) {
+		const s = wordWeight(list[i], weights, cfg.language);
+		if (s > 0) {
+			total += s;
+			idx.push(i);
+			cum.push(total);
+		}
+	}
+	const pickWeighted = (): number => {
+		const r = rng() * total;
+		let lo = 0;
+		let hi = cum.length - 1;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (cum[mid] > r) hi = mid;
+			else lo = mid + 1;
+		}
+		return idx[lo];
+	};
+	let prev = -1;
+	for (let n = 0; n < count; n++) {
+		const weighted = total > 0 && rng() >= PLAIN_RATIO;
+		let i = weighted ? pickWeighted() : randInt(rng, list.length);
+		if (list.length > 1) {
+			for (let tries = 0; i === prev && tries < 10; tries++) {
+				i = weighted ? pickWeighted() : randInt(rng, list.length);
+			}
+			if (i === prev) i = (i + 1) % list.length;
+		}
+		prev = i;
+		out.push(list[i]);
+	}
+	return out;
+}

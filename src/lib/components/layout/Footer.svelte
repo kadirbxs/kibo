@@ -8,14 +8,15 @@
 </script>
 
 <footer class="chrome">
-	<p class="tagline">{t.footer.madeWith}</p>
+	<p class="note">{t.ui.footerNote}</p>
 	<ul>
+		<li><a href={href('/about/', lang)}>{t.ui.nav.about}</a></li>
+		<li><a href={href('/privacy/', lang)}>{t.ui.nav.privacy}</a></li>
 		<li>
 			<a href="https://github.com/kadirbxs/tusla" rel="noopener" aria-label={t.footer.githubLabel}>
 				{t.footer.github}
 			</a>
 		</li>
-		<li><a href={href('/privacy/', lang)}>{t.footer.privacy}</a></li>
 	</ul>
 </footer>
 
@@ -25,25 +26,30 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1.5rem;
-		padding: 1.5rem 0 1.75rem;
-		font-size: 0.85rem;
+		gap: var(--sp-2) var(--sp-6);
+		padding: var(--sp-6) 0 var(--sp-8);
+		border-top: 1px solid var(--line);
+		font-size: var(--fs-sm);
 		color: var(--text-dim);
 	}
 
-	.tagline {
+	.note {
 		margin: 0;
 	}
 
 	ul {
 		display: flex;
-		gap: 1.25rem;
+		flex-wrap: wrap;
+		gap: 0 var(--sp-4);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		color: var(--text-dim);
 		text-decoration: none;
 	}

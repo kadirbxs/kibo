@@ -82,9 +82,10 @@
 		align-items: baseline;
 		gap: 1.25rem;
 		min-height: 2rem;
-		font-family: var(--font-mono);
+		font-family: var(--font-ui);
 		font-size: calc(var(--test-font-size) * 0.85);
-		color: var(--accent);
+		font-weight: 500;
+		color: var(--accent-2);
 		opacity: 0;
 		transform: translateY(4px);
 		transition:
@@ -105,13 +106,13 @@
 	}
 
 	.stat {
-		color: color-mix(in srgb, var(--accent) 60%, var(--text-dim));
+		color: var(--text-dim);
 	}
 
 	small {
 		font-size: 0.55em;
 		margin-left: 0.25em;
-		letter-spacing: 0.04em;
+		font-weight: 400;
 		color: var(--text-dim);
 	}
 
@@ -129,7 +130,7 @@
 	.bar span {
 		display: block;
 		height: 100%;
-		background: color-mix(in srgb, var(--accent) 70%, transparent);
+		background: var(--accent-2);
 		transform-origin: left;
 		transition: transform 120ms linear;
 	}

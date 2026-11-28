@@ -36,7 +36,13 @@ export const en: Dict = {
 		words: 'words',
 		quote: 'quote',
 		zen: 'zen',
-		custom: 'custom'
+		custom: 'custom',
+		practice: 'practice'
+	},
+	practiceKind: {
+		label: 'Practice kind',
+		weak: 'weak spots',
+		missed: 'missed words'
 	},
 	modeBar: {
 		label: 'Test options',
@@ -78,6 +84,7 @@ export const en: Dict = {
 		retryLoad: 'try again',
 		focusOverlay: 'click or press any key to focus',
 		capsLock: 'Caps Lock is on',
+		practiceNoData: 'Not enough data for practice yet; it gets personal after a few tests.',
 		timeLeft: '{n}s left',
 		wordsProgress: '{done}/{total}',
 		zenHint: 'shift + enter to finish',
@@ -224,12 +231,25 @@ export const en: Dict = {
 			off: 'off',
 			pb: 'best',
 			average: 'average',
-			custom: 'custom'
+			custom: 'custom',
+			ghost: 'best ghost'
 		},
 		paceWpm: { label: 'pace speed', desc: 'Speed of the custom pace caret (wpm).' },
 		showKeyboard: {
 			label: 'on-screen keyboard',
 			desc: 'Show pressed keys on an on-screen keyboard during the test.'
+		},
+		layout: {
+			label: 'keyboard layout',
+			desc: 'Used by lessons and the on-screen keyboard. Auto: detected while you type.',
+			auto: 'auto',
+			'tr-q': 'Turkish Q',
+			'tr-f': 'Turkish F',
+			us: 'English (US)'
+		},
+		practiceKind: {
+			label: 'practice type',
+			desc: 'Weak spots: the keys and pairs you struggle with most. Missed: spaced repetition of words you got wrong.'
 		},
 		theme: { label: 'theme', desc: 'Every theme passes a contrast check for high readability.' },
 		font: {
@@ -331,6 +351,56 @@ export const en: Dict = {
 		lawTitle: 'KVKK and GDPR',
 		law: 'Without an account we do not process or transfer personal data; it stays on your device, under your control. When optional accounts are added, data will be hosted in the EU, and this page will explain your rights of access, correction and erasure under KVKK and GDPR in detail.',
 		updated: 'Last updated: {date}'
+	},
+	share: {
+		title: 'share',
+		cardTagline: 'typing speed test',
+		previewAlt: 'Result card: {wpm} wpm, {acc} accuracy, {mode}',
+		rendering: 'preparing card…',
+		download: 'download PNG',
+		copyImage: 'copy image',
+		share: 'share',
+		copyText: 'copy text',
+		downloaded: 'PNG downloaded.',
+		imageCopied: 'Image copied to clipboard.',
+		textCopied: 'Text copied to clipboard.',
+		shared: 'Shared.',
+		failed: 'Could not complete that.',
+		percent: '{n}%',
+		failedBadge: 'failed',
+		shareTitle: 'My Tuşla result',
+		text: '{wpm} wpm at {acc} accuracy on Tuşla ({mode}). How fast do you type? {url}'
+	},
+	pwa: {
+		updateReady: 'New version ready',
+		reload: 'reload',
+		dismiss: 'not now',
+		dismissLabel: 'Dismiss update notice'
+	},
+	ui: {
+		nav: {
+			test: 'Test',
+			stats: 'Stats',
+			lessons: 'Lessons',
+			settings: 'Settings',
+			about: 'About',
+			privacy: 'Privacy'
+		},
+		footerNote: 'Open source, ad-free, no account needed.',
+		notifications: 'Notifications',
+		dismiss: 'Dismiss notification',
+		paletteHint: 'Use the arrow keys to move, enter to choose, esc to close.',
+		settingsSections: 'Settings sections',
+		notFoundHint: 'The address may be mistyped, or the page has moved.',
+		errorHint: 'Try reloading the page. If it keeps happening, report it on GitHub.',
+		details: 'Details'
+	},
+	resultTabs: {
+		label: 'Result view',
+		summary: 'Summary',
+		keys: 'Keys',
+		replay: 'Replay',
+		share: 'Share'
 	},
 	common: {
 		close: 'close',

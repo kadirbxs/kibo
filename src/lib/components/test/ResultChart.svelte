@@ -28,11 +28,11 @@
 		function build() {
 			if (!Ctor || !host || disposed) return;
 			plot?.destroy();
-			const accent = cssVar('--accent', '#5fe3c4');
-			const dim = cssVar('--text-dim', '#7489a3');
-			const error = cssVar('--error', '#ff7b8a');
-			const text = cssVar('--text', '#e3ebf3');
-			const font = `12px ${cssVar('--font-mono', 'monospace')}`;
+			const accent = cssVar('--accent', '#5aa9b5');
+			const dim = cssVar('--text-dim', '#8a8f99');
+			const error = cssVar('--error', '#ef6b67');
+			const text = cssVar('--text', '#e8e2d4');
+			const font = `12px ${cssVar('--font-ui', 'sans-serif')}`;
 			const data = chartData(history);
 			const errMax = Math.max(1, ...data[3].map((e) => e ?? 0));
 			const axisBase = {

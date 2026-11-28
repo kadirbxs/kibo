@@ -4,6 +4,7 @@
 	import {
 		TypingSession,
 		attachInput,
+		createGhost,
 		randomSeed,
 		type InputHandlers,
 		type TestConfig,
@@ -12,6 +13,9 @@
 	import { loadQuotes, loadWords } from '#lib/data/loader.ts';
 	import { settings, testConfigFrom } from '#lib/stores/settings.svelte.ts';
 	import { averageWpm, getPersonalBest, saveResult } from '#lib/stores/history.ts';
+	import { getKeyAggregate, recordResultStats } from '#lib/stores/keystats.ts';
+	import { dueWords, recordMissed, reviewOutcome, reviewOutcomes } from '#lib/stores/missed.ts';
+	import { addKeySample } from '#lib/stores/layout-detect.svelte.ts';
 	import { on } from '#lib/stores/events.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { playError, playKey, type KeyVariant } from '#lib/audio/sounds.ts';
@@ -62,6 +66,10 @@
 	let invalid = $state(false);
 	let saved = $state(false);
 	let paceWpm = $state<number | null>(null);
+	/** paceCaret 'ghost': PB keylog'undan ms → ilerleme (karakter) */
+	let ghost = $state.raw<((ms: number) => number) | null>(null);
+	/** practice modunda veri yetmedi, normal kelimelerle devam edildi */
+	let notice = $state<'noData' | null>(null);
 	let cfg = $state.raw<TestConfig | null>(null);
 	/** Sonuç ekranı tuş kilidi (performance.now() ms). */
 	let resultLockUntil = 0;
@@ -78,15 +86,22 @@
 
 	// ------------------------------------------------------------ yaşam döngüsü
 
-	async function start(seed: number = randomSeed()) {
+	/** practiceWords: tekrar için önceki pratik metni (practice modunda aynen kullanılır). */
+	async function start(seed: number = randomSeed(), practiceWords?: string[]) {
 		const my = ++token;
 		stopLoop();
 		setTyping(false);
 		busy = true;
 		const c = testConfigFrom(settings, seed);
+		if (c.mode === 'practice' && practiceWords?.length) c.practiceWords = practiceWords.slice();
 		let prepared;
 		try {
-			prepared = await prepareTest(c, { loadWords, loadQuotes });
+			prepared = await prepareTest(c, {
+				loadWords,
+				loadQuotes,
+				keyAggregate: getKeyAggregate,
+				dueWords: (l, n) => dueWords(l, n)
+			});
 		} catch (err) {
 			if (my !== token) return;
 			console.warn('[test]', err);
@@ -106,6 +121,7 @@
 		live = { wpm: 0, accuracy: 100 };
 		clock = 0;
 		busy = false;
+		notice = prepared.notice ?? null;
 		if (prepared.empty) {
 			session = null;
 			views = [];
@@ -128,8 +144,20 @@
 
 	async function loadPace(c: TestConfig, my: number) {
 		paceWpm = null;
+		ghost = null;
 		const mode = settings.paceCaret;
 		if (mode === 'off' || c.mode === 'zen') return;
+		if (mode === 'ghost') {
+			try {
+				const best = await getPersonalBest(c);
+				if (my === token && best && best.keylog.length > 0) {
+					ghost = createGhost(best.keylog, { stopOnError: best.config.stopOnError });
+				}
+			} catch {
+				ghost = null;
+			}
+			return;
+		}
 		let wpm: number | null = null;
 		try {
 			if (mode === 'custom') wpm = settings.paceWpm;
@@ -146,7 +174,7 @@
 	}
 
 	function repeat() {
-		void start(cfg?.seed ?? randomSeed());
+		void start(cfg?.seed ?? randomSeed(), cfg?.mode === 'practice' ? cfg.practiceWords : undefined);
 	}
 
 	function startLoop() {
@@ -229,7 +257,8 @@
 		char: (c, t) => op((s) => s.type(c, t), 'char'),
 		space: (t) => op((s) => s.space(t), 'space'),
 		backspace: (t) => op((s) => s.backspace(t), 'backspace'),
-		deleteWord: (t) => op((s) => s.deleteWord(t), 'backspace')
+		deleteWord: (t) => op((s) => s.deleteWord(t), 'backspace'),
+		onKeySample: (code, key) => addKeySample(code, key)
 	};
 
 	$effect(() => {
@@ -266,9 +295,28 @@
 			if (valid) {
 				await saveResult(r);
 				if (my === token) saved = typeof indexedDB !== 'undefined';
+				await recordAnalysis(r);
 			}
 			if (my === token && track) pb = comparePb(r, prev);
 		})();
+	}
+
+	/** Tuş istatistiği ve kaçırılan kelimeler (hatalar sonucu etkilemez). */
+	async function recordAnalysis(r: TestResult) {
+		try {
+			await recordResultStats(r);
+			if (r.config.mode === 'practice' && r.config.practiceKind === 'missed') {
+				// Tekrar testinde her ulaşılan kelime bir tekrar sayılır: doğru → üst kutu,
+				// yanlış → kutu 1 (kayıtlı olmayan doğru kelimeler için işlem yapılmaz).
+				for (const o of reviewOutcomes(r, r.targets ?? [])) {
+					await reviewOutcome(r.config.language, o.word, o.correct, r.timestamp);
+				}
+			} else {
+				await recordMissed(r, { now: r.timestamp });
+			}
+		} catch (err) {
+			console.warn('[test] analiz kaydedilemedi', err);
+		}
 	}
 
 	// -------------------------------------------------------------- kısayollar
@@ -351,8 +399,10 @@
 	const elapsedMs = $derived(session && started ? session.elapsed(clock) : 0);
 
 	const pace = $derived.by(() => {
-		if (!session || !started || paceWpm == null || phase !== 'test') return null;
+		if (!session || !started || phase !== 'test') return null;
 		void views;
+		if (ghost) return pacePosition(lengths, ghost(elapsedMs));
+		if (paceWpm == null) return null;
 		return pacePosition(lengths, charsPerMs(paceWpm) * elapsedMs);
 	});
 
@@ -404,6 +454,9 @@
 						showWpm={settings.liveWpm}
 						showAcc={settings.liveAcc}
 					/>
+				{/if}
+				{#if notice === 'noData' && cfg?.mode === 'practice' && !started}
+					<span class="notice" role="status">{t.test.practiceNoData}</span>
 				{/if}
 				{#if capsLock && focused}
 					<span class="caps" role="status">{t.test.capsLock}</span>
@@ -487,7 +540,7 @@
 			<div class="below">
 				<button
 					type="button"
-					class="restart"
+					class="keycap quiet icon restart"
 					onclick={restart}
 					aria-label={t.test.restart}
 					title={t.test.restart}
@@ -535,13 +588,32 @@
 		min-height: 2rem;
 	}
 
+	/* Caps Lock: klavyedeki kilit LED'i gibi küçük bir gösterge. */
 	.caps {
-		padding: 0.15rem 0.6rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--error) 15%, transparent);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		padding: 0.2rem 0.6rem;
+		border-radius: var(--radius-sm);
+		background: color-mix(in srgb, var(--error) 14%, transparent);
 		color: var(--error);
-		font-size: 0.78rem;
+		font-size: var(--fs-xs);
+		font-weight: 500;
 		animation: fade 200ms var(--ease);
+	}
+
+	.caps::before {
+		content: '';
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+		box-shadow: 0 0 6px currentColor;
+	}
+
+	.notice {
+		color: var(--text-dim);
+		font-size: var(--fs-xs);
 	}
 
 	.words-wrap {
@@ -624,7 +696,8 @@
 		justify-content: center;
 		gap: 0.5rem;
 		color: var(--text);
-		font-size: 0.95rem;
+		font-size: var(--fs-md);
+		font-weight: 500;
 		pointer-events: none;
 		animation: fade 220ms var(--ease) 260ms backwards;
 	}
@@ -632,7 +705,7 @@
 	.overlay svg {
 		width: 1.1rem;
 		height: 1.1rem;
-		fill: currentColor;
+		fill: var(--accent-2);
 	}
 
 	.below {
@@ -641,72 +714,58 @@
 		padding-top: 0.75rem;
 	}
 
+	/* Yeniden başlat: tek, sakin bir tuş kapağı (global .keycap). */
 	.restart {
-		display: grid;
-		place-items: center;
-		width: 2.5rem;
-		height: 2.5rem;
-		border: 0;
-		border-radius: 50%;
-		background: transparent;
-		color: var(--text-dim);
-		transition:
-			color var(--dur) var(--ease),
-			background-color var(--dur) var(--ease),
-			transform 300ms var(--ease);
-	}
-
-	.restart:hover,
-	.restart:focus-visible {
-		color: var(--text);
-		background: color-mix(in srgb, var(--text-dim) 14%, transparent);
-	}
-
-	.restart:hover svg {
-		transform: rotate(-40deg);
-	}
-
-	.restart svg,
-	.overlay svg {
-		transition: transform 300ms var(--ease);
+		--kc-h: 2.75rem;
 	}
 
 	.restart svg {
 		width: 1.2rem;
 		height: 1.2rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+	}
+
+	.below {
+		transition: opacity 300ms var(--ease);
 	}
 
 	.typing .below {
 		opacity: 0;
-		transition: opacity 300ms var(--ease);
 	}
 
 	.hints {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.4rem 1.5rem;
+		gap: var(--sp-2) var(--sp-6);
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-size: 0.78rem;
+		font-size: var(--fs-xs);
 		color: var(--text-dim);
 		transition: opacity 300ms var(--ease);
+	}
+
+	.hints li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
 	}
 
 	.typing .hints {
 		opacity: 0;
 	}
 
-	.plus,
-	.dash {
-		margin: 0 0.3em;
+	.plus {
 		opacity: 0.7;
+	}
+
+	/* Tuş ile açıklama arasında boşluk yeter; tire görsel olarak gizli. */
+	.dash {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
 	}
 
 	@media (hover: none) {

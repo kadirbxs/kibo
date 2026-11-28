@@ -1,32 +1,93 @@
-/* Tuşla — temel stil. Temalar yalnızca renk değişkenlerini değiştirir (src/lib/themes). */
+/* Tuşla — "tuş atölyesi" temel stili.
+   Temalar yalnızca renk değişkenlerini değiştirir (src/lib/themes). Ortak tuş kapağı stili
+   (.keycap / .btn) ve plaka (.plate) burada; bileşenler bu sınıfları doğrudan kullanabilir. */
+@import './lib/themes/fonts/core.css';
+
 :root {
-	/* Varsayılan tema "gece" — applyTheme ve app.html'deki betik bunları ezer. */
-	--bg: #0e1726;
-	--surface: #16223a;
-	--text: #e3ebf3;
-	--text-dim: #7489a3;
-	--accent: #5fe3c4;
-	--error: #ff7b8a;
-	--error-extra: #c75d6c;
-	--caret: #5fe3c4;
+	/* Varsayılan renk takımı "grafit" — applyTheme ve app.html'deki betik bunları ezer. */
+	--bg: #202227;
+	--surface: #2c2f36;
+	--keycap-edge: #17191d;
+	--text: #e8e2d4;
+	--text-dim: #8a8f99;
+	--legend-dim: #a8a59e;
+	--accent: #5aa9b5;
+	--accent-2: #e2b44b;
+	--on-accent: #202227;
+	--error: #ef6b67;
+	--error-extra: #b84f4c;
+	--caret: #e2b44b;
+
+	/* Türetilen tonlar */
+	--line: color-mix(in srgb, var(--text-dim) 24%, transparent);
+	--plate: color-mix(in srgb, var(--keycap-edge) 55%, var(--bg));
+	--surface-hover: color-mix(in srgb, var(--surface) 90%, var(--text));
+	--surface-sunk: color-mix(in srgb, var(--surface) 82%, var(--keycap-edge));
 
 	--font-ui:
-		'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
-		'Noto Sans', sans-serif;
+		'IBM Plex Sans', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
+		'Helvetica Neue', 'Noto Sans', sans-serif;
 	--font-mono:
 		'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
 		monospace;
 	--test-font-size: 1.5rem;
 
+	/* Tip ölçeği (1.2 oran) */
+	--fs-xs: 0.8125rem;
+	--fs-sm: 0.875rem;
+	--fs-md: 1rem;
+	--fs-lg: 1.25rem;
+	--fs-xl: 1.75rem;
+	--fs-2xl: 2.5rem;
+
+	/* Boşluk ölçeği (4px ritim) */
+	--sp-1: 0.25rem;
+	--sp-2: 0.5rem;
+	--sp-3: 0.75rem;
+	--sp-4: 1rem;
+	--sp-6: 1.5rem;
+	--sp-8: 2rem;
+	--sp-12: 3rem;
+
 	--radius: 10px;
 	--radius-sm: 6px;
+	--radius-key: 7px;
+	--radius-plate: 12px;
 	--gutter: 16px;
 	--content-max: 1040px;
+
+	/* Tuş kapağı ölçüleri */
+	--key-h: 2.25rem;
+	--key-h-sm: 2rem;
+	--key-depth: 3px;
+
 	--focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-key: cubic-bezier(0.3, 0, 0.2, 1);
 	--dur: 180ms;
+	--dur-key: 70ms;
+
+	/* z katmanları */
+	--z-sticky: 10;
+	--z-overlay: 50;
+	--z-toast: 60;
+	--z-skip: 100;
 
 	color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+	:root {
+		/* Dokunmatik ekranlarda en az 44px dokunma hedefi */
+		--key-h: 44px;
+		--key-h-sm: 44px;
+	}
+}
+
+@media (min-width: 720px) {
+	:root {
+		--gutter: 24px;
+	}
 }
 
 *,
@@ -47,6 +108,7 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-ui);
+	font-size: var(--fs-md);
 	line-height: 1.55;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -57,6 +119,14 @@ body {
 	transition:
 		background-color var(--dur) var(--ease),
 		color var(--dur) var(--ease);
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 600;
+	line-height: 1.2;
+	text-wrap: balance;
 }
 
 a {
@@ -94,14 +164,17 @@ button {
 }
 
 kbd {
-	font-family: var(--font-mono);
-	font-size: 0.78em;
-	padding: 0.1em 0.45em;
+	display: inline-block;
+	font-family: var(--font-ui);
+	font-size: 0.8em;
+	font-weight: 500;
+	line-height: 1.3;
+	padding: 0.05em 0.45em;
 	border-radius: 4px;
 	background: var(--surface);
 	color: var(--text);
-	border: 1px solid color-mix(in srgb, var(--text-dim) 45%, transparent);
-	border-bottom-width: 2px;
+	box-shadow: 0 2px 0 var(--keycap-edge);
+	margin-bottom: 2px;
 	white-space: nowrap;
 }
 
@@ -117,61 +190,215 @@ kbd {
 	border: 0;
 }
 
-/* Ortak düğme stilleri (sayfalar ve test arayüzü kullanabilir). */
+/* ------------------------------------------------------------------ tuş kapağı
+   Kullanım: <button class="keycap">…</button>  (Keycap.svelte aynı sınıfı üretir)
+   Seçili / basılı: aria-pressed="true", aria-selected="true", aria-current="page" veya .is-down
+   Varyantlar: .mod (vurgu renkli kapak, birincil eylem), .danger, .sm, .icon (kare)
+   Kapak alt kenar kadar yer ayırır (margin-bottom); basılınca düzen kaymaz. */
+.keycap,
 .btn {
+	--kc-face: var(--surface);
+	--kc-legend: var(--text);
+	--kc-edge: var(--keycap-edge);
+	--kc-h: var(--key-h);
+	position: relative;
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: 0.5em;
-	padding: 0.5em 1em;
-	border-radius: var(--radius-sm);
-	border: 1px solid color-mix(in srgb, var(--text-dim) 40%, transparent);
-	background: var(--surface);
-	color: var(--text);
+	height: var(--kc-h);
+	min-width: var(--kc-h);
+	margin: 0 0 var(--key-depth);
+	padding: 0 0.95em;
+	border: 0;
+	border-radius: var(--radius-key);
+	background: var(--kc-face);
+	color: var(--kc-legend);
+	font-family: var(--font-ui);
+	font-size: var(--fs-sm);
+	font-weight: 500;
+	/* Sabit yükseklik + satır yüksekliği 1 + text-box kırpma: metin optik olarak ortada kalır. */
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
 	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent),
+		0 var(--key-depth) 0 var(--kc-edge);
+	transition:
+		transform var(--dur-key) var(--ease-key),
+		box-shadow var(--dur-key) var(--ease-key),
+		background-color var(--dur) var(--ease),
+		color var(--dur) var(--ease);
+}
+
+.keycap:hover,
+.btn:hover {
+	--kc-face: var(--surface-hover);
+	text-decoration: none;
+}
+
+.keycap:active,
+.btn:active,
+.keycap.is-down,
+.keycap[aria-pressed='true'],
+.keycap[aria-selected='true'],
+.keycap[aria-current='page'] {
+	transform: translateY(calc(var(--key-depth) - 1px));
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, #fff 4%, transparent),
+		0 1px 0 var(--kc-edge);
+}
+
+/* Seçili tuş: çökük kalır, yüzü bir ton koyulaşır, legend altında vurgu renkli "homing" çizgisi. */
+.keycap[aria-pressed='true'],
+.keycap[aria-selected='true'],
+.keycap[aria-current='page'],
+.keycap.is-down {
+	--kc-face: var(--surface-sunk);
+	--kc-legend: var(--text);
+}
+
+.keycap.homing[aria-pressed='true']::after,
+.keycap.homing[aria-selected='true']::after,
+.keycap.homing[aria-current='page']::after,
+.keycap.homing.is-down::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 5px;
+	width: 1.1em;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--accent);
+	transform: translateX(-50%);
+}
+
+/* Seçilmemiş, sakin legend (mod çubuğu, sekmeler). */
+.keycap.quiet {
+	--kc-legend: var(--legend-dim);
+}
+
+.keycap.quiet:hover {
+	--kc-legend: var(--text);
+}
+
+.keycap.mod,
+.btn.primary {
+	--kc-face: var(--accent);
+	--kc-legend: var(--on-accent);
+	--kc-edge: color-mix(in srgb, var(--accent) 45%, var(--keycap-edge));
+	font-weight: 600;
+}
+
+.keycap.mod:hover,
+.btn.primary:hover {
+	--kc-face: color-mix(in srgb, var(--accent) 90%, var(--text));
+}
+
+.keycap.danger,
+.btn.danger {
+	--kc-legend: var(--error);
+}
+
+.keycap.sm,
+.btn.small {
+	--kc-h: var(--key-h-sm);
+	padding: 0 0.75em;
+	font-size: var(--fs-xs);
+}
+
+.keycap.icon {
+	padding: 0;
+	width: var(--kc-h);
+}
+
+.keycap:disabled,
+.keycap[aria-disabled='true'],
+.btn:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+	transform: none;
+}
+
+.keycap svg,
+.btn svg {
+	width: 1.1em;
+	height: 1.1em;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Kilit LED'i (toggle tuşları): kapalıyken sönük, açıkken hardal. */
+.keycap .led {
+	width: 6px;
+	height: 6px;
+	flex: none;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--text-dim) 40%, var(--surface));
 	transition:
 		background-color var(--dur) var(--ease),
-		border-color var(--dur) var(--ease);
+		box-shadow var(--dur) var(--ease);
 }
 
-.btn:hover {
-	border-color: var(--accent);
+.keycap[aria-pressed='true'] .led,
+.keycap[aria-checked='true'] .led {
+	background: var(--accent-2);
+	box-shadow: 0 0 6px color-mix(in srgb, var(--accent-2) 60%, transparent);
 }
 
-.btn.danger {
-	color: var(--error);
+/* Plaka: tuş kapaklarının oturduğu gömme tepsi. */
+.plate {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 6px 3px;
+	border-radius: var(--radius-plate);
+	background: var(--plate);
+	box-shadow: inset 0 1px 2px color-mix(in srgb, #000 30%, transparent);
 }
 
-.btn.danger:hover {
-	border-color: var(--error);
+/* Paneller (sonuç ayrıntıları, ayarlar bölümü): kapak yüzü, kenarsız. */
+.panel {
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--surface) 55%, var(--bg));
 }
 
-/* Okunabilir metin sayfaları (hakkında, gizlilik, ayarlar). */
+/* Okunabilir metin sayfaları (hakkında, gizlilik). */
 .prose {
 	max-width: 68ch;
 }
 
 .prose h1 {
-	font-size: clamp(1.75rem, 4vw, 2.4rem);
-	line-height: 1.15;
-	letter-spacing: -0.02em;
-	margin: 0 0 0.5rem;
+	font-size: clamp(var(--fs-xl), 5vw, var(--fs-2xl));
+	letter-spacing: -0.015em;
+	margin: 0 0 var(--sp-3);
 }
 
 .prose h2 {
-	font-size: 1.1rem;
-	margin: 2.25rem 0 0.5rem;
-	color: var(--accent);
-	font-weight: 600;
-	letter-spacing: 0.01em;
+	font-size: var(--fs-lg);
+	margin: var(--sp-8) 0 var(--sp-2);
+	color: var(--text);
 }
 
 .prose p,
 .prose li {
-	color: color-mix(in srgb, var(--text) 88%, var(--text-dim));
+	color: color-mix(in srgb, var(--text) 86%, var(--text-dim));
 }
 
 .prose .lead {
-	font-size: 1.15rem;
+	font-size: var(--fs-lg);
+	line-height: 1.45;
 	color: var(--text);
 }
 

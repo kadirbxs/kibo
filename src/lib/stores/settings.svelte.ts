@@ -3,17 +3,23 @@
 import type {
 	Confidence,
 	Difficulty,
+	KeyboardLayout,
 	Language,
 	Mode,
+	PracticeKind,
 	QuoteLength,
 	StopOnError,
 	TestConfig,
 	Wordlist
 } from '#lib/engine/types.ts';
+import { resolveLayout } from '#lib/engine/layout.ts';
+import { DEFAULT_GOAL, sanitizeGoal, type DailyGoal } from '#lib/stores/goals.ts';
 
 export type FontId = 'jetbrains' | 'roboto' | 'plex' | 'system' | 'lexend';
 export type CaretStyle = 'line' | 'block' | 'underline' | 'outline';
-export type PaceCaret = 'off' | 'pb' | 'average' | 'custom';
+/** ghost: PB'nin gerçek temposunu (keylog) izleyen imleç */
+export type PaceCaret = 'off' | 'pb' | 'average' | 'custom' | 'ghost';
+export type LayoutSetting = 'auto' | KeyboardLayout;
 export type SoundPack = 'off' | 'click' | 'soft' | 'typewriter';
 export type QuickRestart = 'tab' | 'esc';
 
@@ -33,6 +39,8 @@ export interface Settings {
 	blind: boolean;
 	asciiTolerant: boolean;
 	customText: string;
+	/** mode === 'practice' alt türü */
+	practiceKind: PracticeKind;
 	// — görünüm / davranış —
 	theme: string;
 	font: FontId;
@@ -50,6 +58,10 @@ export interface Settings {
 	errorSound: boolean;
 	quickRestart: QuickRestart;
 	showKeyboard: boolean;
+	/** klavye düzeni; auto = algılanan (yoksa dile göre varsayılan) */
+	layout: LayoutSetting;
+	/** günlük hedef; value 0 = kapalı */
+	dailyGoal: DailyGoal;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
@@ -67,7 +79,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
 	blind: false,
 	asciiTolerant: false,
 	customText: '',
-	theme: 'gece',
+	practiceKind: 'weak',
+	theme: 'grafit',
 	font: 'jetbrains',
 	fontSize: 1.5,
 	caretStyle: 'line',
@@ -81,12 +94,21 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
 	sound: 'off',
 	errorSound: false,
 	quickRestart: 'tab',
-	showKeyboard: false
+	showKeyboard: false,
+	layout: 'auto',
+	dailyGoal: DEFAULT_GOAL
 });
+
+/** Varsayılanların derin kopyası (iç içe nesneler paylaşılmasın). */
+function defaults(): Settings {
+	return { ...DEFAULT_SETTINGS, dailyGoal: { ...DEFAULT_SETTINGS.dailyGoal } };
+}
 
 /** Seçenekli alanların izin verilen değerleri (ayarlar sayfası ve komut paleti de kullanır). */
 export const SETTING_OPTIONS = {
-	mode: ['time', 'words', 'quote', 'zen', 'custom'],
+	mode: ['time', 'words', 'quote', 'zen', 'custom', 'practice'],
+	practiceKind: ['weak', 'missed'],
+	layout: ['auto', 'tr-q', 'tr-f', 'us'],
 	language: ['tr', 'en'],
 	wordlist: ['200', '1k'],
 	quoteLength: ['short', 'medium', 'long', 'all'],
@@ -95,7 +117,7 @@ export const SETTING_OPTIONS = {
 	confidence: ['off', 'on', 'max'],
 	font: ['jetbrains', 'roboto', 'plex', 'system', 'lexend'],
 	caretStyle: ['line', 'block', 'underline', 'outline'],
-	paceCaret: ['off', 'pb', 'average', 'custom'],
+	paceCaret: ['off', 'pb', 'average', 'custom', 'ghost'],
 	sound: ['off', 'click', 'soft', 'typewriter'],
 	quickRestart: ['tab', 'esc']
 } as const satisfies Partial<Record<keyof Settings, readonly string[]>>;
@@ -121,7 +143,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 /** Herhangi bir değeri geçerli bir Settings nesnesine dönüştürür (saf, test edilebilir). */
 export function sanitizeSettings(input: unknown): Settings {
-	const out: Settings = { ...DEFAULT_SETTINGS };
+	const out: Settings = defaults();
 	if (!isRecord(input)) return out;
 	const rec = out as unknown as Record<string, unknown>;
 
@@ -142,6 +164,8 @@ export function sanitizeSettings(input: unknown): Settings {
 			if (typeof value === 'boolean') rec[key] = value;
 		} else if (key === 'customText') {
 			if (typeof value === 'string') rec[key] = value.slice(0, MAX_CUSTOM_TEXT);
+		} else if (key === 'dailyGoal') {
+			rec[key] = sanitizeGoal(value);
 		} else if (key === 'theme') {
 			if (typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value)) rec[key] = value;
 		}
@@ -151,11 +175,11 @@ export function sanitizeSettings(input: unknown): Settings {
 
 /** localStorage'daki ham metni çözümler; null / bozuk JSON → varsayılanlar. */
 export function parseSettings(raw: string | null | undefined): Settings {
-	if (!raw) return { ...DEFAULT_SETTINGS };
+	if (!raw) return defaults();
 	try {
 		return sanitizeSettings(JSON.parse(raw));
 	} catch {
-		return { ...DEFAULT_SETTINGS };
+		return defaults();
 	}
 }
 
@@ -195,7 +219,7 @@ if (typeof window !== 'undefined') {
 
 /** Tüm ayarları varsayılana döndürür. */
 export function resetSettings(): void {
-	Object.assign(settings, { ...DEFAULT_SETTINGS });
+	Object.assign(settings, defaults());
 }
 
 /** Ayarlardan motor için TestConfig üretir. customText yalnızca custom modunda taşınır. */
@@ -217,5 +241,14 @@ export function testConfigFrom(s: Settings, seed: number): TestConfig {
 		seed
 	};
 	if (s.mode === 'custom') cfg.customText = s.customText;
+	if (s.mode === 'practice') cfg.practiceKind = s.practiceKind;
 	return cfg;
+}
+
+/** Etkin klavye düzeni: ayar 'auto' ise algılanan, o da yoksa test diline göre varsayılan. */
+export function resolvedLayout(
+	s: Pick<Settings, 'layout' | 'language'>,
+	detected: KeyboardLayout | null
+): KeyboardLayout {
+	return resolveLayout(s.layout, detected, s.language);
 }

@@ -1,13 +1,27 @@
-// Tuşla temaları — tamamı özgün. Bir tema yalnızca CSS değişkenlerini değiştirir.
+// Tuşla renk takımları ("colourway") — tamamı özgün. Bir tema yalnızca CSS değişkenlerini değiştirir.
+// Her takım: bir "plaka" (bg), üzerinde tuş kapakları (surface) ve kapakların alt kenarı
+// (keycapEdge); iki vurgu tonu: accent (mod tuşları, seçili durum) ve accent2 (imleç, rekor, LED).
 // Kontrast kuralları (tests/unit/platform/themes.test.ts doğrular):
-//   text/bg ≥ 7, textDim/bg ≥ 3, accent/bg ≥ 3, error/bg ≥ 3, caret/bg ≥ 3.
+//   text/bg ≥ 7, text/surface ≥ 7, textDim/bg ≥ 4.5, accent/bg ≥ 3, accent/surface ≥ 3,
+//   accent2/bg ≥ 3, accent2/surface ≥ 3, error/bg ≥ 3, caret/bg ≥ 3,
+//   türetilen --legend-dim/surface ≥ 4.5, --on-accent/accent ≥ 4.5,
+//   keycapEdge surface'ten koyu ve ondan ayırt edilebilir (≥ 1.15).
 
 export interface ThemeColors {
+	/** plaka / sayfa zemini */
 	bg: string;
+	/** tuş kapağı yüzü, paneller */
 	surface: string;
+	/** tuş kapağının alt kenarı (basılınca kısalan gölge) */
+	keycapEdge: string;
+	/** legend: ana metin */
 	text: string;
+	/** soluk metin (yalnızca bg üzerinde; kapak üstünde --legend-dim kullanılır) */
 	textDim: string;
+	/** vurgu 1: mod tuşu rengi, seçili durum, bağlantılar */
 	accent: string;
+	/** vurgu 2: imleç, rekor, LED */
+	accent2: string;
 	error: string;
 	errorExtra: string;
 	caret: string;
@@ -20,22 +34,41 @@ export interface Theme {
 	colors: ThemeColors;
 }
 
-export const DEFAULT_THEME = 'gece';
+export const DEFAULT_THEME = 'grafit';
 
 export const themes: Theme[] = [
+	{
+		id: 'grafit',
+		name: { tr: 'grafit', en: 'graphite' },
+		dark: true,
+		colors: {
+			bg: '#202227',
+			surface: '#2c2f36',
+			keycapEdge: '#17191d',
+			text: '#e8e2d4',
+			textDim: '#8a8f99',
+			accent: '#5aa9b5',
+			accent2: '#e2b44b',
+			error: '#ef6b67',
+			errorExtra: '#b84f4c',
+			caret: '#e2b44b'
+		}
+	},
 	{
 		id: 'gece',
 		name: { tr: 'gece', en: 'night' },
 		dark: true,
 		colors: {
-			bg: '#0e1726',
-			surface: '#16223a',
-			text: '#e3ebf3',
-			textDim: '#7489a3',
-			accent: '#5fe3c4',
-			error: '#ff7b8a',
-			errorExtra: '#c75d6c',
-			caret: '#5fe3c4'
+			bg: '#161b26',
+			surface: '#222939',
+			keycapEdge: '#0d1118',
+			text: '#e4e9f2',
+			textDim: '#8a96ab',
+			accent: '#7fb4f0',
+			accent2: '#f2c879',
+			error: '#ff7f8c',
+			errorExtra: '#c4606b',
+			caret: '#7fb4f0'
 		}
 	},
 	{
@@ -43,14 +76,16 @@ export const themes: Theme[] = [
 		name: { tr: 'kağıt', en: 'paper' },
 		dark: false,
 		colors: {
-			bg: '#f6f2e9',
-			surface: '#ebe5d7',
-			text: '#25221d',
-			textDim: '#857c6e',
-			accent: '#1d6b73',
-			error: '#b4321f',
-			errorExtra: '#8a2a1b',
-			caret: '#1d6b73'
+			bg: '#eceef0',
+			surface: '#fbfbfa',
+			keycapEdge: '#b9bec6',
+			text: '#1f232a',
+			textDim: '#5f6670',
+			accent: '#1f6f7a',
+			accent2: '#a86b00',
+			error: '#b8322a',
+			errorExtra: '#8a241e',
+			caret: '#1f6f7a'
 		}
 	},
 	{
@@ -58,14 +93,16 @@ export const themes: Theme[] = [
 		name: { tr: 'lale', en: 'tulip' },
 		dark: true,
 		colors: {
-			bg: '#260d18',
-			surface: '#361526',
-			text: '#f7e6ec',
-			textDim: '#a27b8a',
-			accent: '#ff7aa0',
+			bg: '#24121b',
+			surface: '#341a27',
+			keycapEdge: '#160a10',
+			text: '#f6e6ec',
+			textDim: '#ad8797',
+			accent: '#ff86a8',
+			accent2: '#9fd8a0',
 			error: '#ffb35c',
 			errorExtra: '#c98a43',
-			caret: '#ff7aa0'
+			caret: '#ff86a8'
 		}
 	},
 	{
@@ -73,11 +110,13 @@ export const themes: Theme[] = [
 		name: { tr: 'çini', en: 'iznik' },
 		dark: false,
 		colors: {
-			bg: '#f1f5f9',
-			surface: '#e1e9f2',
+			bg: '#eef3f8',
+			surface: '#ffffff',
+			keycapEdge: '#b4c3d6',
 			text: '#11264a',
-			textDim: '#62738c',
-			accent: '#1857b8',
+			textDim: '#586a85',
+			accent: '#1a56b0',
+			accent2: '#0f7c80',
 			error: '#c0362c',
 			errorExtra: '#8f2820',
 			caret: '#0f7c80'
@@ -88,11 +127,13 @@ export const themes: Theme[] = [
 		name: { tr: 'kahve', en: 'coffee' },
 		dark: true,
 		colors: {
-			bg: '#1e1510',
-			surface: '#2b2019',
+			bg: '#1f1712',
+			surface: '#2d221b',
+			keycapEdge: '#130d09',
 			text: '#f1e5d5',
-			textDim: '#9a8470',
+			textDim: '#a38d78',
 			accent: '#e0a96d',
+			accent2: '#8fc1b5',
 			error: '#ff7d6b',
 			errorExtra: '#c55f51',
 			caret: '#f1e5d5'
@@ -103,11 +144,13 @@ export const themes: Theme[] = [
 		name: { tr: 'deniz', en: 'sea' },
 		dark: true,
 		colors: {
-			bg: '#062a33',
-			surface: '#0b3741',
+			bg: '#08262e',
+			surface: '#0f3540',
+			keycapEdge: '#041519',
 			text: '#e0f3f4',
-			textDim: '#6c9ea6',
+			textDim: '#7aa9b0',
 			accent: '#ffa384',
+			accent2: '#7fe0d0',
 			error: '#ff6f7d',
 			errorExtra: '#d14f5e',
 			caret: '#ffa384'
@@ -118,14 +161,16 @@ export const themes: Theme[] = [
 		name: { tr: 'orman', en: 'forest' },
 		dark: true,
 		colors: {
-			bg: '#111f18',
-			surface: '#1a2c22',
+			bg: '#131f19',
+			surface: '#1d2c24',
+			keycapEdge: '#0a120e',
 			text: '#e1eee3',
-			textDim: '#7a9682',
-			accent: '#9ad46f',
+			textDim: '#84a08c',
+			accent: '#a3d47a',
+			accent2: '#e8c46a',
 			error: '#ff8a6e',
 			errorExtra: '#cc6a53',
-			caret: '#9ad46f'
+			caret: '#a3d47a'
 		}
 	},
 	{
@@ -133,11 +178,13 @@ export const themes: Theme[] = [
 		name: { tr: 'gün batımı', en: 'sunset' },
 		dark: true,
 		colors: {
-			bg: '#2a1532',
-			surface: '#3a1f44',
+			bg: '#2a1632',
+			surface: '#3a2044',
+			keycapEdge: '#1a0b20',
 			text: '#fbeae1',
-			textDim: '#ac8aa0',
+			textDim: '#b393a8',
 			accent: '#ffa062',
+			accent2: '#ffd36e',
 			error: '#ff6b8b',
 			errorExtra: '#d04f6f',
 			caret: '#ffa062'
@@ -148,11 +195,13 @@ export const themes: Theme[] = [
 		name: { tr: 'mürekkep', en: 'ink' },
 		dark: false,
 		colors: {
-			bg: '#fbfbf9',
-			surface: '#eeeeea',
+			bg: '#f7f7f5',
+			surface: '#ffffff',
+			keycapEdge: '#c4c4c0',
 			text: '#121212',
-			textDim: '#707070',
+			textDim: '#636363',
 			accent: '#3b3fc0',
+			accent2: '#a05a00',
 			error: '#c22a2a',
 			errorExtra: '#8c1f1f',
 			caret: '#3b3fc0'
@@ -163,11 +212,13 @@ export const themes: Theme[] = [
 		name: { tr: 'lavanta', en: 'lavender' },
 		dark: false,
 		colors: {
-			bg: '#f2eef8',
-			surface: '#e4ddf0',
+			bg: '#efeaf6',
+			surface: '#fbf9fe',
+			keycapEdge: '#c3b8d6',
 			text: '#271f3d',
-			textDim: '#776d8c',
+			textDim: '#685e80',
 			accent: '#6a42c2',
+			accent2: '#2f7d6d',
 			error: '#c2335b',
 			errorExtra: '#8f2544',
 			caret: '#6a42c2'
@@ -178,14 +229,16 @@ export const themes: Theme[] = [
 		name: { tr: 'kum', en: 'sand' },
 		dark: false,
 		colors: {
-			bg: '#efe4cf',
-			surface: '#e3d5ba',
+			bg: '#e8dfcc',
+			surface: '#f5efe2',
+			keycapEdge: '#c2b597',
 			text: '#2e2414',
-			textDim: '#7d6c50',
-			accent: '#a0461c',
+			textDim: '#6c5d44',
+			accent: '#1d6670',
+			accent2: '#9a5b12',
 			error: '#b3202f',
 			errorExtra: '#801722',
-			caret: '#a0461c'
+			caret: '#1d6670'
 		}
 	},
 	{
@@ -193,12 +246,14 @@ export const themes: Theme[] = [
 		name: { tr: 'berrak (renk körü dostu)', en: 'clear (colour-blind friendly)' },
 		dark: true,
 		colors: {
-			// Okabe–Ito paletinden: doğru = metin, hata = turuncu, vurgu = gök mavisi.
-			bg: '#15181e',
-			surface: '#20242c',
+			// Okabe–Ito paletinden: doğru = metin, hata = turuncu, vurgu = gök mavisi, vurgu 2 = sarı.
+			bg: '#17191f',
+			surface: '#232730',
+			keycapEdge: '#0e1014',
 			text: '#f2f2f2',
-			textDim: '#8c939f',
+			textDim: '#949ba7',
 			accent: '#56b4e9',
+			accent2: '#f0e442',
 			error: '#e69f00',
 			errorExtra: '#b07a00',
 			caret: '#56b4e9'
@@ -210,10 +265,12 @@ export const themes: Theme[] = [
 		dark: true,
 		colors: {
 			bg: '#000000',
-			surface: '#141414',
+			surface: '#1c1c1c',
+			keycapEdge: '#000000',
 			text: '#ffffff',
 			textDim: '#b3b3b3',
 			accent: '#3ff0ff',
+			accent2: '#ffd400',
 			error: '#ff6b6b',
 			errorExtra: '#ff9e9e',
 			caret: '#3ff0ff'
@@ -225,10 +282,12 @@ export const themes: Theme[] = [
 		dark: false,
 		colors: {
 			bg: '#ffffff',
-			surface: '#ededed',
+			surface: '#f0f0f0',
+			keycapEdge: '#767676',
 			text: '#000000',
 			textDim: '#555555',
 			accent: '#0030c2',
+			accent2: '#8a4b00',
 			error: '#b00020',
 			errorExtra: '#6e0014',
 			caret: '#000000'
@@ -236,8 +295,44 @@ export const themes: Theme[] = [
 	}
 ];
 
+/** Kimliğe göre tema; bilinmeyen kimlikte varsayılan (grafit). */
 export function getTheme(id: string): Theme {
-	return themes.find((t) => t.id === id) ?? themes[0];
+	return themes.find((t) => t.id === id) ?? themes.find((t) => t.id === DEFAULT_THEME)!;
+}
+
+// — renk yardımcıları —
+
+function parseHex(hex: string): [number, number, number] {
+	const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+	if (!m) throw new Error(`geçersiz renk: ${hex}`);
+	const n = parseInt(m[1], 16);
+	return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** sRGB'de a ile b'yi karıştırır (k = a'nın payı, 0–1); CSS `color-mix(in srgb, …)` ile aynı. */
+export function mixHex(a: string, b: string, k: number): string {
+	const pa = parseHex(a);
+	const pb = parseHex(b);
+	return (
+		'#' +
+		pa
+			.map((v, i) =>
+				Math.round(v * k + pb[i] * (1 - k))
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('')
+	);
+}
+
+/** Tuş kapağı üzerindeki ikincil legend rengi (seçili olmayan tuşlar, kapak üstü açıklamalar). */
+export function legendDim(c: ThemeColors): string {
+	return mixHex(c.text, c.surface, 0.66);
+}
+
+/** Vurgu renginde dolgulu öğenin üstündeki metin: bg veya text'ten hangisi daha okunaklıysa. */
+export function onAccent(c: ThemeColors): string {
+	return contrast(c.bg, c.accent) >= contrast(c.text, c.accent) ? c.bg : c.text;
 }
 
 /** Tema renklerini CSS değişkeni haritasına çevirir. */
@@ -246,9 +341,13 @@ export function themeVars(theme: Theme): Record<string, string> {
 	return {
 		'--bg': c.bg,
 		'--surface': c.surface,
+		'--keycap-edge': c.keycapEdge,
 		'--text': c.text,
 		'--text-dim': c.textDim,
+		'--legend-dim': legendDim(c),
 		'--accent': c.accent,
+		'--accent-2': c.accent2,
+		'--on-accent': onAccent(c),
 		'--error': c.error,
 		'--error-extra': c.errorExtra,
 		'--caret': c.caret
@@ -283,12 +382,8 @@ function channel(v: number): number {
 }
 
 export function luminance(hex: string): number {
-	const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-	if (!m) throw new Error(`geçersiz renk: ${hex}`);
-	const n = parseInt(m[1], 16);
-	return (
-		0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
-	);
+	const [r, g, b] = parseHex(hex);
+	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 export function contrast(a: string, b: string): number {

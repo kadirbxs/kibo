@@ -35,7 +35,13 @@ export const tr = {
 		words: 'kelime',
 		quote: 'alıntı',
 		zen: 'zen',
-		custom: 'özel'
+		custom: 'özel',
+		practice: 'pratik'
+	},
+	practiceKind: {
+		label: 'Pratik türü',
+		weak: 'zayıf noktalar',
+		missed: 'kaçırılanlar'
 	},
 	modeBar: {
 		label: 'Test seçenekleri',
@@ -77,6 +83,7 @@ export const tr = {
 		retryLoad: 'yeniden dene',
 		focusOverlay: 'odaklanmak için tıkla veya bir tuşa bas',
 		capsLock: 'Caps Lock açık',
+		practiceNoData: 'Pratik için henüz yeterli veri yok; birkaç test sonra kişiselleşir.',
 		timeLeft: '{n} sn kaldı',
 		wordsProgress: '{done}/{total}',
 		zenHint: 'bitirmek için shift + enter',
@@ -223,12 +230,25 @@ export const tr = {
 			off: 'kapalı',
 			pb: 'rekor',
 			average: 'ortalama',
-			custom: 'özel'
+			custom: 'özel',
+			ghost: 'rekor hayaleti'
 		},
 		paceWpm: { label: 'tempo hızı', desc: 'Özel tempo imlecinin hızı (wpm).' },
 		showKeyboard: {
 			label: 'ekran klavyesi',
 			desc: 'Test sırasında basılan tuşları ekran klavyesinde göster.'
+		},
+		layout: {
+			label: 'klavye düzeni',
+			desc: 'Dersler ve ekran klavyesi için. Otomatik: yazarken algılanır.',
+			auto: 'otomatik',
+			'tr-q': 'Türkçe Q',
+			'tr-f': 'Türkçe F',
+			us: 'İngilizce (ABD)'
+		},
+		practiceKind: {
+			label: 'pratik türü',
+			desc: 'Zayıf noktalar: en çok zorlandığın tuş ve ikililer. Kaçırılanlar: yanlış yazdığın kelimelerin aralıklı tekrarı.'
 		},
 		theme: {
 			label: 'tema',
@@ -334,6 +354,56 @@ export const tr = {
 		lawTitle: 'KVKK ve GDPR',
 		law: 'Hesapsız kullanımda kişisel veri işlemiyor ve aktarmıyoruz; veriler yalnızca senin cihazında, senin kontrolünde durur. İleride isteğe bağlı hesaplar eklendiğinde veriler AB bölgesinde barındırılacak, KVKK ve GDPR kapsamındaki erişim, düzeltme ve silme hakların için bu sayfada ayrıntılı bilgi verilecektir.',
 		updated: 'Son güncelleme: {date}'
+	},
+	share: {
+		title: 'paylaş',
+		cardTagline: 'yazma hızı testi',
+		previewAlt: 'Sonuç kartı: {wpm} wpm, {acc} doğruluk, {mode}',
+		rendering: 'kart hazırlanıyor…',
+		download: 'PNG indir',
+		copyImage: 'görseli kopyala',
+		share: 'paylaş',
+		copyText: 'metni kopyala',
+		downloaded: 'PNG indirildi.',
+		imageCopied: 'Görsel panoya kopyalandı.',
+		textCopied: 'Metin panoya kopyalandı.',
+		shared: 'Paylaşıldı.',
+		failed: 'İşlem tamamlanamadı.',
+		percent: '%{n}',
+		failedBadge: 'başarısız',
+		shareTitle: 'Tuşla sonucum',
+		text: 'Tuşla’da {wpm} wpm, {acc} doğruluk ({mode}). Sen kaç yazıyorsun? {url}'
+	},
+	pwa: {
+		updateReady: 'Yeni sürüm hazır',
+		reload: 'yenile',
+		dismiss: 'şimdi değil',
+		dismissLabel: 'Güncelleme bildirimini kapat'
+	},
+	ui: {
+		nav: {
+			test: 'Test',
+			stats: 'İstatistik',
+			lessons: 'Dersler',
+			settings: 'Ayarlar',
+			about: 'Hakkında',
+			privacy: 'Gizlilik'
+		},
+		footerNote: 'Açık kaynak, reklamsız, hesap gerektirmez.',
+		notifications: 'Bildirimler',
+		dismiss: 'Bildirimi kapat',
+		paletteHint: 'Oklarla gez, enter ile seç, esc ile kapat.',
+		settingsSections: 'Ayar bölümleri',
+		notFoundHint: 'Adres yanlış yazılmış ya da sayfa taşınmış olabilir.',
+		errorHint: 'Sayfayı yenilemeyi dene. Sorun sürerse GitHub’da bildir.',
+		details: 'Ayrıntılar'
+	},
+	resultTabs: {
+		label: 'Sonuç görünümü',
+		summary: 'Özet',
+		keys: 'Tuşlar',
+		replay: 'Tekrar izle',
+		share: 'Paylaş'
 	},
 	common: {
 		close: 'kapat',

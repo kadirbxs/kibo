@@ -4,23 +4,51 @@
 	import { getT } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { openPalette } from '#lib/stores/ui.svelte.ts';
+	import Logo from './Logo.svelte';
 
 	let { lang, path }: { lang: Language; path: string } = $props();
 
 	const t = $derived(getT(lang));
 	const other: Language = $derived(lang === 'tr' ? 'en' : 'tr');
 
-	const links = $derived([
-		{ path: '/', label: t.nav.test, route: '/[[lang=lang]]' },
-		{ path: '/settings/', label: t.nav.settings, route: '/[[lang=lang]]/settings' },
-		{ path: '/about/', label: t.nav.about, route: '/[[lang=lang]]/about' }
+	type Icon = 'test' | 'stats' | 'lessons' | 'settings';
+
+	const ICONS: Record<Icon, string> = {
+		test: 'M4 7h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM7 10.5h.01M10.5 10.5h.01M14 10.5h.01M17.5 10.5h.01M8 14h8',
+		stats: 'M5 20v-7M12 20V5M19 20v-11M3 20h18',
+		lessons:
+			'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13',
+		settings: 'M4 6h9M17 6h3M15 4v4M4 12h3M11 12h9M9 10v4M4 18h11M19 18h1M17 16v4'
+	};
+
+	const links = $derived<{ path: string; label: string; route: string; icon: Icon }[]>([
+		{ path: '/', label: t.ui.nav.test, route: '/[[lang=lang]]', icon: 'test' },
+		{ path: '/stats/', label: t.ui.nav.stats, route: '/[[lang=lang]]/stats', icon: 'stats' },
+		{
+			path: '/lessons/',
+			label: t.ui.nav.lessons,
+			route: '/[[lang=lang]]/lessons',
+			icon: 'lessons'
+		},
+		{
+			path: '/settings/',
+			label: t.ui.nav.settings,
+			route: '/[[lang=lang]]/settings',
+			icon: 'settings'
+		}
 	]);
+
+	function isCurrent(route: string): boolean {
+		const id = page.route.id ?? '';
+		if (route === '/[[lang=lang]]') return id === route;
+		return id === route || id.startsWith(route + '/');
+	}
 </script>
 
 <header class="chrome">
-	<a class="logo" href={href('/', lang)} aria-label={t.nav.home}>
-		<span class="cap" aria-hidden="true"><span>ş</span></span>
-		<span class="word">tuşla</span>
+	<a class="brand" href={href('/', lang)} aria-label={t.nav.home}>
+		<Logo size={34} />
+		<span class="word" aria-hidden="true">tuşla</span>
 	</a>
 
 	<nav aria-label={t.nav.label}>
@@ -28,10 +56,12 @@
 			{#each links as link (link.path)}
 				<li>
 					<a
+						class="keycap quiet homing sm nav-key"
 						href={href(link.path, lang)}
-						aria-current={page.route.id === link.route ? 'page' : undefined}
+						aria-current={isCurrent(link.route) ? 'page' : undefined}
 					>
-						{link.label}
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[link.icon]} /></svg>
+						<span class="label">{link.label}</span>
 					</a>
 				</li>
 			{/each}
@@ -39,18 +69,25 @@
 	</nav>
 
 	<div class="tools">
-		<button type="button" class="palette" onclick={openPalette} aria-label={t.palette.open}>
-			<kbd>ctrl</kbd><kbd>k</kbd>
+		<button
+			type="button"
+			class="keycap quiet sm palette"
+			onclick={openPalette}
+			aria-label={t.palette.open}
+			title={t.palette.open}
+		>
+			<span aria-hidden="true">ctrl k</span>
 		</button>
 		<a
-			class="lang"
+			class="keycap quiet sm lang"
 			href={href(path, other)}
 			hreflang={other}
 			lang={other}
 			aria-label={t.nav.switchToLabel}
+			title={t.nav.switchToLabel}
 			data-sveltekit-reset="false"
 		>
-			<span aria-hidden="true">{other.toUpperCase()}</span>
+			<span aria-hidden="true">{other}</span>
 		</a>
 	</div>
 </header>
@@ -59,128 +96,111 @@
 	header {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
-		padding: 1.25rem 0;
+		gap: var(--sp-4) var(--sp-6);
+		padding: var(--sp-4) 0;
 		flex-wrap: wrap;
 	}
 
-	.logo {
+	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: var(--sp-2);
+		min-height: 44px;
 		color: var(--text);
 		text-decoration: none;
-		font-family: var(--font-mono);
-		font-weight: 700;
-		font-size: 1.35rem;
-		letter-spacing: -0.03em;
+		border-radius: var(--radius-key);
 	}
 
-	/* Küçük bir tuş kapağı: üst yüz + kalın alt kenar. */
-	.cap {
-		display: inline-grid;
-		place-items: center;
-		width: 1.7rem;
-		height: 1.7rem;
-		border-radius: 7px;
-		border: 2px solid var(--accent);
-		border-bottom-width: 4px;
-		color: var(--accent);
-		font-size: 0.95rem;
-		line-height: 1;
-		transition: transform var(--dur) var(--ease);
+	.word {
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		letter-spacing: -0.02em;
 	}
 
-	.cap span {
-		transform: translateY(-1px);
+	/* Logo tuşu da dokununca çöker. */
+	.brand :global(.logo-cap) {
+		transition: transform var(--dur-key) var(--ease-key);
 	}
 
-	.logo:hover .cap {
-		transform: translateY(1px);
-		border-bottom-width: 3px;
+	.brand:active :global(.logo-cap) {
+		transform: translateY(1.5px);
 	}
 
 	nav ul {
 		display: flex;
-		gap: 0.25rem;
+		gap: 6px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	nav a {
-		display: inline-block;
-		padding: 0.35rem 0.7rem;
-		border-radius: 999px;
-		color: var(--text-dim);
-		text-decoration: none;
-		font-size: 0.95rem;
-		transition:
-			color var(--dur) var(--ease),
-			background-color var(--dur) var(--ease);
-	}
-
-	nav a:hover {
-		color: var(--text);
-	}
-
-	nav a[aria-current='page'] {
-		color: var(--text);
-		background: var(--surface);
+	.nav-key svg {
+		width: 1.15em;
+		height: 1.15em;
 	}
 
 	.tools {
 		margin-left: auto;
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 6px;
 	}
 
-	.palette {
-		display: inline-flex;
-		gap: 0.2rem;
-		padding: 0.3rem 0.4rem;
-		background: none;
-		border: 0;
-		border-radius: var(--radius-sm);
-		color: var(--text-dim);
+	.palette span,
+	.lang span {
+		font-variant-numeric: tabular-nums;
 	}
 
-	.palette:hover kbd {
-		border-color: var(--accent);
-	}
+	@media (max-width: 720px) {
+		/* Dar ekranda yalnızca ikon; ad ekran okuyucuya kalır. */
+		.nav-key .label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+		}
 
-	.lang {
-		display: inline-grid;
-		place-items: center;
-		min-width: 2.5rem;
-		padding: 0.3rem 0.6rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid color-mix(in srgb, var(--text-dim) 45%, transparent);
-		color: var(--text-dim);
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		font-weight: 600;
-		letter-spacing: 0.05em;
-		text-decoration: none;
-	}
+		.nav-key {
+			padding: 0;
+			width: var(--kc-h);
+		}
 
-	.lang:hover {
-		color: var(--text);
-		border-color: var(--accent);
+		.nav-key svg {
+			width: 1.3em;
+			height: 1.3em;
+		}
 	}
 
 	@media (max-width: 560px) {
 		header {
-			gap: 0.75rem 1rem;
+			gap: var(--sp-3);
 		}
+
+		.palette {
+			display: none;
+		}
+
 		nav {
 			order: 3;
 			width: 100%;
 		}
+
 		nav ul {
 			justify-content: space-between;
 		}
+
+		nav li {
+			flex: 1;
+		}
+
+		.nav-key {
+			width: 100%;
+		}
+	}
+
+	@media (hover: none) {
 		.palette {
 			display: none;
 		}

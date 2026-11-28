@@ -6,6 +6,8 @@ export interface InputHandlers {
 	space(t: number): void;
 	backspace(t: number): void;
 	deleteWord(t: number): void;
+	/** İsteğe bağlı: harf üreten her keydown için (code, key) örneği — düzen algılama için. */
+	onKeySample?(code: string, key: string): void;
 }
 
 export type InputOp =
@@ -73,6 +75,20 @@ export function dispatchOps(ops: InputOp[], h: InputHandlers, t: number): void {
 	}
 }
 
+const LETTER = /^\p{L}$/u;
+
+/** Düzen algılamaya uygun keydown mı: tek harf, Ctrl/Alt/Meta yok, composition yok. */
+export function isLetterSample(e: {
+	key: string;
+	code: string;
+	ctrlKey: boolean;
+	altKey: boolean;
+	metaKey: boolean;
+	isComposing?: boolean;
+}): boolean {
+	return !!e.code && !e.ctrlKey && !e.altKey && !e.metaKey && !e.isComposing && LETTER.test(e.key);
+}
+
 /**
  * Görünmez input'a dinleyiciler bağlar; ayırma fonksiyonu döner.
  * Tab/Esc/Enter burada ele alınmaz (UI'nin işi).
@@ -98,6 +114,7 @@ export function attachInput(el: HTMLInputElement, h: InputHandlers): () => void 
 	};
 
 	const onKeyDown = (e: KeyboardEvent) => {
+		if (h.onKeySample && isLetterSample(e)) h.onKeySample(e.code, e.key);
 		if (e.key === 'Backspace' && (e.ctrlKey || e.altKey) && !e.isComposing && !composing) {
 			e.preventDefault();
 			h.deleteWord(e.timeStamp);

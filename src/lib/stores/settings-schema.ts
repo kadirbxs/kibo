@@ -48,6 +48,7 @@ const n = (key: RangeKey, group: SettingGroup, presets?: readonly number[]): Set
 export const SETTING_DEFS: SettingDef[] = [
 	// test
 	e('mode', 'test'),
+	e('practiceKind', 'test'),
 	e('language', 'test'),
 	e('wordlist', 'test'),
 	n('time', 'test', TIME_PRESETS),
@@ -70,6 +71,7 @@ export const SETTING_DEFS: SettingDef[] = [
 	e('paceCaret', 'behavior'),
 	n('paceWpm', 'behavior', [40, 60, 80, 100, 120]),
 	b('showKeyboard', 'behavior'),
+	e('layout', 'behavior'),
 	// görünüm
 	{ key: 'theme', group: 'appearance', kind: 'theme' },
 	e('font', 'appearance'),
@@ -108,6 +110,8 @@ export function optionLabel(
 			return pick(t.quoteLength);
 		case 'difficulty':
 			return pick(t.difficulty);
+		case 'practiceKind':
+			return pick(t.practiceKind);
 		case 'time':
 			return `${v} s`;
 		case 'fontSize':

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import type { TestResult } from '#lib/engine/types.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
+	import Tabs, { type TabItem } from '#lib/components/ui/Tabs.svelte';
 	import ResultChart from './ResultChart.svelte';
 	import { easeOutCubic, testTypeLabel, type PbOutcome } from './helpers.ts';
 
@@ -12,7 +13,10 @@
 		invalid = false,
 		saved = false,
 		onnext,
-		onrepeat
+		onrepeat,
+		keys,
+		replay,
+		share
 	}: {
 		t: Dict;
 		result: TestResult;
@@ -21,12 +25,19 @@
 		saved?: boolean;
 		onnext: () => void;
 		onrepeat: () => void;
+		/** "tuşlar" sekmesinin içeriği (ısı haritası, bigramlar). Yoksa sekme gizlenir. */
+		keys?: Snippet;
+		/** "tekrar izle" sekmesinin içeriği (oynatıcı). Yoksa sekme gizlenir. */
+		replay?: Snippet;
+		/** "paylaş" sekmesinin içeriği (kart, eylemler). Yoksa sekme gizlenir. */
+		share?: Snippet;
 	} = $props();
 
 	let root = $state<HTMLElement>();
 	let ready = $state(false);
 	let shownWpm = $state(0);
 	let shownAcc = $state(0);
+	let activeTab = $state('summary');
 
 	const c = $derived(result.charCounts);
 	const typeLabel = $derived(testTypeLabel(result.config, t));
@@ -37,6 +48,14 @@
 		if (!pb || pb.diff == null || pb.previous == null) return '';
 		const sign = pb.diff > 0 ? '+' : pb.diff < 0 ? '−' : '±';
 		return `${sign}${Math.abs(Math.round(pb.diff))}`;
+	});
+
+	const tabs = $derived.by(() => {
+		const list: TabItem[] = [{ id: 'summary', label: t.resultTabs.summary }];
+		if (keys) list.push({ id: 'keys', label: t.resultTabs.keys });
+		if (replay) list.push({ id: 'replay', label: t.resultTabs.replay });
+		if (share) list.push({ id: 'share', label: t.resultTabs.share });
+		return list;
 	});
 
 	onMount(() => {
@@ -71,19 +90,19 @@
 
 	<div class="top">
 		<div class="hero">
-			<div class="big" class:failed={result.failed}>
-				<span class="label" title={t.result.wpmLong}>{t.result.wpm}</span>
+			<div class="wpm" class:failed={result.failed}>
 				<span class="value" aria-hidden="true">{Math.round(shownWpm)}</span>
-				<span class="visually-hidden">{Math.round(result.wpm)}</span>
+				<span class="unit" title={t.result.wpmLong}>{t.result.wpm}</span>
+				<span class="visually-hidden">{Math.round(result.wpm)} {t.result.wpmLong}</span>
 			</div>
-			<div class="big acc">
-				<span class="label">{t.result.accuracy}</span>
+			<div class="acc">
 				<span class="value" aria-hidden="true">{Math.floor(shownAcc)}<small>%</small></span>
-				<span class="visually-hidden">{Math.floor(result.accuracy)}%</span>
+				<span class="unit">{t.result.accuracy}</span>
+				<span class="visually-hidden">{t.result.accuracy} {Math.floor(result.accuracy)}%</span>
 			</div>
 			<div class="badges" aria-live="polite">
 				{#if pb?.isPb}
-					<span class="badge pb">{t.result.newPb}</span>
+					<span class="badge-pb">{t.result.newPb}</span>
 				{/if}
 				{#if pb && pb.previous != null}
 					<span class="pbdiff" class:up={(pb.diff ?? 0) > 0}>
@@ -93,69 +112,36 @@
 				{/if}
 			</div>
 		</div>
-		<ResultChart history={result.history} {t} />
+		<div class="chart">
+			<ResultChart history={result.history} {t} />
+		</div>
 	</div>
 
 	{#if result.failed}
 		<p class="notice fail" role="alert">
-			<strong>{t.result.failed}</strong> — {failText}
+			<strong>{t.result.failed}:</strong>
+			{failText}
 		</p>
 	{:else if invalid}
 		<p class="notice">{t.result.invalid}</p>
 	{/if}
 
-	<dl class="details">
-		<div>
-			<dt title={t.result.rawLong}>{t.result.raw}</dt>
-			<dd>{Math.round(result.raw)}</dd>
-		</div>
-		<div>
-			<dt>{t.result.consistency}</dt>
-			<dd>{Math.round(result.consistency)}%</dd>
-		</div>
-		<div>
-			<dt title={t.result.charactersHint}>{t.result.characters}</dt>
-			<dd class="chars" title={t.result.charactersHint}>
-				<span class="ok" title={t.result.correct}>{c.correct}</span>/<span
-					class="bad"
-					title={t.result.incorrect}
-				>
-					{c.incorrect}
-				</span>/<span class="ext" title={t.result.extra}>{c.extra}</span>/<span
-					class="mis"
-					title={t.result.missed}
-				>
-					{c.missed}
-				</span>
-				<span class="visually-hidden">
-					{t.result.correct}
-					{c.correct}, {t.result.incorrect}
-					{c.incorrect}, {t.result.extra}
-					{c.extra}, {t.result.missed}
-					{c.missed}
-				</span>
-			</dd>
-		</div>
-		<div>
-			<dt>{t.result.time}</dt>
-			<dd>{fmt(t.result.seconds, { n: Math.round(result.duration * 10) / 10 })}</dd>
-		</div>
-		<div>
-			<dt>{t.result.correctWords}</dt>
-			<dd>{result.correctWords}/{result.wordsTyped}</dd>
-		</div>
-		<div class="wide">
-			<dt>{t.result.testType}</dt>
-			<dd class="type">{typeLabel}</dd>
-		</div>
-	</dl>
-
-	{#if result.quote}
-		<p class="quote">{fmt(t.test.quoteBy, { source: result.quote.source })}</p>
-	{/if}
+	<Tabs label={t.resultTabs.label} {tabs} bind:active={activeTab}>
+		{#snippet panel(id)}
+			{#if id === 'keys' && keys}
+				{@render keys()}
+			{:else if id === 'replay' && replay}
+				{@render replay()}
+			{:else if id === 'share' && share}
+				{@render share()}
+			{:else}
+				{@render summary()}
+			{/if}
+		{/snippet}
+	</Tabs>
 
 	<div class="actions">
-		<button type="button" class="act" onclick={onrepeat} title={t.result.tryAgainHint}>
+		<button type="button" class="keycap" onclick={onrepeat} title={t.result.tryAgainHint}>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
 			</svg>
@@ -163,7 +149,7 @@
 		</button>
 		<button
 			type="button"
-			class="act primary"
+			class="keycap mod"
 			onclick={onnext}
 			title={t.result.nextTestHint}
 			data-next-test
@@ -180,29 +166,66 @@
 	{/if}
 </section>
 
+{#snippet summary()}
+	<dl class="details">
+		<div>
+			<dt title={t.result.rawLong}>{t.result.raw}</dt>
+			<dd>{Math.round(result.raw)}</dd>
+		</div>
+		<div>
+			<dt>{t.result.consistency}</dt>
+			<dd>{Math.round(result.consistency)}%</dd>
+		</div>
+		<div>
+			<dt>{t.result.time}</dt>
+			<dd>{fmt(t.result.seconds, { n: Math.round(result.duration * 10) / 10 })}</dd>
+		</div>
+		<div>
+			<dt>{t.result.correctWords}</dt>
+			<dd>{result.correctWords}/{result.wordsTyped}</dd>
+		</div>
+		<div class="chars-cell">
+			<dt title={t.result.charactersHint}>{t.result.characters}</dt>
+			<dd class="chars">
+				<span class="ok" title={t.result.correct}>{c.correct}</span><span class="sl">/</span><span
+					class="bad"
+					title={t.result.incorrect}
+				>
+					{c.incorrect}
+				</span><span class="sl">/</span><span class="ext" title={t.result.extra}>
+					{c.extra}
+				</span><span class="sl">/</span><span class="mis" title={t.result.missed}>{c.missed}</span>
+				<span class="visually-hidden">
+					{t.result.correct}
+					{c.correct}, {t.result.incorrect}
+					{c.incorrect}, {t.result.extra}
+					{c.extra}, {t.result.missed}
+					{c.missed}
+				</span>
+			</dd>
+			<span class="legend" aria-hidden="true">{t.result.charactersHint}</span>
+		</div>
+		<div class="type-cell">
+			<dt>{t.result.testType}</dt>
+			<dd class="type">{typeLabel}</dd>
+		</div>
+	</dl>
+	{#if result.quote}
+		<p class="quote">{fmt(t.test.quoteBy, { source: result.quote.source })}</p>
+	{/if}
+{/snippet}
+
 <style>
-	.result:focus {
-		outline: none;
-	}
-
-	.anykey {
-		margin: 0;
-		text-align: center;
-		font-size: 0.85rem;
-		color: var(--text-dim);
-		opacity: 0;
-		transition: opacity 300ms var(--ease);
-	}
-
-	.anykey.ready {
-		opacity: 1;
-	}
-
 	.result {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--sp-6);
+		/* Tek açılış animasyonu: sonuç belirir. */
 		animation: rise 320ms var(--ease);
+	}
+
+	.result:focus {
+		outline: none;
 	}
 
 	@keyframes rise {
@@ -214,90 +237,108 @@
 
 	.top {
 		display: grid;
-		grid-template-columns: minmax(9rem, auto) 1fr;
-		gap: 1.5rem;
-		align-items: center;
+		grid-template-columns: minmax(11rem, auto) minmax(0, 1fr);
+		gap: var(--sp-8);
+		align-items: end;
 	}
 
 	.hero {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: start;
+		align-items: end;
+		gap: var(--sp-2) var(--sp-6);
 	}
 
-	.big {
+	.wpm,
+	.acc {
 		display: flex;
 		flex-direction: column;
 		line-height: 1;
 	}
 
-	.label {
-		font-size: 0.85rem;
-		color: var(--text-dim);
-		letter-spacing: 0.06em;
-		margin-bottom: 0.2rem;
+	.wpm {
+		grid-column: 1 / -1;
 	}
 
 	.value {
-		font-family: var(--font-mono);
-		font-size: clamp(3rem, 9vw, 4.5rem);
 		font-weight: 600;
-		color: var(--accent);
 		font-variant-numeric: tabular-nums;
-		letter-spacing: -0.03em;
-	}
-
-	.acc .value {
-		font-size: clamp(2.2rem, 6vw, 3rem);
+		letter-spacing: -0.04em;
 		color: var(--text);
 	}
 
-	.big.failed .value {
+	.wpm .value {
+		font-size: clamp(4.5rem, 13vw, 7.5rem);
+		line-height: 0.9;
+	}
+
+	.wpm.failed .value {
 		color: var(--error);
 		text-decoration: line-through;
-		text-decoration-thickness: 0.06em;
+		text-decoration-thickness: 0.05em;
+	}
+
+	.acc .value {
+		font-size: var(--fs-2xl);
 	}
 
 	small {
-		font-size: 0.5em;
+		font-size: 0.55em;
+		margin-left: 0.05em;
 		color: var(--text-dim);
-		margin-left: 0.1em;
+		letter-spacing: 0;
+	}
+
+	.unit {
+		margin-top: var(--sp-2);
+		font-size: var(--fs-sm);
+		color: var(--text-dim);
+	}
+
+	.wpm .unit {
+		font-size: var(--fs-md);
+		color: var(--accent);
+		font-weight: 500;
 	}
 
 	.badges {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.35rem;
-		min-height: 1.5rem;
+		gap: var(--sp-1);
+		align-self: end;
 	}
 
-	.badge.pb {
-		padding: 0.2rem 0.6rem;
-		border-radius: 999px;
-		background: var(--accent);
+	.badge-pb {
+		display: inline-flex;
+		align-items: center;
+		height: 1.75rem;
+		padding: 0 0.7em;
+		border-radius: var(--radius-sm);
+		background: var(--accent-2);
 		color: var(--bg);
-		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-		animation: pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-2) 45%, var(--keycap-edge));
+		animation: badge-in 360ms var(--ease) 300ms backwards;
 	}
 
-	@keyframes pop {
+	@keyframes badge-in {
 		from {
 			opacity: 0;
-			transform: scale(0.6);
+			transform: translateY(-4px);
 		}
 	}
 
 	.pbdiff {
-		font-size: 0.8rem;
+		font-size: var(--fs-xs);
 		color: var(--text-dim);
 	}
 
 	.pbdiff b {
 		margin-left: 0.35em;
-		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		color: var(--error);
 	}
 
@@ -305,60 +346,81 @@
 		color: var(--accent);
 	}
 
+	.chart {
+		min-width: 0;
+	}
+
 	.notice {
 		margin: 0;
-		padding: 0.6rem 0.9rem;
+		padding: var(--sp-3) var(--sp-4);
 		border-radius: var(--radius-sm);
 		background: color-mix(in srgb, var(--text-dim) 12%, transparent);
-		color: var(--text-dim);
-		font-size: 0.9rem;
+		color: var(--text);
+		font-size: var(--fs-sm);
 	}
 
 	.notice.fail {
-		background: color-mix(in srgb, var(--error) 12%, transparent);
+		background: color-mix(in srgb, var(--error) 14%, transparent);
+		box-shadow: inset 3px 0 0 var(--error);
+	}
+
+	.notice.fail strong {
 		color: var(--error);
 	}
 
+	/* Özet: tek panel, hücreler ince çizgilerle ayrılır. */
 	.details {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem 2.25rem;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		margin: 0;
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+		overflow: hidden;
 	}
 
-	.details div {
+	.details > div {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: var(--sp-1);
+		padding: var(--sp-3) var(--sp-4);
+		box-shadow:
+			inset -1px 0 0 var(--line),
+			inset 0 -1px 0 var(--line);
+		min-width: 0;
+	}
+
+	.details > .chars-cell {
+		grid-column: span 2;
+	}
+
+	.details > .type-cell {
+		grid-column: 1 / -1;
 	}
 
 	dt {
-		font-size: 0.78rem;
+		font-size: var(--fs-xs);
 		color: var(--text-dim);
-		letter-spacing: 0.04em;
 	}
 
 	dd {
 		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 1.35rem;
+		font-size: var(--fs-lg);
+		font-weight: 500;
 		color: var(--text);
 		font-variant-numeric: tabular-nums;
 	}
 
 	dd.type {
-		font-family: var(--font-ui);
-		font-size: 0.95rem;
-		color: color-mix(in srgb, var(--text) 80%, var(--text-dim));
-		padding-top: 0.3rem;
+		font-size: var(--fs-sm);
+		font-weight: 400;
+		line-height: 1.4;
+		padding-top: 0.2rem;
+		overflow-wrap: anywhere;
 	}
 
-	.chars {
+	.chars .sl {
 		color: var(--text-dim);
-	}
-
-	.chars .ok {
-		color: var(--text);
+		margin: 0 0.1em;
 	}
 
 	.chars .bad {
@@ -373,77 +435,57 @@
 		color: color-mix(in srgb, var(--error) 50%, var(--text-dim));
 	}
 
+	.legend {
+		font-size: var(--fs-xs);
+		color: var(--text-dim);
+	}
+
 	.quote {
-		margin: 0;
+		margin: var(--sp-3) 0 0;
 		color: var(--text-dim);
 		font-style: italic;
-		font-size: 0.9rem;
+		font-size: var(--fs-sm);
 	}
 
 	.actions {
 		display: flex;
 		justify-content: center;
-		gap: 0.75rem;
+		gap: var(--sp-3);
 		flex-wrap: wrap;
 	}
 
-	.act {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5em;
-		padding: 0.6em 1.15em;
-		border-radius: 999px;
-		border: 1px solid color-mix(in srgb, var(--text-dim) 35%, transparent);
-		background: transparent;
-		color: var(--text);
-		transition:
-			border-color var(--dur) var(--ease),
-			background-color var(--dur) var(--ease),
-			transform var(--dur) var(--ease);
+	.anykey {
+		margin: 0;
+		text-align: center;
+		font-size: var(--fs-sm);
+		color: var(--text-dim);
+		opacity: 0;
+		transition: opacity 300ms var(--ease);
 	}
 
-	.act:hover {
-		border-color: var(--accent);
-	}
-
-	.act:active {
-		transform: translateY(1px);
-	}
-
-	.act.primary {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-		color: var(--accent);
-		font-weight: 600;
-	}
-
-	.act svg {
-		width: 1.05em;
-		height: 1.05em;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+	.anykey.ready {
+		opacity: 1;
 	}
 
 	.saved {
-		margin: 0;
+		margin: calc(-1 * var(--sp-4)) 0 0;
 		text-align: center;
-		font-size: 0.75rem;
+		font-size: var(--fs-xs);
 		color: var(--text-dim);
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 760px) {
 		.top {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--sp-4);
 		}
 
-		.hero {
-			flex-direction: row;
-			flex-wrap: wrap;
-			align-items: flex-end;
-			gap: 1.5rem;
+		.details {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.details > .chars-cell {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

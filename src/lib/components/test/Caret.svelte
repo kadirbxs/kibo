@@ -153,13 +153,17 @@
 		border-radius: 3px;
 	}
 
+	/* Tempo / hayalet imleci ikinci vurgu tonunda: kendi imlecinden ayırt edilir. */
 	.caret.pace {
-		opacity: 0.32;
+		background: var(--accent);
+		opacity: 0.45;
 		transition: transform var(--pace-ms) linear;
 	}
 
 	.caret.pace.outline {
-		opacity: 0.45;
+		background: transparent;
+		border-color: var(--accent);
+		opacity: 0.6;
 	}
 
 	.caret.blink {

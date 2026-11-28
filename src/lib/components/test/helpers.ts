@@ -2,10 +2,13 @@
 import {
 	createRng,
 	customWords,
+	generateWeighted,
 	generateWords,
+	practiceWeights,
 	pickQuote,
 	quoteWords,
 	type CharState,
+	type KeyAggregate,
 	type Language,
 	type QuoteData,
 	type SecondSample,
@@ -24,6 +27,9 @@ export const TIME_INITIAL_WORDS = 100;
 export interface DataLoaders {
 	loadWords(lang: Language, list: Wordlist): Promise<WordData>;
 	loadQuotes(lang: Language): Promise<QuoteData>;
+	/** practice modu kaynakları (verilmezse veri yok sayılır → normal teste düşer) */
+	keyAggregate?(lang: Language): Promise<KeyAggregate | null>;
+	dueWords?(lang: Language, n: number): Promise<string[]>;
 }
 
 export interface PreparedTest {
@@ -31,10 +37,67 @@ export interface PreparedTest {
 	opts: SessionOptions;
 	/** custom modunda metin boşsa true (oturum kurulmamalı). */
 	empty: boolean;
+	/** practice: yeterli veri yok, normal kelimelerle devam edildi (UI bilgi notu gösterir) */
+	notice?: 'noData';
+}
+
+/** Ağırlıklı pratik için gereken en az ağırlık (zayıf tuş / bigram) sayısı. */
+export const PRACTICE_MIN_WEIGHTS = 3;
+/** Kaçırılan kelime pratiği için gereken en az vadesi gelmiş kelime. */
+export const PRACTICE_MIN_DUE = 3;
+
+/** Fisher–Yates, seed'li. */
+function shuffle<T>(arr: T[], rng: () => number): T[] {
+	for (let i = arr.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[arr[i], arr[j]] = [arr[j], arr[i]];
+	}
+	return arr;
+}
+
+/**
+ * practice modu metni. cfg.practiceWords varsa aynen kullanılır (tekrar / replay). Yoksa:
+ * weak → keystats toplamından ağırlıklı üretim; missed → vadesi gelen kelimeler + dolgu, karışık.
+ * Veri yetmezse normal kelimeler ve notice 'noData'. Seçilen kelimeler cfg.practiceWords'e yazılır
+ * (sonuçla saklanır, tekrar aynı metni verir). Noktalama / sayı uygulanmaz.
+ */
+async function preparePractice(
+	cfg: TestConfig,
+	data: DataLoaders,
+	rng: () => number
+): Promise<PreparedTest> {
+	const wd = await data.loadWords(cfg.language, cfg.wordlist);
+	const opts: SessionOptions = { wordlistVersion: wd.version };
+	if (cfg.practiceWords && cfg.practiceWords.length > 0) {
+		return { words: cfg.practiceWords.slice(), opts, empty: false };
+	}
+	const n = Math.max(1, cfg.words);
+	const plain: TestConfig = { ...cfg, punctuation: false, numbers: false };
+	let words: string[] | null = null;
+	try {
+		if ((cfg.practiceKind ?? 'weak') === 'weak') {
+			const agg = data.keyAggregate ? await data.keyAggregate(cfg.language) : null;
+			const weights = practiceWeights(agg);
+			if (weights.size >= PRACTICE_MIN_WEIGHTS) words = generateWeighted(cfg, wd, weights, n, rng);
+		} else {
+			const due = data.dueWords ? await data.dueWords(cfg.language, n) : [];
+			if (due.length >= PRACTICE_MIN_DUE) {
+				const fill = due.length < n ? generateWords(plain, wd, n - due.length, rng) : [];
+				words = shuffle([...due.slice(0, n), ...fill], rng);
+			}
+		}
+	} catch {
+		words = null;
+	}
+	const notice = words ? undefined : ('noData' as const);
+	if (!words) words = generateWords(plain, wd, n, rng);
+	cfg.practiceWords = words.slice();
+	return notice ? { words, opts, empty: false, notice } : { words, opts, empty: false };
 }
 
 /**
  * Yapılandırmadan oturum girdilerini hazırlar. Aynı seed → aynı metin (tekrar için).
+ * practice modunda üretilen kelimeler cfg.practiceWords'e yazılır (cfg değiştirilir).
  * Veri yükleyicileri enjekte edilir; hata fırlatabilir (yükleme hatası).
  */
 export async function prepareTest(cfg: TestConfig, data: DataLoaders): Promise<PreparedTest> {
@@ -74,6 +137,8 @@ export async function prepareTest(cfg: TestConfig, data: DataLoaders): Promise<P
 			const words = customWords(cfg.customText ?? '');
 			return { words, opts: {}, empty: words.length === 0 };
 		}
+		case 'practice':
+			return preparePractice(cfg, data, rng);
 	}
 }
 
@@ -140,12 +205,14 @@ export function testTypeLabel(cfg: TestConfig, t: Dict): string {
 	if (cfg.mode === 'time') parts.push(`${t.modes.time} ${cfg.time}`);
 	else if (cfg.mode === 'words') parts.push(`${t.modes.words} ${cfg.words}`);
 	else if (cfg.mode === 'quote') parts.push(`${t.modes.quote} ${t.quoteLength[cfg.quoteLength]}`);
+	else if (cfg.mode === 'practice')
+		parts.push(`${t.modes.practice} ${t.practiceKind[cfg.practiceKind ?? 'weak']}`);
 	else parts.push(t.modes[cfg.mode]);
 	if (cfg.mode !== 'custom' && cfg.mode !== 'zen') parts.push(t.testLanguage[cfg.language]);
-	if (cfg.mode === 'time' || cfg.mode === 'words') {
+	if (cfg.mode === 'time' || cfg.mode === 'words' || cfg.mode === 'practice') {
 		parts.push(t.wordlist[cfg.wordlist]);
-		if (cfg.punctuation) parts.push(t.modeBar.punctuation);
-		if (cfg.numbers) parts.push(t.modeBar.numbers);
+		if (cfg.punctuation && cfg.mode !== 'practice') parts.push(t.modeBar.punctuation);
+		if (cfg.numbers && cfg.mode !== 'practice') parts.push(t.modeBar.numbers);
 	}
 	if (cfg.difficulty !== 'normal') parts.push(t.difficulty[cfg.difficulty]);
 	if (cfg.blind) parts.push(t.settings.blind.label);

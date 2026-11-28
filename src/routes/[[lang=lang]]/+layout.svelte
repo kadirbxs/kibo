@@ -65,11 +65,11 @@
 		position: absolute;
 		left: var(--gutter);
 		top: -100px;
-		z-index: 100;
+		z-index: var(--z-skip);
 		padding: 0.5rem 1rem;
 		border-radius: var(--radius-sm);
 		background: var(--accent);
-		color: var(--bg);
+		color: var(--on-accent);
 		font-weight: 600;
 		text-decoration: none;
 	}

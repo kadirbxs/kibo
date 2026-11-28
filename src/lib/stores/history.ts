@@ -1,6 +1,6 @@
 // Yerel test geçmişi — IndexedDB (idb-keyval). SSR / prerender / IndexedDB'siz ortamda
 // tüm fonksiyonlar güvenli no-op'tur (boş liste, null, 0 döner).
-import { clear, createStore, set, values, type UseStore } from 'idb-keyval';
+import { clear, createStore, setMany, set, values, type UseStore } from 'idb-keyval';
 import type { TestConfig, TestResult } from '#lib/engine/types.ts';
 
 let store: UseStore | null | undefined;
@@ -47,11 +47,12 @@ type PbConfig = Pick<
 	TestConfig,
 	'mode' | 'language' | 'wordlist' | 'time' | 'words' | 'quoteLength' | 'punctuation' | 'numbers'
 > &
-	Partial<Pick<TestConfig, 'asciiTolerant'>>;
+	Partial<Pick<TestConfig, 'asciiTolerant' | 'practiceKind'>>;
 
 /**
  * Kişisel rekor kategorisi. Aynı anahtara sahip sonuçlar birbiriyle karşılaştırılabilir.
- * Örn. `time:30|tr|200|p0|n0|a0`. zen ve custom için de üretilir ama PB anlamlı değildir.
+ * Örn. `time:30|tr|200|p0|n0|a0`. zen, custom ve practice (`practice:weak`) için de üretilir
+ * ama PB anlamlı değildir.
  */
 export function pbKey(cfg: PbConfig): string {
 	const mode2 =
@@ -61,7 +62,9 @@ export function pbKey(cfg: PbConfig): string {
 				? String(cfg.words)
 				: cfg.mode === 'quote'
 					? cfg.quoteLength
-					: '-';
+					: cfg.mode === 'practice'
+						? (cfg.practiceKind ?? 'weak')
+						: '-';
 	const list = cfg.mode === 'time' || cfg.mode === 'words' ? cfg.wordlist : '-';
 	return [
 		`${cfg.mode}:${mode2}`,
@@ -112,4 +115,83 @@ export async function exportHistory(): Promise<string> {
 		null,
 		2
 	);
+}
+
+const MODES = new Set(['time', 'words', 'quote', 'zen', 'custom', 'practice']);
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+	return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Tek bir içe aktarılan sonucun asgari şekil denetimi (saf). */
+export function isResultShape(v: unknown): v is TestResult {
+	if (!isRecord(v) || !isRecord(v.config) || !isRecord(v.charCounts)) return false;
+	const c = v.config;
+	return (
+		typeof c.mode === 'string' &&
+		MODES.has(c.mode) &&
+		(c.language === 'tr' || c.language === 'en') &&
+		finite(v.wpm) &&
+		finite(v.raw) &&
+		finite(v.accuracy) &&
+		finite(v.duration) &&
+		finite(v.timestamp) &&
+		v.timestamp > 0 &&
+		Array.isArray(v.history) &&
+		Array.isArray(v.keylog) &&
+		typeof v.failed === 'boolean'
+	);
+}
+
+/**
+ * Dışa aktarma JSON'unu (ya da yalın sonuç dizisini) çözümler; geçerli sonuçları ve geçersiz
+ * sayısını döner (saf). Bozuk JSON → hata fırlatır.
+ */
+export function parseHistoryImport(json: string): { results: TestResult[]; invalid: number } {
+	const data: unknown = JSON.parse(json);
+	const list = Array.isArray(data)
+		? data
+		: isRecord(data) && Array.isArray(data.results)
+			? data.results
+			: null;
+	if (!list) throw new Error('Invalid history file');
+	const results: TestResult[] = [];
+	let invalid = 0;
+	for (const r of list) {
+		if (isResultShape(r)) results.push(r);
+		else invalid++;
+	}
+	return { results, invalid };
+}
+
+export interface ImportSummary {
+	added: number;
+	/** aynı timestamp zaten var (ya da dosyada tekrar) */
+	duplicates: number;
+	invalid: number;
+}
+
+/**
+ * Geçmişi JSON'dan içe aktarır; aynı timestamp'li sonuçlar atlanır. Bozuk dosya → hata fırlatır.
+ * IndexedDB yoksa hiçbir şey eklenmez (added 0).
+ */
+export async function importHistory(json: string): Promise<ImportSummary> {
+	const { results, invalid } = parseHistoryImport(json);
+	const s = getStore();
+	if (!s) return { added: 0, duplicates: 0, invalid };
+	const seen = new Set((await listResults()).map((r) => r.timestamp));
+	const fresh: [string, TestResult][] = [];
+	let duplicates = 0;
+	for (const r of results) {
+		if (seen.has(r.timestamp)) {
+			duplicates++;
+			continue;
+		}
+		seen.add(r.timestamp);
+		fresh.push([`${r.timestamp}-${Math.floor(Math.random() * 1e6)}`, r]);
+	}
+	if (fresh.length > 0) await setMany(fresh, s);
+	return { added: fresh.length, duplicates, invalid };
 }

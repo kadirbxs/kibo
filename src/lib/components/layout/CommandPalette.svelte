@@ -345,7 +345,7 @@
 				<li class="empty" role="presentation">{t.palette.empty}</li>
 			{/each}
 		</ul>
-		<p class="hint">{t.palette.hint}</p>
+		<p class="hint">{t.ui.paletteHint}</p>
 	</div>
 {/if}
 
@@ -353,15 +353,15 @@
 	.backdrop {
 		position: fixed;
 		inset: 0;
-		z-index: 50;
-		background: color-mix(in srgb, var(--bg) 70%, transparent);
+		z-index: var(--z-overlay);
+		background: color-mix(in srgb, var(--bg) 72%, transparent);
 		backdrop-filter: blur(2px);
 		animation: fade 120ms var(--ease);
 	}
 
 	.palette {
 		position: fixed;
-		z-index: 51;
+		z-index: calc(var(--z-overlay) + 1);
 		top: min(14vh, 120px);
 		left: 50%;
 		transform: translateX(-50%);
@@ -371,8 +371,9 @@
 		flex-direction: column;
 		border-radius: var(--radius);
 		background: var(--surface);
-		border: 1px solid color-mix(in srgb, var(--text-dim) 35%, transparent);
-		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+		box-shadow:
+			0 var(--key-depth) 0 var(--keycap-edge),
+			0 24px 60px -20px color-mix(in srgb, #000 60%, transparent);
 		overflow: hidden;
 		animation: rise 160ms var(--ease);
 	}
@@ -380,33 +381,38 @@
 	.search {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
-		border-bottom: 1px solid color-mix(in srgb, var(--text-dim) 25%, transparent);
+		gap: var(--sp-2);
+		padding: var(--sp-2) var(--sp-3);
+		border-bottom: 1px solid var(--line);
 	}
 
 	.crumb {
 		flex: none;
-		padding: 0.2rem 0.55rem;
+		display: inline-flex;
+		align-items: center;
+		min-height: 2rem;
+		padding: 0 0.6rem;
 		border: 0;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
+		border-radius: var(--radius-sm);
+		background: var(--surface-sunk);
 		color: var(--text);
-		font-size: 0.85rem;
+		font-size: var(--fs-sm);
+		box-shadow: inset 0 -2px 0 var(--accent);
 	}
 
 	input {
 		flex: 1;
 		min-width: 0;
-		padding: 0.6rem 0.25rem;
+		min-height: 44px;
+		padding: 0.5rem 0.25rem;
 		border: 0;
 		background: none;
-		font-size: 1.05rem;
+		font-size: var(--fs-md);
 		outline: none;
 	}
 
 	input::placeholder {
-		color: var(--text-dim);
+		color: var(--legend-dim);
 	}
 
 	.search:focus-within {
@@ -416,7 +422,7 @@
 	ul {
 		list-style: none;
 		margin: 0;
-		padding: 0.35rem;
+		padding: var(--sp-1);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -424,22 +430,23 @@
 	li {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0.5rem 0.65rem;
+		gap: var(--sp-2);
+		min-height: 40px;
+		padding: var(--sp-2) var(--sp-3);
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		color: var(--text);
 	}
 
 	li.active {
-		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		background: var(--surface-sunk);
 		box-shadow: inset 3px 0 0 var(--accent);
 	}
 
 	.check {
 		width: 0.8rem;
 		flex: none;
-		color: var(--accent);
+		color: var(--accent-2);
 		font-size: 0.6rem;
 	}
 
@@ -452,27 +459,33 @@
 	}
 
 	.detail {
-		color: var(--text-dim);
-		font-size: 0.85rem;
+		color: var(--legend-dim);
+		font-size: var(--fs-sm);
 		white-space: nowrap;
 	}
 
 	.more {
-		color: var(--text-dim);
+		color: var(--legend-dim);
 	}
 
 	.empty {
-		color: var(--text-dim);
+		color: var(--legend-dim);
 		cursor: default;
 		justify-content: center;
 	}
 
 	.hint {
 		margin: 0;
-		padding: 0.5rem 0.9rem;
-		font-size: 0.78rem;
-		color: var(--text-dim);
-		border-top: 1px solid color-mix(in srgb, var(--text-dim) 25%, transparent);
+		padding: var(--sp-2) var(--sp-4);
+		font-size: var(--fs-xs);
+		color: var(--legend-dim);
+		border-top: 1px solid var(--line);
+	}
+
+	@media (pointer: coarse) {
+		li {
+			min-height: 44px;
+		}
 	}
 
 	@keyframes fade {

@@ -4,7 +4,9 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark light" />
-		<meta name="theme-color" content="#0e1726" />
+		<meta name="theme-color" content="#202227" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
 		<script>
 			// İlk boyamadan önce kayıtlı tema ve yazı tipini uygula (FOUC yok).
 			// Değişkenleri applyTheme / applyFont yazar: src/lib/themes/.
@@ -15,7 +17,7 @@
 						var d = JSON.parse(localStorage.getItem(k) || 'null');
 						if (!d || typeof d.vars !== 'object') return;
 						for (var p in d.vars) {
-							if (/^--[a-z-]+$/.test(p) && typeof d.vars[p] === 'string') {
+							if (/^--[a-z0-9-]+$/.test(p) && typeof d.vars[p] === 'string') {
 								r.style.setProperty(p, d.vars[p]);
 							}
 						}

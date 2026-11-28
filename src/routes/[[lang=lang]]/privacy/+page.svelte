@@ -31,7 +31,7 @@
 	<h2>{p.controlTitle}</h2>
 	<p>
 		{p.control}
-		<a href={href('/settings/', lang) + '#group-data'}>{t.nav.settings} →</a>
+		<a href={href('/settings/', lang) + '#group-data'}>{t.ui.nav.settings}</a>
 	</p>
 
 	<h2>{p.lawTitle}</h2>

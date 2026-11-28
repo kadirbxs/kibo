@@ -59,3 +59,46 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 - `history.averageWpm` kayıt yoksa `null` döner. `pbKey` kategoriyi mod+değer+dil+liste+noktalama+sayılar+ascii'den üretir; `failed` sonuçlar PB/ortalamaya girmez.
 - `audio/sounds.ts`: `playKey(kind: 'click' | 'soft' | 'typewriter', variant?: 'char' | 'space' | 'backspace')`, `playError()`, `setVolume(0–1)`, `unlockAudio()`.
 - Temalar CSS değişkenleri: `--bg --surface --text --text-dim --accent --error --error-extra --caret`; yazı tipi: `--font-mono`, `--test-font-size` (applyFont). `<html lang>` prerender'da `src/hooks.server.ts` (transformPageChunk, `%tusla.lang%`) ile yazılır.
+
+## Faz 2 — analiz, pratik, tekrar, hayalet, düzenler, dersler, hedefler (mantık katmanı)
+
+Tipler: `types.ts` — `Mode` += `'practice'`, `PracticeKind = 'weak' | 'missed'`, `KeyboardLayout = 'tr-q' | 'tr-f' | 'us'`, `TestConfig.practiceKind/practiceWords`, `KeyLogEntry.e` (yanlış vuruşta beklenen), `TestResult.targets` (ulaşılan hedef kelimeler).
+
+### Motor (saf)
+
+- `analysis.ts` — günlük, hedeflerle oturum kurallarıyla (stopOnError dahil) yeniden yürütülür. Anahtarlar `toLocaleLowerCase(lang)` ile küçük harf; boşluk `' '`.
+  - `keyStats(keylog, targets, opts?: { lang?, stopOnError? }): Record<char, { hits, errors, totalIntervalMs, intervalCount }>` — aralık: aynı kelimede bir önceki konumdaki doğru harften bu doğru vuruşa (≤ 2000 ms).
+  - `bigramStats(keylog, targets, opts?): Record<bigram, { count, errors, totalMs }>` — count = zamanlanmış başarılı geçiş, errors = ilk harf doğruyken ikincide hata.
+  - `missedWords(keylog, targets, opts?)` (yanlış boşluk vuruşu olan kelimeler), `normalizeWord(w, lang)`.
+  - `KeyAggregate = { keys, bigrams, tests }`, `emptyAggregate()`, `mergeAggregate(agg | null, {keys, bigrams}, decay = 0.9)` (saf, üstel sönüm, küçükleri budar).
+  - `weakestKeys(agg, n): { key, errorRate, avgMs, score }[]` (≥ 5 deneme, boşluk hariç), `slowestBigrams(agg, n, minCount = 3): { bigram, avgMs, errorRate, count }[]`, `practiceWeights(agg, nKeys = 8, nBigrams = 8): Map<string, number>`.
+- `generator.ts` — `generateWeighted(cfg: {language}, data, weights: Map<char|bigram, number>, count, rng)` (~%30 düz, puanla orantılı seed'li örnekleme, art arda tekrar yok, noktalama yok), `wordWeight(word, weights, lang)`.
+- `replay.ts` — `class Replay(result)`: `duration` (ms), `seek(ms): TypingSession` (ileri artımlı, geri baştan kurar; sona sarınca bitirir), `session`, `time`. `replayAt(result, ms)`, `replayResult(result): TestResult` (tam oynatma orijinalle aynı wpm/raw/doğruluk/seri). Süre modunda hedeflerin sonuna yazılmayan `…` eklenir.
+  - Hayalet: `ghostTimeline(keylog, {stopOnError?})`, `ghostAt(timeline, ms)`, `ghostCharsAt(keylog, ms, opts?)`, `createGhost(keylog, opts?) => (ms) => chars` — net doğru ilerleme (boşluklar dahil); `pacePosition(lengths, chars)` ile çizilir.
+- `layout.ts` — `LAYOUTS[layout] = { id, rows: code[][] (rakam, Q, A, Z, boşluk), keys: Record<code, { normal, shift }> }`, `KEYBOARD_LAYOUTS`, `FINGERS: Record<code, Finger>` (`'l-pinky' … 'r-pinky' | 'thumb'`), `HOME_KEYS` (fiziksel: KeyA S D F J K L Semicolon), `charToKey(layout, ch): { code, shift } | null`, `fingerFor(layout, ch)`, `detectLayout(samples: {code, key}[]): KeyboardLayout | null` (≥ 15 harf örneği, > %80 uyum, eşitlikte null), `resolveLayout(setting, detected, lang)`.
+- `input.ts` — `InputHandlers.onKeySample?(code, key)`: harf üreten keydown'larda (değiştiricisiz) çağrılır; `isLetterSample(e)` saf.
+
+### Dersler — `src/lib/lessons/index.ts`
+
+- `Lesson = { id ('tr-f-01'), layout, language, kind: 'letters'|'review'|'shift'|'punctuation'|'numbers'|'words', title: {tr, en}, keys (yeni), allowed (kümülatif), targetWpm, targetAcc: 95 }`.
+- `LESSONS[layout]` (tr-q 18, tr-f 18, us 17), `ALL_LESSON_IDS`, `lessonById(id)`, `nextLesson(lesson)`, `lessonStars(lesson, wpm, acc): 0–3`.
+- `lessonDrill(lesson, wordData | null, rng, count = 30): string[]` — yalnızca `allowed` karakterler (testle doğrulanır); gerçek kelime havuzu < 15 ise seed'li hece kalıpları. UI dersi `mode: 'custom'` + `customText = drill.join(' ')` ile çalıştırabilir.
+
+### Depolar
+
+- `stores/keystats.ts` (IDB `tusla-keystats`/`agg`, anahtar = dil): `recordResultStats(r)`, `getKeyAggregate(lang): Promise<KeyAggregate | null>`, `clearKeyStats()`, saf `analyzable(r)`, `resultStats(r)`.
+- `stores/missed.ts` (IDB `tusla-missed`/`words`, anahtar `lang:word`): Leitner `LEITNER_DAYS = [1,2,4,8,16]`. `recordMissed(r, { now?, exclude? })` (kaçırılan → kutu 1, hemen vadeli), `dueWords(lang, n, now?)`, `reviewOutcome(lang, word, correct, now?)` (doğru → üst kutu, kutu 5'te doğru → silinir; yanlış → kutu 1, vade 1 gün), `listMissed(lang?)`, `clearMissed()`. Saf: `missedFromResult(r)`, `applyMiss`, `applyReview`, `selectDue`, `reviewOutcomes(r, words)`.
+- `stores/lessons.ts` (localStorage `tusla:lessons`): `LessonProgress = { bestWpm, bestAcc, stars, completedAt | null }`, `loadLessonProgress()`, `recordLessonResult(lesson, wpm, acc, now?)`, `clearLessonProgress()`, saf `parseLessonProgress(raw)`, `mergeLessonResult(...)`.
+- `stores/goals.ts` (saf): `DailyGoal = { kind: 'minutes'|'tests', value (0 = kapalı) }`, `sanitizeGoal`, `dayKey(date)`, `activityByDay(results): Map<'YYYY-MM-DD', { tests, seconds }>`, `currentStreak(map, today?)` (bugün boşsa dünden sayar), `longestStreak(map)`, `goalProgress(goal, map, today?): { done, target, ratio, reached } | null`.
+- `stores/history.ts`: `pbKey` practice için `practice:<kind>`; `importHistory(json): Promise<{ added, duplicates, invalid }>` (timestamp'e göre tekrar atlanır, bozuk dosya hata fırlatır), saf `parseHistoryImport(json)`, `isResultShape(v)`.
+- `stores/layout-detect.svelte.ts`: `layoutDetect` ($state `{ detected, samples }`), `addKeySample(code, key)` (son 60 örnek), `resetKeySamples()`. TypingTest `onKeySample`'ı buna bağlar.
+
+### Ayarlar
+
+- Yeni alanlar: `practiceKind: 'weak' | 'missed'` (varsayılan weak), `layout: 'auto' | 'tr-q' | 'tr-f' | 'us'` (varsayılan auto), `dailyGoal: DailyGoal` (varsayılan `{minutes, 0}`), `paceCaret` += `'ghost'`, `mode` += `'practice'`. `testConfigFrom` practiceKind'i yalnızca practice modunda taşır. `resolvedLayout(settings, detected)`.
+- `SETTING_DEFS`: `practiceKind` (test), `layout` (davranış). `dailyGoal` özel denetim ister (SETTING_DEFS'te yok).
+
+### Test arayüzü mantığı
+
+- `prepareTest` practice: `DataLoaders.keyAggregate?` / `dueWords?` enjekte edilir. `cfg.practiceWords` varsa aynen kullanılır; yoksa weak → `generateWeighted` (≥ 3 ağırlık), missed → vadesi gelenler (≥ 3) + dolgu, seed'li karıştırma. Veri yetmezse normal kelimeler ve `PreparedTest.notice = 'noData'`. Seçilen kelimeler `cfg.practiceWords`'e yazılır (sonuçla saklanır; tekrar/replay aynı metni kullanır). Practice PB tutmaz.
+- TypingTest: geçerli sonuç kaydından sonra `recordResultStats`; missed pratiğinde her ulaşılan kelime için `reviewOutcome`, diğer modlarda `recordMissed`. `repeat` practice metnini yeniden kullanır. `paceCaret === 'ghost'` → PB sonucunun keylog'u `createGhost` ile tempo imlecini sürer.

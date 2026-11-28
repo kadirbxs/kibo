@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Language, Mode, QuoteLength, Wordlist } from '#lib/engine/types.ts';
+	import type { Language, Mode, PracticeKind, QuoteLength, Wordlist } from '#lib/engine/types.ts';
 	import type { Dict } from '#lib/i18n/index.ts';
 	import {
 		settings,
@@ -11,8 +11,9 @@
 
 	let { t, hidden = false }: { t: Dict; hidden?: boolean } = $props();
 
-	const MODES: Mode[] = ['time', 'words', 'quote', 'zen', 'custom'];
+	const MODES: Mode[] = ['time', 'words', 'quote', 'zen', 'custom', 'practice'];
 	const QUOTE_LENGTHS: QuoteLength[] = ['short', 'medium', 'long', 'all'];
+	const PRACTICE_KINDS: PracticeKind[] = ['weak', 'missed'];
 	const LANGS: Language[] = ['tr', 'en'];
 	const LISTS: Wordlist[] = ['200', '1k'];
 
@@ -72,6 +73,7 @@
 	}
 </script>
 
+<!-- Tuş sıraları: her grup bir plaka, seçenekler tuş kapağı. Seçili tuş çökük kalır. -->
 <div
 	class="bar"
 	class:hidden
@@ -81,32 +83,31 @@
 	aria-label={t.modeBar.label}
 >
 	{#if generated}
-		<div class="group">
+		<div class="plate">
 			<button
 				type="button"
-				class="opt toggle"
+				class="keycap quiet sm"
 				aria-pressed={settings.punctuation}
 				onclick={() => (settings.punctuation = !settings.punctuation)}
 			>
-				<span class="glyph" aria-hidden="true">,.</span>{t.modeBar.punctuation}
+				<span class="led" aria-hidden="true"></span>{t.modeBar.punctuation}
 			</button>
 			<button
 				type="button"
-				class="opt toggle"
+				class="keycap quiet sm"
 				aria-pressed={settings.numbers}
 				onclick={() => (settings.numbers = !settings.numbers)}
 			>
-				<span class="glyph" aria-hidden="true">19</span>{t.modeBar.numbers}
+				<span class="led" aria-hidden="true"></span>{t.modeBar.numbers}
 			</button>
 		</div>
-		<span class="sep" aria-hidden="true"></span>
 	{/if}
 
-	<div class="group" role="group" aria-label={t.modes.label}>
+	<div class="plate" role="group" aria-label={t.modes.label}>
 		{#each MODES as m (m)}
 			<button
 				type="button"
-				class="opt"
+				class="keycap quiet homing sm"
 				aria-pressed={settings.mode === m}
 				onclick={() => setMode(m)}
 			>
@@ -116,17 +117,16 @@
 	</div>
 
 	{#if settings.mode !== 'zen'}
-		<span class="sep" aria-hidden="true"></span>
 		{#if generated}
 			<div
-				class="group"
+				class="plate"
 				role="group"
 				aria-label={settings.mode === 'time' ? t.modeBar.timeLabel : t.modeBar.wordsLabel}
 			>
 				{#each presets as p (p)}
 					<button
 						type="button"
-						class="opt num"
+						class="keycap quiet homing sm num"
 						aria-pressed={current === p}
 						onclick={() => (settings[settings.mode === 'time' ? 'time' : 'words'] = p)}
 					>
@@ -135,7 +135,7 @@
 				{/each}
 				<button
 					type="button"
-					class="opt num"
+					class="keycap quiet homing sm num"
 					aria-pressed={isCustomValue}
 					onclick={openNumber}
 					aria-haspopup="dialog"
@@ -144,11 +144,11 @@
 				</button>
 			</div>
 		{:else if settings.mode === 'quote'}
-			<div class="group" role="group" aria-label={t.modeBar.quoteLabel}>
+			<div class="plate" role="group" aria-label={t.modeBar.quoteLabel}>
 				{#each QUOTE_LENGTHS as q (q)}
 					<button
 						type="button"
-						class="opt"
+						class="keycap quiet homing sm"
 						aria-pressed={settings.quoteLength === q}
 						onclick={() => (settings.quoteLength = q)}
 					>
@@ -156,9 +156,27 @@
 					</button>
 				{/each}
 			</div>
+		{:else if settings.mode === 'practice'}
+			<div class="plate" role="group" aria-label={t.practiceKind.label}>
+				{#each PRACTICE_KINDS as k (k)}
+					<button
+						type="button"
+						class="keycap quiet homing sm"
+						aria-pressed={settings.practiceKind === k}
+						onclick={() => (settings.practiceKind = k)}
+					>
+						{t.practiceKind[k]}
+					</button>
+				{/each}
+			</div>
 		{:else if settings.mode === 'custom'}
-			<div class="group">
-				<button type="button" class="opt" onclick={openCustomText} aria-haspopup="dialog">
+			<div class="plate">
+				<button
+					type="button"
+					class="keycap quiet sm"
+					onclick={openCustomText}
+					aria-haspopup="dialog"
+				>
 					{t.modeBar.editCustomText}
 				</button>
 			</div>
@@ -166,37 +184,41 @@
 	{/if}
 
 	{#if hasLanguage}
-		<span class="sep" aria-hidden="true"></span>
-		<div class="group" role="group" aria-label={t.modeBar.language}>
-			{#each LANGS as l (l)}
-				<button
-					type="button"
-					class="opt"
-					aria-pressed={settings.language === l}
-					title={t.testLanguage[l]}
-					onclick={() => (settings.language = l)}
-				>
-					<span aria-hidden="true">{l}</span><span class="visually-hidden">
-						{t.testLanguage[l]}
-					</span>
-				</button>
-			{/each}
-		</div>
-		{#if generated}
-			<div class="group" role="group" aria-label={t.modeBar.wordlist}>
-				{#each LISTS as l (l)}
+		<div class="plate">
+			<div class="sub" role="group" aria-label={t.modeBar.language}>
+				{#each LANGS as l (l)}
 					<button
 						type="button"
-						class="opt num"
-						aria-pressed={settings.wordlist === l}
-						title={t.wordlist[l]}
-						onclick={() => (settings.wordlist = l)}
+						class="keycap quiet homing sm"
+						aria-pressed={settings.language === l}
+						title={t.testLanguage[l]}
+						onclick={() => (settings.language = l)}
 					>
-						<span aria-hidden="true">{l}</span><span class="visually-hidden">{t.wordlist[l]}</span>
+						<span aria-hidden="true">{l}</span><span class="visually-hidden">
+							{t.testLanguage[l]}
+						</span>
 					</button>
 				{/each}
 			</div>
-		{/if}
+			{#if generated}
+				<span class="gap" aria-hidden="true"></span>
+				<div class="sub" role="group" aria-label={t.modeBar.wordlist}>
+					{#each LISTS as l (l)}
+						<button
+							type="button"
+							class="keycap quiet homing sm num"
+							aria-pressed={settings.wordlist === l}
+							title={t.wordlist[l]}
+							onclick={() => (settings.wordlist = l)}
+						>
+							<span aria-hidden="true">{l}</span><span class="visually-hidden">
+								{t.wordlist[l]}
+							</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -215,8 +237,10 @@
 			bind:value={numValue}
 		/>
 		<div class="actions">
-			<button type="button" class="btn" onclick={() => numDialog?.close()}>{t.test.cancel}</button>
-			<button type="submit" class="btn primary">{t.test.customTextSave}</button>
+			<button type="button" class="keycap" onclick={() => numDialog?.close()}>
+				{t.test.cancel}
+			</button>
+			<button type="submit" class="keycap mod">{t.test.customTextSave}</button>
 		</div>
 	</form>
 </dialog>
@@ -233,8 +257,10 @@
 			spellcheck="false"
 			placeholder={t.test.customTextPlaceholder}></textarea>
 		<div class="actions">
-			<button type="button" class="btn" onclick={() => textDialog?.close()}>{t.test.cancel}</button>
-			<button type="submit" class="btn primary">{t.test.customTextSave}</button>
+			<button type="button" class="keycap" onclick={() => textDialog?.close()}>
+				{t.test.cancel}
+			</button>
+			<button type="submit" class="keycap mod">{t.test.customTextSave}</button>
 		</div>
 	</form>
 </dialog>
@@ -243,15 +269,10 @@
 	.bar {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: flex-start;
 		justify-content: center;
-		gap: 0.25rem 0.5rem;
+		gap: var(--sp-2) var(--sp-3);
 		margin: 0 auto;
-		padding: 0.3rem 0.6rem;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--surface) 70%, transparent);
-		font-size: 0.82rem;
-		letter-spacing: 0.01em;
 		transition:
 			opacity 260ms var(--ease),
 			transform 260ms var(--ease);
@@ -263,66 +284,46 @@
 		pointer-events: none;
 	}
 
-	.group {
+	.plate {
+		justify-content: center;
+		max-width: 100%;
+	}
+
+	.sub {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.1rem;
+		gap: 6px;
 	}
 
-	.sep {
+	/* Plaka içinde iki alt grup arasında ince ayraç. */
+	.gap {
+		align-self: stretch;
 		width: 1px;
-		height: 1.1rem;
-		background: color-mix(in srgb, var(--text-dim) 30%, transparent);
+		margin: 4px 2px 7px;
+		background: var(--line);
 	}
 
-	.opt {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35em;
-		height: 2.1em;
-		padding: 0 0.75em;
-		border: 0;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--text-dim);
-		/* Satır yüksekliği 1 + sabit yükseklik: yedek fontların asimetrik metrikleri metni kaydırmasın. */
-		line-height: 1;
-		text-box: trim-both cap alphabetic;
-		transition:
-			color var(--dur) var(--ease),
-			background-color var(--dur) var(--ease);
-	}
-
-	.opt.num {
-		font-family: var(--font-mono);
+	.num {
 		font-variant-numeric: tabular-nums;
 	}
 
-	.opt:hover {
-		color: var(--text);
+	@media (max-width: 480px) {
+		.bar {
+			gap: var(--sp-2);
+		}
 	}
 
-	.opt[aria-pressed='true'] {
-		color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
-	}
-
-	.glyph {
-		font-family: var(--font-mono);
-		font-size: 0.85em;
-		opacity: 0.8;
-	}
-
+	/* — diyaloglar — */
 	.dlg {
 		width: min(36rem, calc(100vw - 2rem));
-		padding: 1.25rem;
-		border: 1px solid color-mix(in srgb, var(--text-dim) 30%, transparent);
+		padding: var(--sp-6);
+		border: 0;
 		border-radius: var(--radius);
 		background: var(--surface);
 		color: var(--text);
-		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+		box-shadow:
+			0 var(--key-depth) 0 var(--keycap-edge),
+			0 24px 60px -20px color-mix(in srgb, #000 60%, transparent);
 	}
 
 	.dlg.small {
@@ -330,7 +331,7 @@
 	}
 
 	.dlg::backdrop {
-		background: color-mix(in srgb, var(--bg) 70%, transparent);
+		background: color-mix(in srgb, var(--bg) 75%, transparent);
 		backdrop-filter: blur(3px);
 	}
 
@@ -341,14 +342,14 @@
 	@keyframes pop {
 		from {
 			opacity: 0;
-			transform: translateY(6px) scale(0.98);
+			transform: translateY(6px);
 		}
 	}
 
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--sp-3);
 	}
 
 	label {
@@ -359,7 +360,7 @@
 	textarea {
 		width: 100%;
 		padding: 0.6rem 0.75rem;
-		border: 1px solid color-mix(in srgb, var(--text-dim) 35%, transparent);
+		border: 1px solid var(--line);
 		border-radius: var(--radius-sm);
 		background: var(--bg);
 		font-family: var(--font-mono);
@@ -367,22 +368,17 @@
 		resize: vertical;
 	}
 
-	input:focus,
-	textarea:focus {
-		outline: none;
-		border-color: var(--accent);
+	input:focus-visible,
+	textarea:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
 	}
 
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: flex-end;
-		gap: 0.5rem;
-	}
-
-	.btn.primary {
-		background: var(--accent);
-		color: var(--bg);
-		border-color: var(--accent);
-		font-weight: 600;
+		gap: var(--sp-2);
+		margin-top: var(--sp-2);
 	}
 </style>
