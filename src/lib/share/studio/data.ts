@@ -56,7 +56,6 @@ export function buildCardData(result: TestResult, o: CardDataOptions): CardData 
 			newPb: t.studio.newPbShort,
 			failed: t.share.failedBadge,
 			tagline: t.share.cardTagline,
-			yourTurn: t.studio.yourTurn,
 			replay: t.studio.replayLabel
 		},
 		isPb: !!o.isPb && !result.failed,

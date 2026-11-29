@@ -1,14 +1,17 @@
 // Paylaşım kartı ve metin özeti için saf yardımcılar (DOM yok, birim testli).
 import type { SecondSample, TestConfig, TestResult } from '#lib/engine/types.ts';
 import { fmt, type Dict } from '#lib/i18n/index.ts';
-import { typingLanguageName } from '#lib/data/languages.ts';
+import { typingLanguageLabel, typingLanguageName } from '#lib/data/languages.ts';
 
 /** Yüzdeyi dile göre biçimler: TR '%97', EN '97%'. */
 export function percent(n: number, t: Dict): string {
 	return fmt(t.share.percent, { n: Math.round(n) });
 }
 
-/** Kısa mod etiketi: 'süre 30 · Türkçe', 'alıntı kısa · İngilizce', 'zen'. */
+/**
+ * Kısa mod etiketi: 'süre 30 · turkish 1k', 'alıntı kısa · English', 'zen'. Dil, kelime listesi
+ * boyutuyla Monkeytype tarzı kimlik olarak yazılır; alıntıda liste olmadığından yalnız dil adı.
+ */
 export function modeLabel(cfg: TestConfig, t: Dict): string {
 	const modes = t.modes as unknown as Record<string, string | undefined>;
 	const name = modes[cfg.mode] ?? cfg.mode;
@@ -17,7 +20,10 @@ export function modeLabel(cfg: TestConfig, t: Dict): string {
 	else if (cfg.mode === 'words') parts.push(`${name} ${cfg.words}`);
 	else if (cfg.mode === 'quote') parts.push(`${name} ${t.quoteLength[cfg.quoteLength]}`);
 	else parts.push(name);
-	if (cfg.mode !== 'zen' && cfg.mode !== 'custom') parts.push(typingLanguageName(cfg.language));
+	if (cfg.mode === 'quote') parts.push(typingLanguageName(cfg.language));
+	else if (cfg.mode !== 'zen' && cfg.mode !== 'custom') {
+		parts.push(typingLanguageLabel(cfg.language, cfg.wordlist ?? '200'));
+	}
 	if (cfg.punctuation && (cfg.mode === 'time' || cfg.mode === 'words')) {
 		parts.push(t.modeBar.punctuation);
 	}

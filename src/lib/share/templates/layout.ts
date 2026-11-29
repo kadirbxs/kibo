@@ -174,3 +174,34 @@ export function hash01(n: number): number {
 	x ^= x >>> 16;
 	return (x >>> 0) / 4294967296;
 }
+
+/**
+ * Ortak çerçeve payları (axiom tarzı kart): köşe markasının dikey ortası (`top`), yan boşluk
+ * (`M`) ve sol-alt bilgi bloğunun son satırının taban çizgisi (`bottom`).
+ */
+export function frameInsets(w: number, h: number): { M: number; top: number; bottom: number } {
+	const u = unit(w);
+	const tall = isTall(w, h);
+	return { M: 72 * u, top: (tall ? 120 : 84) * u, bottom: h - (tall ? 120 : 70) * u };
+}
+
+/**
+ * Alttan yukarı yığın: öğe yükseklikleri (yukarıdan aşağı sırayla) ve aralık → her öğenin üst
+ * y'si; son öğenin altı `bottom`'a oturur. Yüksekliği 0 olan öğe aralık da almaz.
+ */
+export function stackUp(bottom: number, heights: readonly number[], gap: number): number[] {
+	const tops = new Array<number>(heights.length);
+	let y = bottom;
+	let first = true;
+	for (let i = heights.length - 1; i >= 0; i--) {
+		if (heights[i] <= 0) {
+			tops[i] = y;
+			continue;
+		}
+		if (!first) y -= gap;
+		y -= heights[i];
+		tops[i] = y;
+		first = false;
+	}
+	return tops;
+}

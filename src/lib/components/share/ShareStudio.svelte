@@ -50,10 +50,8 @@
 	const colors = readThemeColors();
 	const ACCENTS = [colors.accent, colors.accent2, '#ff3d6e', '#3ddc97', '#4dabff', '#b06bff', '#ff8c42', '#ffffff'];
 
-	// PB'de Hype, tuş günlüğü varsa Replay (kanca), yoksa Hype ile açılır.
-	let template = $state<TemplateId>(
-		untrack(() => (isPb ? 'hype' : result.keylog?.length ? 'replay' : 'hype'))
-	);
+	// Stüdyo her zaman Hype ile açılır (axiom tarzı kart; diğerleri tek dokunuşla).
+	let template = $state<TemplateId>('hype');
 	let format = $state<ShareFormat>('story');
 	let compact = $state(mobile);
 	let bgPreset = $state<BackgroundId>('gradient');
@@ -311,7 +309,9 @@
 			media = m;
 			mediaName = file.name;
 			view = { zoom: 1, ox: 0, oy: 0 };
-			if (dim < 0.3) dim = 0.35;
+			// Arka plan net görünsün: okunurluğu bilgi bloğunun arkasındaki yumuşak geçiş sağlar.
+			dim = 0.15;
+			blur = 0;
 		} catch (err) {
 			errorMsg =
 				err instanceof MediaLoadError && err.code === 'tooLarge'

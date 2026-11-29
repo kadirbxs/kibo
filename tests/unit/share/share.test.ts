@@ -65,13 +65,18 @@ describe('share/format', () => {
 
 	it('modeLabel', () => {
 		const r = makeResult();
-		expect(modeLabel(r.config, tr)).toBe('süre 30 · Türkçe');
+		expect(modeLabel(r.config, tr)).toBe('süre 30 · turkish');
+		expect(modeLabel({ ...r.config, wordlist: '1k' }, tr)).toBe('süre 30 · turkish 1k');
 		expect(modeLabel({ ...r.config, mode: 'words', words: 50, language: 'en' }, en)).toBe(
-			'words 50 · English'
+			'words 50 · english'
 		);
 		expect(modeLabel({ ...r.config, mode: 'zen' }, en)).toBe('zen');
 		expect(modeLabel({ ...r.config, mode: 'quote', quoteLength: 'short' }, tr)).toContain(
 			tr.modes.quote
+		);
+		// alıntıda kelime listesi yok: yalnız dil adı
+		expect(modeLabel({ ...r.config, mode: 'quote', quoteLength: 'short', wordlist: '1k' }, tr)).toContain(
+			'Türkçe'
 		);
 		// bilinmeyen/yeni mod adı sözlükte yoksa çökmez
 		expect(modeLabel({ ...r.config, mode: 'practice' }, en)).toMatch(/^\S+/);

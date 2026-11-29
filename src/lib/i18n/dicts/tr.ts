@@ -469,9 +469,8 @@ export const tr: Dict = {
 		audioError: 'Bu ses dosyası çözülemedi. MP3, M4A ya da WAV dene.',
 		tooLarge: 'Dosya çok büyük (en fazla {mb} MB).',
 		failed: 'Dışa aktarma başarısız. Daha küçük boyut ya da başka bir biçim dene.',
-		hype: '{mode} testinde {wpm} wpm. Sıra sende 👀 {url}',
-		hypePb: 'Yeni rekor: {mode} testinde {wpm} wpm 🔥 Sıra sende 👀 {url}',
-		yourTurn: 'Sıra sende 👀',
+		hype: '{mode} testinde {wpm} wpm. {url}',
+		hypePb: 'Yeni rekor: {mode} testinde {wpm} wpm 🔥 {url}',
 		replayLabel: 'tekrar',
 		quickActions: 'Hızlı eylemler'
 	},

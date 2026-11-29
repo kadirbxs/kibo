@@ -33,7 +33,6 @@ export interface CardLabels {
 	newPb: string;
 	failed: string;
 	tagline: string;
-	yourTurn: string;
 	replay: string;
 }
 

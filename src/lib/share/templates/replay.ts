@@ -1,28 +1,30 @@
-// Replay: yazılan metin tuş günlüğünden canlı yeniden yazılır, wpm sayacı akar; sonda kapanış
-// kartı. Rakiplerde olmayan kanca. RTL test dillerinde kelimeler sağdan sola dizilir ve kelime
+// Replay: yazılan metin tuş günlüğünden canlı yeniden yazılır, sol alttaki wpm sayacı akar; sonda
+// kapanış bilgileri belirir
+// (sol altta son wpm, rekor, doğruluk). Rakiplerde olmayan kanca. RTL test dillerinde kelimeler sağdan sola dizilir ve kelime
 // bütün çizilir (Arapça bitişmesi bozulmasın); yazılan kısım kırpma ile boyanır.
 import type { WordState } from '#lib/engine/types.ts';
 import {
-	DISPLAY,
 	MONO,
-	SANS,
 	TEXT,
 	alpha,
-	brand,
+	cornerBrand,
+	drawInfo,
 	drawSpark,
-	ellipsize,
-	fitFont,
 	glassPanel,
+	infoLayout,
+	infoScrim,
 	pill,
 	setFont,
-	shadowText
+	shadowText,
+	type InfoBlock
 } from './draw.ts';
 import type { Ctx } from './draw.ts';
 import {
 	easeOutBack,
+	easeOutCubic,
 	firstVisibleLine,
+	frameInsets,
 	isTall,
-	mirror,
 	progress,
 	replayTiming,
 	speedLabel,
@@ -162,14 +164,15 @@ export const replay: Template = {
 		const u = unit(w);
 		const tall = isTall(w, h);
 		const rtl = d.uiDir === 'rtl';
-		const m = mirror(w, rtl);
 		const c = { ...style.colors, accent: style.accent };
 		const timing = replayTiming(d.duration);
-		const ts = frame.duration / timing.total;
-		const t = frame.t / ts;
-		const M = 64 * u;
+		// Animasyon kendi süresine ölçeklenir; sonrasında bitmiş metin ve son wpm'de durur.
+		const A = frame.duration;
+		const ts = A / timing.total;
+		const t = Math.min(frame.t, A) / ts;
+		const { M, top, bottom } = frameInsets(w, h);
 		const inner = w - 2 * M;
-		const sh = style.busyBackground ? 24 * u : 0;
+		const sh = style.busyBackground ? 22 * u : 6 * u;
 		ctx.direction = d.uiDir;
 
 		// Tekrar saati (kaynak test ms'i)
@@ -177,89 +180,77 @@ export const replay: Template = {
 		const srcMs = kRep * d.duration * 1000;
 		const outro = progress(t, 0.4 + timing.replaySec, 0.4 + timing.replaySec + 0.6);
 
-		// --- üst
-		const top = tall ? 140 * u : 80 * u;
-		brand(ctx, m.x(M), top, 68 * u, {
+		// --- sol alt bilgi bloğu (ölçüm önce: karartma metin panelinden önce çizilsin)
+		const live = Math.round(outro > 0 ? d.wpm : wpmAt(d.history, srcMs / 1000));
+		const badge =
+			d.isPb && !d.failed
+				? { text: `🔥 ${d.labels.newPb}`, bg: c.accent2, fg: c.bg }
+				: d.failed
+					? { text: d.labels.failed, bg: c.error, fg: c.bg }
+					: null;
+		const info: InfoBlock = {
+			x: rtl ? w - M : M,
+			bottom,
+			maxW: inner,
+			u,
+			rtl,
+			shadow: sh,
+			value: String(live),
+			finalValue: String(Math.max(live, Math.round(d.wpm))),
+			valueSize: (tall ? 300 : 220) * u,
+			valueColor: outro > 0 && d.failed ? c.error : c.text,
+			glow: alpha(c.accent, 0.6),
+			unit: d.labels.wpm.toUpperCase(),
+			unitColor: c.accent,
+			badge: tall ? badge : null,
+			caption: tall ? d.caption : '',
+			captionColor: c.text,
+			stats: `${d.accText} ${d.labels.accuracy}  ·  ${d.timeText}`,
+			statsColor: c.text,
+			mode: d.modeLabel,
+			modeColor: alpha(c.text, 0.75)
+		};
+		const L = infoLayout(ctx, info);
+		infoScrim(ctx, w, h, L.top, rtl, style.busyBackground ? 0.6 : 0.28);
+
+		// --- üst: sağda marka + adres, solda "▶ tekrar" etiketi
+		cornerBrand(ctx, rtl ? M : w - M, top, u, {
 			ink: c.text,
 			accent: c.accent2,
 			cap: c.surface,
 			edge: c.edge,
 			name: d.siteName,
-			align: rtl ? 'right' : 'left'
-		});
-		setFont(ctx, 500, 28 * u, MONO);
-		const pillW = pill(ctx, ellipsize(ctx, d.modeLabel, inner * 0.5), m.x(w - M), top - 27 * u, 28 * u, {
-			bg: alpha(c.bg, 0.75),
-			fg: c.text,
-			align: rtl ? 'left' : 'right',
-			weight: 500,
-			font: MONO
+			url: d.url,
+			urlColor: alpha(c.text, 0.8),
+			rtl,
+			shadow: sh
 		});
 		const sp = speedLabel(timing.speed);
-		pill(ctx, `▶ ${d.labels.replay}${sp ? ' ' + sp : ''}`, m.x(w - M - pillW - 14 * u), top - 27 * u, 28 * u, {
+		ctx.save();
+		if (style.busyBackground) {
+			ctx.shadowColor = 'rgba(0,0,0,0.4)';
+			ctx.shadowBlur = sh;
+		}
+		pill(ctx, `▶ ${d.labels.replay}${sp ? ' ' + sp : ''}`, rtl ? w - M : M, top - 27 * u, 28 * u, {
 			bg: c.accent,
 			fg: c.bg,
-			align: rtl ? 'left' : 'right',
+			align: rtl ? 'right' : 'left',
 			weight: 700
 		});
+		ctx.restore();
 
-		// --- canlı sayaç
-		const liveY = tall ? 300 * u : 165 * u;
-		const live = Math.round(outro > 0 ? d.wpm : wpmAt(d.history, srcMs / 1000));
-		const fade = 1 - outro;
-		if (fade > 0) {
-			ctx.save();
-			ctx.globalAlpha = fade;
-			const liveSize = (tall ? 230 : 150) * u;
-			setFont(ctx, 900, liveSize, DISPLAY);
-			ctx.fillStyle = c.text;
-			ctx.textAlign = m.align('left');
-			ctx.textBaseline = 'alphabetic';
-			const numW = ctx.measureText(String(live)).width;
-			ctx.save();
-			ctx.shadowColor = alpha(c.accent, 0.6);
-			ctx.shadowBlur = 40 * u;
-			ctx.fillText(String(live), m.x(M), liveY + liveSize * 0.78);
-			ctx.restore();
-			setFont(ctx, 800, liveSize * 0.3, DISPLAY);
-			ctx.fillStyle = c.accent;
-			shadowText(ctx, d.labels.wpm, m.x(M + numW + 18 * u), liveY + liveSize * 0.78, sh);
-			// zaman
-			const sec = (srcMs / 1000).toFixed(1);
-			setFont(ctx, 500, 40 * u, MONO);
-			ctx.fillStyle = alpha(c.text, 0.8);
-			ctx.textAlign = m.align('right');
-			// Sayısal metin RTL arayüzde de soldan sağa (yoksa "6.2 / 17s" ters dizilir).
-			ctx.direction = 'ltr';
-			shadowText(ctx, `${sec} / ${Math.round(d.duration)}s`, m.x(w - M), liveY + liveSize * 0.78, sh);
-			ctx.direction = d.uiDir;
-			// ilerleme
-			const barY = liveY + liveSize + 6 * u;
-			ctx.fillStyle = alpha(c.text, 0.14);
-			ctx.beginPath();
-			ctx.roundRect(M, barY, inner, 10 * u, 5 * u);
-			ctx.fill();
-			ctx.fillStyle = c.accent;
-			ctx.beginPath();
-			const bw = Math.max(10 * u, inner * kRep);
-			ctx.roundRect(rtl ? M + inner - bw : M, barY, bw, 10 * u, 5 * u);
-			ctx.fill();
-			ctx.restore();
-		}
-
-		// --- metin paneli
-		const panelY = tall ? 640 * u : 380 * u;
-		const panelH = tall ? 820 * u : 470 * u;
-		const size = (tall ? 62 : 46) * u;
+		// --- metin paneli (üst/orta)
+		const panelY = top + (tall ? 130 : 95) * u;
+		const size = (tall ? 58 : 40) * u;
 		const lines = tall ? 7 : 5;
-		ctx.save();
-		ctx.globalAlpha = 1 - outro;
-		glassPanel(ctx, M, panelY, inner, panelH, 34 * u, alpha(c.bg, style.busyBackground ? 0.9 : 0.7), {
+		const pad = (tall ? 46 : 34) * u;
+		const panelH = lines * size * 1.5 + pad * 1.4 + size * 0.3;
+		glassPanel(ctx, M, panelY, inner, panelH, 30 * u, alpha(c.bg, style.busyBackground ? 0.82 : 0.7), {
 			shadow: 40 * u
 		});
-		const pad = 48 * u;
 		if (d.replay) {
-			const blink = srcMs <= 0 || kRep >= 1 ? Math.floor(t * 2) % 2 === 0 : true;
+			// Bitince imleç yanıp söner (kare zamanına göre; animasyon sonrasında da).
+			const blink = srcMs <= 0 || kRep >= 1 ? Math.floor(frame.t * 2) % 2 === 0 : true;
 			drawText(
 				ctx,
 				d,
@@ -278,83 +269,48 @@ export const replay: Template = {
 				k: kRep
 			});
 		}
-		ctx.restore();
 
-		// --- canlı eğri (dikeyde panelin altı)
-		if (tall && d.replay && fade > 0) {
+		// --- ilerleme çubuğu + zaman
+		const barY = panelY + panelH + 26 * u;
+		ctx.fillStyle = alpha(c.text, 0.18);
+		ctx.beginPath();
+		ctx.roundRect(M, barY, inner, 10 * u, 5 * u);
+		ctx.fill();
+		ctx.fillStyle = c.accent;
+		ctx.beginPath();
+		const bw = Math.max(10 * u, inner * kRep);
+		ctx.roundRect(rtl ? M + inner - bw : M, barY, bw, 10 * u, 5 * u);
+		ctx.fill();
+		setFont(ctx, 500, 30 * u, MONO);
+		ctx.fillStyle = alpha(c.text, 0.85);
+		ctx.textAlign = rtl ? 'left' : 'right';
+		ctx.textBaseline = 'top';
+		// Sayısal metin RTL arayüzde de soldan sağa (yoksa "6.2 / 17s" ters dizilir).
+		ctx.direction = 'ltr';
+		shadowText(ctx, `${(srcMs / 1000).toFixed(1)} / ${Math.round(d.duration)}s`, rtl ? M : w - M, barY + 24 * u, sh);
+		// Karede rozet sayının yanında değil, çubuğun altında (yer dar).
+		if (!tall && badge && outro > 0) {
 			ctx.save();
-			ctx.globalAlpha = fade;
-			drawSpark(ctx, d.history, M + 8 * u, panelY + panelH + 150 * u, inner - 16 * u, 130 * u, {
-				line: c.accent,
-				raw: alpha(c.text, 0.25),
-				error: c.error,
-				width: 6 * u,
-				k: kRep
+			ctx.globalAlpha = easeOutCubic(outro);
+			pill(ctx, badge.text, rtl ? w - M : M, barY + 22 * u, 26 * u, {
+				bg: badge.bg,
+				fg: badge.fg,
+				align: rtl ? 'right' : 'left',
+				weight: 700
 			});
 			ctx.restore();
 		}
+		ctx.direction = d.uiDir;
 
-		// --- kapanış kartı
-		if (outro > 0) {
-			ctx.save();
-			ctx.fillStyle = alpha('#000000', 0.25 * outro);
-			ctx.fillRect(0, 0, w, h);
-			const k = easeOutBack(outro);
-			const cy = tall ? h * 0.44 : h * 0.47;
-			ctx.translate(w / 2, cy);
-			ctx.scale(k, k);
-			const txt = String(Math.round(d.wpm));
-			const size2 = fitFont(ctx, txt, 900, DISPLAY, (tall ? 480 : 340) * u, inner);
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'middle';
-			ctx.shadowColor = alpha(c.accent, 0.9);
-			ctx.shadowBlur = 70 * u;
-			ctx.fillStyle = d.failed ? c.error : c.text;
-			ctx.fillText(txt, 0, 0);
-			ctx.shadowBlur = 0;
-			setFont(ctx, 900, 96 * u, DISPLAY);
-			ctx.fillStyle = c.accent;
-			ctx.letterSpacing = `${14 * u}px`;
-			ctx.fillText(d.labels.wpm.toUpperCase(), 7 * u, size2 * 0.5 + 40 * u);
-			ctx.letterSpacing = '0px';
-			setFont(ctx, 700, 54 * u, SANS);
-			ctx.fillStyle = c.accent2;
-			shadowText(ctx, `${d.accText} ${d.labels.accuracy}`, 0, size2 * 0.5 + 175 * u, sh);
-			if (d.isPb && !d.failed) {
-				pill(ctx, `🔥 ${d.labels.newPb}`, 0, -size2 * 0.5 - 110 * u, 40 * u, {
-					bg: c.accent2,
-					fg: c.bg,
-					align: 'center',
-					weight: 700
-				});
-			}
-			ctx.restore();
-		}
-
-		// --- alt: başlık + adres
-		const footY = h - (tall ? 110 : 56) * u;
-		if (d.caption && outro === 0) {
-			fitFont(ctx, d.caption, 600, SANS, (tall ? 50 : 38) * u, inner);
-			ctx.fillStyle = c.text;
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'middle';
-			shadowText(ctx, d.caption, w / 2, panelY + panelH + (tall ? 70 : 40) * u, sh + 4 * u);
-		}
-		ctx.save();
-		const kc = outro > 0 ? outro : 1;
-		ctx.globalAlpha = kc;
-		if (outro > 0) {
-			setFont(ctx, 800, (tall ? 70 : 52) * u, DISPLAY);
-			ctx.fillStyle = c.text;
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'middle';
-			shadowText(ctx, d.labels.yourTurn, w / 2, footY - (tall ? 90 : 66) * u, sh + 6 * u);
-		}
-		setFont(ctx, 500, 32 * u, MONO);
-		ctx.fillStyle = outro > 0 ? c.accent : alpha(c.text, 0.75);
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'middle';
-		shadowText(ctx, d.url, w / 2, footY, sh);
-		ctx.restore();
+		// --- sol alt: canlı sayaç; kapanışta rozet, doğruluk ve mod belirir
+		const pop = outro > 0 ? 1 + 0.12 * (1 - easeOutBack(outro, 3)) : 1;
+		drawInfo(ctx, info, L, {
+			caption: 1,
+			badge: easeOutBack(outro),
+			value: 1,
+			scale: pop,
+			stats: easeOutCubic(outro),
+			mode: 1
+		});
 	}
 };

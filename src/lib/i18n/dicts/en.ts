@@ -464,9 +464,8 @@ export const en = {
 		audioError: 'Couldn’t decode this audio file. Try MP3, M4A or WAV.',
 		tooLarge: 'That file is too large (max {mb} MB).',
 		failed: 'Export failed. Try a smaller size or another format.',
-		hype: '{wpm} wpm in {mode}. Your turn 👀 {url}',
-		hypePb: 'New PB: {wpm} wpm in {mode} 🔥 Your turn 👀 {url}',
-		yourTurn: 'Your turn 👀',
+		hype: '{wpm} wpm in {mode}. {url}',
+		hypePb: 'New PB: {wpm} wpm in {mode} 🔥 {url}',
 		replayLabel: 'replay',
 		quickActions: 'Quick actions'
 	},

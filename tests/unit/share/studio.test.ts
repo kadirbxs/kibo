@@ -5,11 +5,13 @@ import {
 	firstVisibleLine,
 	fitSize,
 	formatSize,
+	frameInsets,
 	gifSize,
 	mirror,
 	progress,
 	replayTiming,
 	speedLabel,
+	stackUp,
 	wpmAt,
 	wrapWords
 } from '#lib/share/templates/layout.ts';
@@ -21,6 +23,7 @@ import { exportFilename, hypeText, intentUrl } from '#lib/share/studio/intents.t
 import { buildCardData } from '#lib/share/studio/data.ts';
 import { demoResult } from '#lib/share/studio/demo.ts';
 import { wordDisplay } from '#lib/share/templates/replay.ts';
+import { TEMPLATES } from '#lib/share/templates/index.ts';
 import { shortcutFor, type ShortcutState } from '#lib/components/test/helpers.ts';
 
 await loadLocale('tr');
@@ -83,6 +86,19 @@ describe('şablon yerleşim matematiği', () => {
 		const measure = (s: number) => s * 3;
 		expect(fitSize(measure, 100, 600)).toBe(100);
 		expect(fitSize(measure, 100, 150)).toBe(50);
+	});
+
+	it('alttan yukarı yığın ve çerçeve payları', () => {
+		expect(stackUp(100, [10, 20], 5)).toEqual([65, 80]);
+		// yüksekliği 0 olan öğe aralık almaz
+		expect(stackUp(100, [0, 10, 20], 5)).toEqual([65, 65, 80]);
+		const f = frameInsets(1080, 1920);
+		expect(f.M).toBe(72);
+		expect(f.bottom).toBeLessThan(1920);
+	});
+
+	it('şablon sırası: Hype, Klasik, Tekrar', () => {
+		expect(TEMPLATES.map((x) => x.id)).toEqual(['hype', 'classic', 'replay']);
 	});
 
 	it('RTL aynası', () => {
@@ -218,9 +234,10 @@ describe('paylaşım metni ve niyetler', () => {
 
 	it('yerelleşmiş kışkırtıcı metin, Latin rakam', () => {
 		const e = hypeText(r, en, 'https://k.io/');
-		expect(e).toMatch(/^\d+ wpm in .+\. Your turn 👀 https:\/\/k\.io\/$/);
+		expect(e).toMatch(/^\d+ wpm in .+\. https:\/\/k\.io\/$/);
+		expect(e).not.toContain('👀');
 		const t = hypeText(r, tr, 'https://k.io/', true);
-		expect(t).toMatch(/^Yeni rekor: .+ testinde \d+ wpm 🔥 Sıra sende 👀 https:\/\/k\.io\/$/);
+		expect(t).toMatch(/^Yeni rekor: .+ testinde \d+ wpm 🔥 https:\/\/k\.io\/$/);
 	});
 
 	it('intent bağlantıları', () => {

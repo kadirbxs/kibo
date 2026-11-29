@@ -2,7 +2,7 @@
 import { drawLogoK, roundRect } from '../card.ts';
 import { sparkline } from '../format.ts';
 import type { SecondSample } from '#lib/engine/types.ts';
-import { fitSize } from './layout.ts';
+import { fitSize, stackUp } from './layout.ts';
 
 export const SANS = '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
 export const MONO = '"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace';
@@ -253,4 +253,241 @@ export function vignette(ctx: Ctx, w: number, h: number, strength: number): void
 	g.addColorStop(1, `rgba(0,0,0,${strength})`);
 	ctx.fillStyle = g;
 	ctx.fillRect(0, 0, w, h);
+}
+
+/**
+ * Sağ üst köşe markası: keycap logo + ad, altında site adresi. RTL'de sol üst köşeye aynalanır.
+ * (x = köşe kenarı, y = logo satırının dikey ortası.)
+ */
+export function cornerBrand(
+	ctx: Ctx,
+	x: number,
+	y: number,
+	u: number,
+	o: {
+		ink: string;
+		accent: string;
+		cap: string;
+		edge: string;
+		name: string;
+		url: string;
+		urlColor: string;
+		rtl: boolean;
+		shadow: number;
+		size?: number;
+	}
+): void {
+	const size = o.size ?? 60 * u;
+	ctx.save();
+	if (o.shadow > 0) {
+		ctx.shadowColor = 'rgba(0,0,0,0.5)';
+		ctx.shadowBlur = o.shadow;
+		ctx.shadowOffsetY = o.shadow * 0.2;
+	}
+	brand(ctx, x, y, size, { ...o, align: o.rtl ? 'left' : 'right' });
+	ctx.restore();
+	if (!o.url) return;
+	setFont(ctx, 500, size * 0.42, MONO);
+	ctx.fillStyle = o.urlColor;
+	ctx.textAlign = o.rtl ? 'left' : 'right';
+	ctx.textBaseline = 'top';
+	ctx.direction = 'ltr';
+	shadowText(ctx, o.url, x, y + size * 0.72, o.shadow);
+}
+
+/**
+ * Bilgi bloğunun arkasına yumuşak karartma: tüm kareyi değil, yalnız alt köşeyi (LTR sol-alt)
+ * eliptik bir geçişle koyulaştırır; arka plan medyası görünür kalır.
+ */
+export function infoScrim(ctx: Ctx, w: number, h: number, top: number, rtl: boolean, strength: number): void {
+	if (strength <= 0) return;
+	const ry = Math.max(1, (h - top) * 1.25);
+	const rx = w * 1.15;
+	ctx.save();
+	ctx.translate(rtl ? w : 0, h);
+	ctx.scale(rx / ry, 1);
+	const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+	g.addColorStop(0, `rgba(0,0,0,${strength})`);
+	g.addColorStop(0.45, `rgba(0,0,0,${strength * 0.75})`);
+	g.addColorStop(1, 'rgba(0,0,0,0)');
+	ctx.fillStyle = g;
+	ctx.fillRect(-rx / (rx / ry), -ry, (2 * rx) / (rx / ry), ry);
+	ctx.restore();
+}
+
+/** Sol-alt bilgi bloğu: [başlık] [rozet] DEV SAYI + birim / ikincil satır / mod etiketi. */
+export interface InfoBlock {
+	/** Başlangıç kenarı (LTR sol, RTL sağ). */
+	x: number;
+	/** Son satırın (mod) taban çizgisi. */
+	bottom: number;
+	maxW: number;
+	u: number;
+	rtl: boolean;
+	/** Metin gölgesi bulanıklığı (0 = yok). */
+	shadow: number;
+	/** Gösterilen değer (sayarken değişir). */
+	value: string;
+	/** Son değer: punto buna göre sabitlenir (sayarken zıplamasın). */
+	finalValue: string;
+	valueSize: number;
+	valueColor: string;
+	glow: string;
+	unit: string;
+	unitColor: string;
+	badge?: { text: string; bg: string; fg: string } | null;
+	caption?: string;
+	captionColor?: string;
+	stats: string;
+	statsColor: string;
+	mode: string;
+	modeColor: string;
+}
+
+export interface InfoLayout {
+	/** Bloğun üst kenarı (karartma için). */
+	top: number;
+	valueSize: number;
+	unitSize: number;
+	/** Değerin taban çizgisi. */
+	valueBase: number;
+	/** Son değerin (birimsiz) genişliği. */
+	valueW: number;
+	badgeY: number;
+	captionY: number;
+	statsBase: number;
+	statsSize: number;
+	modeSize: number;
+	captionSize: number;
+	badgeSize: number;
+}
+
+/** Bloğun yerleşimini ölçer (çizmeden; karartma ve efektler önce çizilebilsin). */
+export function infoLayout(ctx: Ctx, o: InfoBlock): InfoLayout {
+	const u = o.u;
+	const modeSize = 30 * u;
+	const statsSize = Math.max(32 * u, o.valueSize * 0.13);
+	const badgeSize = Math.max(30 * u, o.valueSize * 0.1);
+	const captionSize = Math.max(40 * u, o.valueSize * 0.14);
+	// Değer + birim genişliğe sığsın.
+	let valueSize = o.valueSize;
+	const fits = (s: number) => {
+		setFont(ctx, 900, s, DISPLAY);
+		const vw = ctx.measureText(o.finalValue).width;
+		setFont(ctx, 800, s * 0.22, DISPLAY);
+		return vw + s * 0.06 + ctx.measureText(o.unit).width;
+	};
+	valueSize = fitSize(fits, valueSize, o.maxW);
+	setFont(ctx, 900, valueSize, DISPLAY);
+	const valueW = ctx.measureText(o.finalValue).width;
+	const capH = valueSize * 0.74;
+	const heights = [
+		o.caption ? captionSize * 1.1 : 0,
+		o.badge ? badgeSize * 1.9 : 0,
+		capH,
+		statsSize,
+		modeSize
+	];
+	const tops = stackUp(o.bottom, heights, 22 * u);
+	return {
+		top: (heights[0] ? tops[0] : heights[1] ? tops[1] : tops[2]) - 40 * u,
+		valueSize,
+		unitSize: valueSize * 0.22,
+		valueBase: tops[2] + capH,
+		valueW,
+		badgeY: tops[1],
+		captionY: tops[0],
+		statsBase: tops[3] + statsSize * 0.8,
+		statsSize,
+		modeSize,
+		captionSize,
+		badgeSize
+	};
+}
+
+/**
+ * Bloğu çizer. `k` öğelerin giriş ilerlemesi (0–1; saydamlık + kayma); `scale` dev sayıya
+ * vuruş efekti (taban çizgisinin başından ölçeklenir).
+ */
+export function drawInfo(
+	ctx: Ctx,
+	o: InfoBlock,
+	L: InfoLayout,
+	k: { caption?: number; badge?: number; value?: number; stats?: number; mode?: number; scale?: number } = {}
+): void {
+	const u = o.u;
+	const align: CanvasTextAlign = o.rtl ? 'right' : 'left';
+	const dir = o.rtl ? -1 : 1;
+	const enter = (kk: number | undefined, draw: () => void) => {
+		const e = Math.max(0, Math.min(1, kk ?? 1));
+		if (e <= 0) return;
+		ctx.save();
+		ctx.globalAlpha *= e;
+		ctx.translate(0, (1 - e) * 24 * u);
+		draw();
+		ctx.restore();
+	};
+	ctx.direction = 'ltr';
+	if (o.caption) {
+		enter(k.caption, () => {
+			fitFont(ctx, o.caption!, 700, SANS, L.captionSize, o.maxW);
+			ctx.fillStyle = o.captionColor ?? o.valueColor;
+			ctx.textAlign = align;
+			ctx.textBaseline = 'top';
+			ctx.direction = o.rtl ? 'rtl' : 'ltr';
+			shadowText(ctx, o.caption!, o.x, L.captionY, o.shadow + 4 * u);
+			ctx.direction = 'ltr';
+		});
+	}
+	if (o.badge) {
+		const b = o.badge;
+		enter(k.badge, () => {
+			ctx.save();
+			if (o.shadow > 0) {
+				ctx.shadowColor = 'rgba(0,0,0,0.4)';
+				ctx.shadowBlur = o.shadow;
+			}
+			pill(ctx, b.text, o.x, L.badgeY, L.badgeSize, { bg: b.bg, fg: b.fg, align, weight: 700 });
+			ctx.restore();
+		});
+	}
+	enter(k.value, () => {
+		ctx.save();
+		ctx.translate(o.x, L.valueBase);
+		const s = k.scale ?? 1;
+		ctx.scale(s, s);
+		setFont(ctx, 900, L.valueSize, DISPLAY);
+		ctx.textAlign = align;
+		ctx.textBaseline = 'alphabetic';
+		ctx.save();
+		ctx.shadowColor = o.glow;
+		ctx.shadowBlur = 50 * u;
+		ctx.fillStyle = o.valueColor;
+		ctx.fillText(o.value, 0, 0);
+		ctx.restore();
+		setFont(ctx, 800, L.unitSize, DISPLAY);
+		ctx.fillStyle = o.unitColor;
+		ctx.letterSpacing = `${4 * u}px`;
+		shadowText(ctx, o.unit, dir * (L.valueW + L.valueSize * 0.06), 0, o.shadow);
+		ctx.letterSpacing = '0px';
+		ctx.restore();
+	});
+	enter(k.stats, () => {
+		fitFont(ctx, o.stats, 700, SANS, L.statsSize, o.maxW);
+		ctx.fillStyle = o.statsColor;
+		ctx.textAlign = align;
+		ctx.textBaseline = 'alphabetic';
+		ctx.direction = o.rtl ? 'rtl' : 'ltr';
+		shadowText(ctx, o.stats, o.x, L.statsBase, o.shadow);
+		ctx.direction = 'ltr';
+	});
+	enter(k.mode, () => {
+		fitFont(ctx, o.mode, 500, MONO, L.modeSize, o.maxW);
+		ctx.fillStyle = o.modeColor;
+		ctx.textAlign = align;
+		ctx.textBaseline = 'alphabetic';
+		ctx.direction = o.rtl ? 'rtl' : 'ltr';
+		shadowText(ctx, o.mode, o.x, o.bottom, o.shadow);
+		ctx.direction = 'ltr';
+	});
 }

@@ -4,7 +4,7 @@ import { hype } from './hype.ts';
 import { replay } from './replay.ts';
 import type { Template, TemplateId } from './types.ts';
 
-export const TEMPLATES: readonly Template[] = [hype, replay, classic];
+export const TEMPLATES: readonly Template[] = [hype, classic, replay];
 
 export function getTemplate(id: TemplateId): Template {
 	return TEMPLATES.find((t) => t.id === id) ?? hype;
