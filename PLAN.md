@@ -48,7 +48,7 @@ Mevcut mimariden önemli bulgular:
 ## Çalışma yöntemi (context ve “mükemmel olana kadar” döngüsü)
 - Repodaki **PLAN.md bu planla değiştirilir**; her alt adım bitince işaretlenir. Hafıza dosyası (`tusla-project.md` → `kibo-project.md`) her faz sonunda güncellenir. Böylece context özetlense de iş PLAN.md + git log'dan kaldığı yerden sürer.
 - Her alt adım = 1 commit (kadirbxs@users.noreply.github.com). Büyük, paralel işler (20 dil çevirisi, 45 dil kelime listesi, Share şablonları) **workflow/alt ajanlarla** dağıtılır; ana context'e yalnızca özet döner.
-- **Her faz kapısı:** `npm run check` + `vitest` + build + headless Chrome görsel kontrol (EN, TR, AR-RTL, mobil 390px) + bağımsız inceleme ajanı (hata avı) → bulunanlar düzeltilir → tekrar → temizse deploy + canlı kontrol → sonraki faz.
+- **Her faz kapısı:** `npm run check` + `vitest` + build + headless Chrome görsel kontrol (EN, TR, AR-RTL, mobil 390px) + **token sınırlı** inceleme (en fazla 2 inceleyici, yalnız diff'i okur; yalnız hata/güvenlik bulguları 1 doğrulayıcıyla kontrol edilir; düşük/orta efor; inceleme başına ≈100k token) → bulunanlar düzeltilir → tekrar → temizse deploy + canlı kontrol → sonraki faz.
 
 ---
 
