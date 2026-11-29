@@ -1,0 +1,510 @@
+{
+	"version": 1,
+	"source": "wordfreq (CC-BY-SA 4.0)",
+	"languages": [
+		{
+			"code": "en",
+			"name": "english",
+			"nativeName": "English",
+			"dir": "ltr",
+			"caseLocale": "en",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "tr",
+			"name": "turkish",
+			"nativeName": "Türkçe",
+			"dir": "ltr",
+			"caseLocale": "tr",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "de",
+			"name": "german",
+			"nativeName": "Deutsch",
+			"dir": "ltr",
+			"caseLocale": "de",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "fr",
+			"name": "french",
+			"nativeName": "Français",
+			"dir": "ltr",
+			"caseLocale": "fr",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "es",
+			"name": "spanish",
+			"nativeName": "Español",
+			"dir": "ltr",
+			"caseLocale": "es",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "pt",
+			"name": "portuguese",
+			"nativeName": "Português",
+			"dir": "ltr",
+			"caseLocale": "pt",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "it",
+			"name": "italian",
+			"nativeName": "Italiano",
+			"dir": "ltr",
+			"caseLocale": "it",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "nl",
+			"name": "dutch",
+			"nativeName": "Nederlands",
+			"dir": "ltr",
+			"caseLocale": "nl",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "pl",
+			"name": "polish",
+			"nativeName": "Polski",
+			"dir": "ltr",
+			"caseLocale": "pl",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "cs",
+			"name": "czech",
+			"nativeName": "Čeština",
+			"dir": "ltr",
+			"caseLocale": "cs",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "sk",
+			"name": "slovak",
+			"nativeName": "Slovenčina",
+			"dir": "ltr",
+			"caseLocale": "sk",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "sl",
+			"name": "slovenian",
+			"nativeName": "Slovenščina",
+			"dir": "ltr",
+			"caseLocale": "sl",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "sh",
+			"name": "serbo-croatian",
+			"nativeName": "Srpskohrvatski",
+			"dir": "ltr",
+			"caseLocale": "hr",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "hu",
+			"name": "hungarian",
+			"nativeName": "Magyar",
+			"dir": "ltr",
+			"caseLocale": "hu",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ro",
+			"name": "romanian",
+			"nativeName": "Română",
+			"dir": "ltr",
+			"caseLocale": "ro",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "sv",
+			"name": "swedish",
+			"nativeName": "Svenska",
+			"dir": "ltr",
+			"caseLocale": "sv",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "da",
+			"name": "danish",
+			"nativeName": "Dansk",
+			"dir": "ltr",
+			"caseLocale": "da",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "nb",
+			"name": "norwegian",
+			"nativeName": "Norsk bokmål",
+			"dir": "ltr",
+			"caseLocale": "nb",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "fi",
+			"name": "finnish",
+			"nativeName": "Suomi",
+			"dir": "ltr",
+			"caseLocale": "fi",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "is",
+			"name": "icelandic",
+			"nativeName": "Íslenska",
+			"dir": "ltr",
+			"caseLocale": "is",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "lt",
+			"name": "lithuanian",
+			"nativeName": "Lietuvių",
+			"dir": "ltr",
+			"caseLocale": "lt",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "lv",
+			"name": "latvian",
+			"nativeName": "Latviešu",
+			"dir": "ltr",
+			"caseLocale": "lv",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ca",
+			"name": "catalan",
+			"nativeName": "Català",
+			"dir": "ltr",
+			"caseLocale": "ca",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "id",
+			"name": "indonesian",
+			"nativeName": "Bahasa Indonesia",
+			"dir": "ltr",
+			"caseLocale": "id",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ms",
+			"name": "malay",
+			"nativeName": "Bahasa Melayu",
+			"dir": "ltr",
+			"caseLocale": "ms",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "fil",
+			"name": "filipino",
+			"nativeName": "Filipino",
+			"dir": "ltr",
+			"caseLocale": "fil",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ru",
+			"name": "russian",
+			"nativeName": "Русский",
+			"dir": "ltr",
+			"caseLocale": "ru",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "uk",
+			"name": "ukrainian",
+			"nativeName": "Українська",
+			"dir": "ltr",
+			"caseLocale": "uk",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "bg",
+			"name": "bulgarian",
+			"nativeName": "Български",
+			"dir": "ltr",
+			"caseLocale": "bg",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "mk",
+			"name": "macedonian",
+			"nativeName": "Македонски",
+			"dir": "ltr",
+			"caseLocale": "mk",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "el",
+			"name": "greek",
+			"nativeName": "Ελληνικά",
+			"dir": "ltr",
+			"caseLocale": "el",
+			"sizes": [
+				"200"
+			]
+		},
+		{
+			"code": "ar",
+			"name": "arabic",
+			"nativeName": "العربية",
+			"dir": "rtl",
+			"caseLocale": "ar",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "fa",
+			"name": "persian",
+			"nativeName": "فارسی",
+			"dir": "rtl",
+			"caseLocale": "fa",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ur",
+			"name": "urdu",
+			"nativeName": "اردو",
+			"dir": "rtl",
+			"caseLocale": "ur",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "he",
+			"name": "hebrew",
+			"nativeName": "עברית",
+			"dir": "rtl",
+			"caseLocale": "he",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "hi",
+			"name": "hindi",
+			"nativeName": "हिन्दी",
+			"dir": "ltr",
+			"caseLocale": "hi",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "bn",
+			"name": "bengali",
+			"nativeName": "বাংলা",
+			"dir": "ltr",
+			"caseLocale": "bn",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ta",
+			"name": "tamil",
+			"nativeName": "தமிழ்",
+			"dir": "ltr",
+			"caseLocale": "ta",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		},
+		{
+			"code": "ko",
+			"name": "korean",
+			"nativeName": "한국어",
+			"dir": "ltr",
+			"caseLocale": "ko",
+			"sizes": [
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			]
+		}
+	]
+}
