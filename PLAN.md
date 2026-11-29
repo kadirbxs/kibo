@@ -6,13 +6,14 @@
 - [x] A1 Marka: Kibo adı + logo + ikonlar
 - [ ] A2 Veri göçü (tusla→kibo anahtarları, tr/en→kimlikler)
 - [x] A3 Lisans: tescilli
-- [ ] A4 Repo yeniden adlandırma + tusla yönlendirme reposu (SW temizleyici)
+- [x] A4 Repo yeniden adlandırma + tusla yönlendirme reposu (SW temizleyici)
 - [x] A5 Tip ayrımı UiLocale / TypingLang (config.language = dil kodu, geçmiş uyumlu)
 - [x] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir, dil menüsü + öneri bandı)
 - [x] A7 CSS mantıksal özellikler + Arapça/Hintçe RTL (satır içi harf span, küme bazlı caret)
 - [x] B  Paylaşım Stüdyosu MVP (genişletme turu sonra: Grafik/Rekor/Düello şablonları, 16:9)
 - [x] C  Test dilleri (38 dil, aramalı seçici; korece çıkarıldı; fa/ur/hi/bn/ta/id/ms/fil 5k sınırı)
-- [~] D  Supabase: şema+fonksiyonlar+istemci hazır; SIRADA: proje kurulumu (Chrome), OAuth, UI (giriş, profil, liderlik)
+- [~] D  Supabase — YAPILDI: proje `dpawqzbbsgfzogefaolf` (eu-west-1), göçler+5 Edge Function CI ile kuruldu, site URL/redirect ayarlı, GitHub OAuth açık (OAuth app id 4065881), e-posta sağlayıcı kapalı, GitHub secrets/vars tamam.
+       SIRADA: Discord + Google OAuth uygulamaları (secret'ı kullanıcı yapıştırır), UI: giriş modalı, /auth/callback, onboarding (kullanıcı adı, ülke, avatar), profil, liderlik sayfaları; canlıda uçtan uca test; rls.sql'i projede çalıştır.
 - [ ] E  Meydan okuma, arkadaşlar, canlı yarış
 - [ ] F  20 arayüz dili
 - [ ] G  Son kapı
