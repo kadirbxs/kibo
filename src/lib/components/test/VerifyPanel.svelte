@@ -28,13 +28,20 @@
 		ranks?: { global: number | null; country: number | null } | null;
 		prevLevel?: number | null;
 		country?: string | null;
-		/** Girişli, dereceli ayar ama jeton alınamadı. */
-		notRanked?: boolean;
+		/** Girişli, dereceli ayar ama jeton alınamadı: hata kodu (false → yok). */
+		notRanked?: string | false;
 		/** Girişsiz + backend açık: "sıralamaya girmek için giriş yap". */
 		onsignin?: () => void;
 	} = $props();
 
 	const V = $derived(t.account.verify);
+
+	function notRankedText(code: string): string {
+		if (code === 'timeout') return V.notRankedTimeout;
+		if (code === 'rate_limited') return V.notRankedRateLimited;
+		if (code === 'network' || code === 'offline') return V.notRanked;
+		return fmt(V.notRankedServer, { code });
+	}
 	const status = $derived(state?.kind === 'done' ? state.status : null);
 </script>
 
@@ -84,7 +91,7 @@
 		{:else if state?.kind === 'error'}
 			<span class="note">{V[verifyErrorKey(state.code)]}</span>
 		{:else if notRanked}
-			<span class="note">{V.notRanked}</span>
+			<span class="note">{notRankedText(notRanked)}</span>
 		{:else if onsignin}
 			<button type="button" class="keycap sm" onclick={onsignin}>{t.leaderboard.signInCta}</button>
 		{/if}

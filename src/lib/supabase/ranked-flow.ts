@@ -30,8 +30,33 @@ function errCode(err: unknown): string {
 	return 'network';
 }
 
+/** Geçici hatalar (ağ/zaman aşımı/soğuk başlatma) kısa, kalıcı olanlar uzun süre duraklatır. */
 function pauseFor(code: string, now: number): void {
-	pausedUntil = now + (code === 'rate_limited' ? 5 * 60_000 : 60_000);
+	const ms =
+		code === 'rate_limited'
+			? 5 * 60_000
+			: code === 'forbidden' || code === 'unauthorized'
+				? 60_000
+				: code === 'network' || code === 'offline' || code === 'timeout'
+					? 5_000
+					: 15_000;
+	pausedUntil = now + ms;
+}
+
+/** Yeniden denemeye değer geçici hata mı. */
+function transient(code: string): boolean {
+	return code === 'network' || code === 'timeout' || code === 'server_error';
+}
+
+/** start-test; geçici hatada bir kez (kısa beklemeyle) yeniden dener. */
+async function requestTicket(sc: NonNullable<ReturnType<typeof serverConfigFrom>>, platform: Platform) {
+	try {
+		return await startTest({ config: sc, platform });
+	} catch (err) {
+		if (!transient(errCode(err))) throw err;
+		await new Promise((r) => setTimeout(r, 600));
+		return startTest({ config: sc, platform });
+	}
 }
 
 /** Arka planda bir jeton ister (gösterilmemiş jeton önbelleğe girer, sonraki teste hazır). */
@@ -40,7 +65,7 @@ export function prefetchTicket(cfg: TestConfig, platform: Platform): void {
 	if (cache.has(key) || inflight.has(key) || Date.now() < pausedUntil) return;
 	const sc = serverConfigFrom(cfg);
 	if (!sc) return;
-	const p = startTest({ config: sc, platform })
+	const p = requestTicket(sc, platform)
 		.then((t) => {
 			lastError = null;
 			cache.put(key, t);
@@ -60,7 +85,7 @@ export function prefetchTicket(cfg: TestConfig, platform: Platform): void {
 export async function acquireTicket(
 	cfg: TestConfig,
 	platform: Platform,
-	timeoutMs = 4000
+	timeoutMs = 9000
 ): Promise<StartTestResponse | null> {
 	const key = ticketKey(cfg, platform);
 	const hit = cache.take(key);

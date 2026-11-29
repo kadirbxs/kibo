@@ -38,6 +38,7 @@
 		acquireTicket,
 		currentPlatform,
 		fetchOwnRanks,
+		lastTicketError,
 		prefetchTicket,
 		submitRanked
 	} from '#lib/supabase/ranked-flow.ts';
@@ -111,7 +112,7 @@
 	let ranks = $state.raw<{ global: number | null; country: number | null } | null>(null);
 	let prevLevel = $state<number | null>(null);
 	/** Dereceli olmalıydı ama jeton alınamadı (sunucuya ulaşılamadı). */
-	let rankedMiss = $state(false);
+	let rankedMiss = $state<string | false>(false);
 
 	let input = $state<HTMLInputElement>();
 	let modeBar = $state<ReturnType<typeof ModeBar>>();
@@ -138,7 +139,7 @@
 		if (c.mode === 'practice' && practiceWords?.length) c.practiceWords = practiceWords.slice();
 		// Girişliyken dereceli ayarda metin sunucunun seed'iyle üretilir (submit-result aynısını üretir).
 		let tk: StartTestResponse | null = null;
-		let miss = false;
+		let miss: string | false = false;
 		const platform = currentPlatform();
 		if (opts.ranked !== false && account.enabled && rankedBoardFor(c, platform)) {
 			if (!account.ready) await withTimeout(accountReady, 1500).catch(() => {});
@@ -147,7 +148,7 @@
 				tk = await acquireTicket(c, platform);
 				if (my !== token) return;
 				if (tk) c = testConfigFromServer(c, tk);
-				else miss = true;
+				else miss = lastTicketError() ?? 'network';
 			}
 		}
 		let prepared;
@@ -601,7 +602,7 @@
 					{ranks}
 					{prevLevel}
 					country={account.profile?.country ?? null}
-					notRanked={rankedMiss && !!account.session && !invalid}
+					notRanked={!!account.session && !invalid ? rankedMiss : false}
 					onsignin={signInCta ? openSignIn : undefined}
 				/>
 			{/snippet}
