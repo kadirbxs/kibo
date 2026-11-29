@@ -229,7 +229,7 @@ export function testTypeLabel(cfg: TestConfig, t: Dict): string {
 export const EDITABLE_SELECTOR =
 	'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
-export type Shortcut = 'restart' | 'finish' | 'focus' | 'next' | 'swallow' | null;
+export type Shortcut = 'restart' | 'finish' | 'focus' | 'next' | 'share' | 'swallow' | null;
 
 export interface KeyLike {
 	key: string;
@@ -310,13 +310,15 @@ export function shortcutFor(e: KeyLike, s: ShortcutState): Shortcut {
 
 /**
  * Sonuç ekranı: bitişten sonraki kısa kilitte tuşlar yutulur (yazmaya devam eden kullanıcı
- * sonucu kaçırmasın). Kilitten sonra değiştiricisiz her tuş yeni test açar; Tab ve gezinme
- * tuşları ise odakta bir denetim varken ona aittir.
+ * sonucu kaçırmasın). Kilitten sonra S paylaşım stüdyosunu açar; değiştiricisiz diğer her tuş
+ * yeni test açar; Tab ve gezinme tuşları ise odakta bir denetim varken ona aittir.
  */
 function resultShortcut(e: KeyLike, s: ShortcutState): Shortcut {
 	const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
 	if (s.resultLocked) return plain && e.key !== 'Tab' ? 'swallow' : null;
 	if (!plain || e.repeat || MODIFIER_KEYS.has(e.key)) return null;
+	// S: paylaşım stüdyosu (yazma alanı odakta değilken).
+	if ((e.key === 's' || e.key === 'S') && !s.inputFocused) return 'share';
 	if (e.key === 'Escape' && s.quickRestart === 'esc') return 'restart';
 	if (e.key === 'Tab') {
 		if (s.quickRestart === 'tab' && !e.shiftKey && (s.onNextButton || !s.onControl))

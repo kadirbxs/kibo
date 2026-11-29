@@ -25,7 +25,6 @@
 	import LiveStats from './LiveStats.svelte';
 	import ResultScreen from './ResultScreen.svelte';
 	import ReplayPlayer from './ReplayPlayer.svelte';
-	import SharePanel from './SharePanel.svelte';
 	import KeysPanel from './KeysPanel.svelte';
 	import LiveKeyboard from '#lib/components/keyboard/LiveKeyboard.svelte';
 	import { hasKeyboardLayouts, wordsDir } from '#lib/data/languages.ts';
@@ -78,6 +77,15 @@
 	let ghost = $state.raw<((ms: number) => number) | null>(null);
 	/** practice modunda veri yetmedi, normal kelimelerle devam edildi */
 	let notice = $state<'noData' | null>(null);
+	/** Paylaşım stüdyosu (tembel yüklenir; ana paketi büyütmez). */
+	let Studio = $state.raw<
+		typeof import('#lib/components/share/ShareStudio.svelte').default | null
+	>(null);
+	let studioOpen = $state(false);
+	// Sonuç ekranından çıkınca (yeni test) stüdyo kapanır.
+	$effect(() => {
+		if (phase !== 'result') studioOpen = false;
+	});
 	let cfg = $state.raw<TestConfig | null>(null);
 	/** Sonuç ekranı tuş kilidi (performance.now() ms). */
 	let resultLockUntil = 0;
@@ -347,11 +355,16 @@
 			onNextButton: !!ae?.hasAttribute('data-next-test'),
 			inEditable: other && (!!ae.closest('dialog') || ae.matches(EDITABLE_SELECTOR)),
 			onControl: other && !!ae.closest('a[href], button, summary, select, [role="button"]'),
-			paletteOpen: ui.paletteOpen,
+			paletteOpen: ui.paletteOpen || studioOpen,
 			resultLocked: phase === 'result' && performance.now() < resultLockUntil
 		});
 		if (sc === 'swallow') {
 			e.preventDefault();
+			return;
+		}
+		if (sc === 'share') {
+			e.preventDefault();
+			void openStudio();
 			return;
 		}
 		if (sc === 'next') {
@@ -372,6 +385,19 @@
 			if (s.finished) onFinished(s);
 		} else if (sc === 'focus') {
 			focusInput();
+		}
+	}
+
+	async function openStudio() {
+		if (studioOpen || phase !== 'result') return;
+		studioOpen = true;
+		if (!Studio) {
+			try {
+				Studio = (await import('#lib/components/share/ShareStudio.svelte')).default;
+			} catch (err) {
+				console.warn('[test] stüdyo yüklenemedi', err);
+				studioOpen = false;
+			}
 		}
 	}
 
@@ -453,11 +479,29 @@
 	{#if phase === 'result' && result}
 		<!-- Kod parçacıklarında daraltma kaybolmasın diye sonuç sabitlenir. -->
 		{@const res = result}
-		<ResultScreen {t} result={res} {pb} {invalid} {saved} onnext={restart} onrepeat={repeat}>
+		<ResultScreen
+			{t}
+			result={res}
+			{pb}
+			{invalid}
+			{saved}
+			onnext={restart}
+			onrepeat={repeat}
+			onshare={openStudio}
+		>
 			{#snippet keys()}<KeysPanel {t} result={res} {lang} />{/snippet}
 			{#snippet replay()}<ReplayPlayer {t} result={res} />{/snippet}
-			{#snippet share()}<SharePanel {t} result={res} {lang} />{/snippet}
 		</ResultScreen>
+		{#if studioOpen && Studio}
+			<Studio
+				{t}
+				{lang}
+				result={res}
+				isPb={pb?.isPb ?? false}
+				pbDiff={pb?.diff ?? null}
+				onclose={() => (studioOpen = false)}
+			/>
+		{/if}
 	{:else}
 		<div class="stage">
 			<div class="meta">
