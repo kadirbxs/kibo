@@ -71,7 +71,7 @@ export const hype: Template = {
 		const rtl = d.uiDir === 'rtl';
 		const c = { ...style.colors, accent: style.accent };
 		// Zamanlar 6 sn'ye göre; kısa animasyonda (GIF) orantılı sıkışır, sonra son karede durur.
-		const A = frame.duration;
+		const A = Math.max(0.01, frame.animDuration);
 		const ts = Math.min(1, A / 6);
 		const t = Math.min(frame.t, A) / ts;
 		ctx.direction = d.uiDir;

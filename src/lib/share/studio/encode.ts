@@ -28,7 +28,10 @@ export interface ExportJob {
 	scene: Scene;
 	w: number;
 	h: number;
+	/** Klip süresi (sn). */
 	duration: number;
+	/** Şablon animasyonunun süresi (sn); sonrasında son kare tutulur. */
+	animDuration: number;
 	fps: number;
 	/** Hazır klip (fade/ses uygulanmış); yoksa sessiz. */
 	audio: AudioBuffer | null;
@@ -118,7 +121,7 @@ export async function exportVideo(job: ExportJob, plan: VideoPlan): Promise<Expo
 			if (job.signal.aborted) throw abortError();
 			const t = i / job.fps;
 			await prepareFrame(job.scene, t);
-			renderFrame(ctx, { t, duration: job.duration, w: job.w, h: job.h }, job.scene);
+			renderFrame(ctx, { t, duration: job.duration, animDuration: job.animDuration, w: job.w, h: job.h }, job.scene);
 			await video.add(t, 1 / job.fps);
 			job.onProgress((i + 1) / frames);
 		}
@@ -147,7 +150,7 @@ async function recordRealtime(
 	plan: Extract<VideoPlan, { kind: 'recorder' }>
 ): Promise<ExportResult> {
 	const { canvas, ctx } = makeCanvas(job.w, job.h);
-	renderFrame(ctx, { t: 0, duration: job.duration, w: job.w, h: job.h }, job.scene);
+	renderFrame(ctx, { t: 0, duration: job.duration, animDuration: job.animDuration, w: job.w, h: job.h }, job.scene);
 	const stream = canvas.captureStream(job.fps);
 	let actx: AudioContext | null = null;
 	let src: AudioBufferSourceNode | null = null;
@@ -179,7 +182,7 @@ async function recordRealtime(
 		const step = () => {
 			const t = (performance.now() - start) / 1000;
 			if (job.signal.aborted || t >= job.duration) return resolve();
-			renderFrame(ctx, { t, duration: job.duration, w: job.w, h: job.h }, job.scene);
+			renderFrame(ctx, { t, duration: job.duration, animDuration: job.animDuration, w: job.w, h: job.h }, job.scene);
 			job.onProgress(t / job.duration);
 			requestAnimationFrame(step);
 		};
@@ -206,7 +209,10 @@ const GIF_ATTEMPTS: GifAttempt[] = [
 	{ colors: 64, fps: 10 }
 ];
 
-/** GIF: ≤ 6 sn, ≤ 15 fps, 480 px, sessiz; 8 MB'ı aşarsa daha az renk/fps ile yeniden dener. */
+/**
+ * GIF: klibin ilk ≤ 6 sn'si, ≤ 15 fps, 480 px, sessiz; 8 MB'ı aşarsa daha az renk/fps ile yeniden
+ * dener. Şablon animasyonu 6 sn'den uzunsa (Tekrar) GIF'e sığacak şekilde sıkışır.
+ */
 export async function exportGif(job: Omit<ExportJob, 'audio' | 'fps'>): Promise<ExportResult> {
 	const duration = Math.min(job.duration, GIF_MAX_SECONDS);
 	for (let a = 0; a < GIF_ATTEMPTS.length; a++) {
@@ -274,7 +280,7 @@ function encodeGif(
 					const t = i / att.fps;
 					await prepareFrame(job.scene, t);
 					if (settled) return;
-					renderFrame(ctx, { t, duration, w: job.w, h: job.h }, job.scene);
+					renderFrame(ctx, { t, duration, animDuration: Math.min(job.animDuration, duration), w: job.w, h: job.h }, job.scene);
 					const img = ctx.getImageData(0, 0, job.w, job.h);
 					send({ type: 'frame', data: img.data.buffer, w: job.w, h: job.h, delay }, [img.data.buffer]);
 				}
@@ -290,12 +296,18 @@ function encodeGif(
 	});
 }
 
-/** PNG: animasyonların oturduğu son kare, tam çözünürlük. */
-export async function exportPng(scene: Scene, w: number, h: number, duration: number): Promise<ExportResult> {
+/** PNG: animasyonların oturduğu kare (animasyon sonu), tam çözünürlük. */
+export async function exportPng(
+	scene: Scene,
+	w: number,
+	h: number,
+	duration: number,
+	animDuration = duration
+): Promise<ExportResult> {
 	const { canvas, ctx } = makeCanvas(w, h);
-	const t = Math.max(0, duration - 0.05);
+	const t = Math.max(0, Math.min(duration, animDuration) - 0.05);
 	await prepareFrame(scene, t);
-	renderFrame(ctx, { t, duration, w, h }, scene);
+	renderFrame(ctx, { t, duration, animDuration, w, h }, scene);
 	const blob = await new Promise<Blob>((res, rej) =>
 		canvas.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png')
 	);

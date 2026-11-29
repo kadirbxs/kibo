@@ -167,7 +167,7 @@ export const replay: Template = {
 		const c = { ...style.colors, accent: style.accent };
 		const timing = replayTiming(d.duration);
 		// Animasyon kendi süresine ölçeklenir; sonrasında bitmiş metin ve son wpm'de durur.
-		const A = frame.duration;
+		const A = Math.max(0.01, frame.animDuration);
 		const ts = A / timing.total;
 		const t = Math.min(frame.t, A) / ts;
 		const { M, top, bottom } = frameInsets(w, h);

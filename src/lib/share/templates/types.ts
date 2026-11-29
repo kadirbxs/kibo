@@ -6,8 +6,13 @@ import type { CardColors } from '../card.ts';
 export interface Frame {
 	/** Klibin başından itibaren saniye. */
 	t: number;
-	/** Klip süresi (sn). Şablonlar zamanlamayı buna göre ölçekler (GIF daha kısa olabilir). */
+	/** Klip süresi (sn): uzun müzik/videoyla şablon animasyonundan uzun olabilir (≤ 60). */
 	duration: number;
+	/**
+	 * Şablon animasyonunun süresi (sn; normalde `Template.duration`, GIF'te daha kısa olabilir).
+	 * Şablonlar zamanlamayı buna ölçekler, sonrasında son karede (bitmiş metin, son wpm) durur.
+	 */
+	animDuration: number;
 	w: number;
 	h: number;
 }
@@ -83,7 +88,7 @@ export type TemplateId = 'classic' | 'hype' | 'replay';
 
 export interface Template {
 	id: TemplateId;
-	/** Önerilen klip süresi (sn), 5–15. */
+	/** Animasyon süresi (sn), 5–15. Klip müzik/videoyla daha uzun olabilir. */
 	duration(data: CardData): number;
 	/** Bir kareyi çizer. Saf: aynı (frame, data, style) → aynı görüntü. */
 	drawFrame(ctx: CanvasRenderingContext2D, frame: Frame, data: CardData, style: CardStyle): void;

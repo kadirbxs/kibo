@@ -17,7 +17,7 @@ import {
 } from '#lib/share/templates/layout.ts';
 import { alpha, parseColor } from '#lib/share/templates/draw.ts';
 import { chooseVideoPlan, firstSupported, formatBytes, gifFrameCount, type EncodeCaps } from '#lib/share/studio/plan.ts';
-import { gainAt, normalizeClip, sourceTimeAt } from '#lib/share/studio/clip.ts';
+import { clipLength, gainAt, normalizeClip, sourceTimeAt } from '#lib/share/studio/clip.ts';
 import { coverRect, gifFrameAt } from '#lib/share/studio/media.ts';
 import { exportFilename, hypeText, intentUrl } from '#lib/share/studio/intents.ts';
 import { buildCardData } from '#lib/share/studio/data.ts';
@@ -186,8 +186,29 @@ describe('müzik klibi', () => {
 		expect(p.start).toBe(24);
 		expect(p.fadeIn + p.fadeOut).toBeCloseTo(6);
 		expect(p.volume).toBe(1);
-		expect(normalizeClip({}, 30, 40).duration).toBe(15);
+		expect(normalizeClip({}, 30, 40).duration).toBe(40);
+		expect(normalizeClip({}, 30, 90).duration).toBe(60);
 		expect(normalizeClip({ start: 5 }, 3, 6).start).toBe(0);
+	});
+
+	it('klip süresi: en uzun kaynak, ≤ 60 sn, kısaltma şablon süresine kadar', () => {
+		expect(clipLength({ template: 6 })).toEqual({ min: 6, max: 6, value: 6 });
+		expect(clipLength({ template: 6, video: 22.5 }).value).toBe(22.5);
+		expect(clipLength({ template: 6, video: 10, audio: 31 }).value).toBe(31);
+		expect(clipLength({ template: 6, audio: 200 })).toEqual({ min: 6, max: 60, value: 60 });
+		expect(clipLength({ template: 6, audio: 30, trim: 2 }).value).toBe(6);
+		expect(clipLength({ template: 6, audio: 30, trim: 12 }).value).toBe(12);
+		expect(clipLength({ template: 6, audio: 30, trim: 99 }).value).toBe(30);
+		expect(clipLength({ template: 10.5, video: NaN }).value).toBe(10.5);
+	});
+
+	it('döngüsüz kısa ses tekrar etmez, fade-out şarkının sonunda', () => {
+		const p = normalizeClip({ start: 0, fadeIn: 0, fadeOut: 1, volume: 1 }, 8, 20, false);
+		expect(p.duration).toBe(20);
+		expect(p.length).toBe(8);
+		expect(gainAt(7.5, p)).toBeCloseTo(0.5);
+		expect(gainAt(12, p)).toBe(0);
+		expect(sourceTimeAt(12, p, 8)).toBe(8);
 	});
 
 	it('kazanç zarfı', () => {

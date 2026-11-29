@@ -430,6 +430,9 @@ export const tr: Dict = {
 			ambient: 'Ambiyans'
 		},
 		uploadAudio: 'kendi şarkın',
+		videoSound: 'video sesi',
+		addMusic: '+ müzik ekle',
+		clipLength: 'Uzunluk',
 		start: 'Başlangıç',
 		volume: 'Ses',
 		fadeIn: 'Giriş',

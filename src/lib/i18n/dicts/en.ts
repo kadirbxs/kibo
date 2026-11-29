@@ -425,6 +425,9 @@ export const en = {
 			ambient: 'Ambient'
 		},
 		uploadAudio: 'your song',
+		videoSound: 'video sound',
+		addMusic: '+ add music',
+		clipLength: 'Length',
 		start: 'Start',
 		volume: 'Volume',
 		fadeIn: 'Fade in',

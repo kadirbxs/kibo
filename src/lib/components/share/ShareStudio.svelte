@@ -18,7 +18,7 @@
 	import { BACKGROUND_IDS, drawBackground, type BackgroundId } from '#lib/share/studio/backgrounds.ts';
 	import { renderFrame, STICKERS, type Scene } from '#lib/share/studio/compose.ts';
 	import { coverRect, loadMedia, MAX_MEDIA_MB, MediaLoadError, type MediaView, type UserMedia } from '#lib/share/studio/media.ts';
-	import { decodeAudioFile, normalizeClip, renderClip, type ClipParams } from '#lib/share/studio/clip.ts';
+	import { clipLength, decodeAudioFile, normalizeClip, renderClip, type ClipParams } from '#lib/share/studio/clip.ts';
 	import { renderTrack, TRACK_IDS, type TrackId } from '#lib/share/studio/tracks.ts';
 	import { exportGif, exportPng, exportVideo, planVideo, type ExportResult } from '#lib/share/studio/encode.ts';
 	import { formatBytes } from '#lib/share/studio/plan.ts';
@@ -65,10 +65,26 @@
 	let stickers = $state<string[]>([]);
 	let tab = $state<'look' | 'media' | 'music'>('look');
 
-	type Music = { kind: 'none' } | { kind: 'track'; id: TrackId } | { kind: 'file'; name: string };
+	// Tek ses kaynağı çalar: hazır parça, kullanıcı şarkısı ya da arka plan videosunun sesi.
+	// Kaynaklar ayrı saklanır; biri seçilince diğeri susar ama silinmez (geri seçilebilir).
+	type Music = { kind: 'none' } | { kind: 'track'; id: TrackId } | { kind: 'file' } | { kind: 'video' };
 	let music = $state<Music>({ kind: 'none' });
-	let musicSource = $state.raw<AudioBuffer | null>(null);
+	let trackBuf = $state.raw<AudioBuffer | null>(null);
+	let fileBuf = $state.raw<AudioBuffer | null>(null);
+	let fileName = $state('');
+	let videoAudio = $state.raw<AudioBuffer | null>(null);
+	const musicSource = $derived(
+		music.kind === 'track'
+			? trackBuf
+			: music.kind === 'file'
+				? fileBuf
+				: music.kind === 'video'
+					? videoAudio
+					: null
+	);
 	let clip = $state({ start: 0, volume: 0.8, fadeIn: 0.5, fadeOut: 1.5 });
+	/** Kullanıcının kısalttığı klip süresi (null = en uzun kaynak). */
+	let trim = $state<number | null>(null);
 
 	let playing = $state(true);
 	let busyMsg = $state('');
@@ -101,7 +117,18 @@
 
 	// Önizleme verisi (Replay akışı tek örnek; kaydırma artımlı).
 	const data = $derived(cardData());
-	const duration = $derived(tpl.duration(data));
+	/** Şablon animasyonunun süresi; sonrasında son kare tutulur. */
+	const animDuration = $derived(tpl.duration(data));
+	// Klip = min(60, max(şablon, yüklenen video, seçili kullanıcı sesi)); hazır parçalar uzatmaz.
+	const lengths = $derived(
+		clipLength({
+			template: animDuration,
+			video: media?.kind === 'video' ? media.duration : null,
+			audio: music.kind === 'file' ? fileBuf?.duration : music.kind === 'video' ? videoAudio?.duration : null,
+			trim
+		})
+	);
+	const duration = $derived(lengths.value);
 	const size = $derived(formatSize(format, compact));
 	/** Önizleme iç çözünürlüğü (ekranda küçültülür). */
 	const preview = $derived(format === 'square' ? { w: 720, h: 720 } : { w: 540, h: 960 });
@@ -180,7 +207,8 @@
 			const ctx = c.getContext('2d');
 			if (!ctx) return;
 			const time = clock();
-			renderFrame(ctx, { t: time, duration, w: c.width, h: c.height }, scene());
+			syncVideo(time);
+			renderFrame(ctx, { t: time, duration, animDuration, w: c.width, h: c.height }, scene());
 		};
 		raf = requestAnimationFrame(loop);
 		return () => {
@@ -201,6 +229,17 @@
 		void format;
 		untrack(restartClock);
 	});
+
+	/**
+	 * Video arka planı kendi hızında oynar; yalnız klip saatinden saparsa (klip başa sardı, video
+	 * klipten uzun ya da duraklatıldı) hizalanır. Klipten kısa video döngüye girer.
+	 */
+	function syncVideo(time: number) {
+		const m = media;
+		if (m?.kind !== 'video' || m.el.seeking) return;
+		const want = m.duration < duration ? time % m.duration : Math.min(time, m.duration);
+		if (Math.abs(m.el.currentTime - want) > 0.3) m.el.currentTime = want;
+	}
 
 	// Video arka planı önizlemede oynasın.
 	$effect(() => {
@@ -230,10 +269,19 @@
 		return actx;
 	}
 
+	// Hazır parçalar döngüye girer; kullanıcı sesi ve video sesi tekrar etmez. Video sesi
+	// görüntüyle senkron kalsın diye hep baştan başlar.
 	const clipParams = $derived<ClipParams>(
-		normalizeClip(clip, musicSource?.duration ?? 0, duration)
+		normalizeClip(
+			music.kind === 'video' ? { ...clip, start: 0 } : clip,
+			musicSource?.duration ?? 0,
+			duration,
+			music.kind === 'track'
+		)
 	);
-	const startMax = $derived(Math.max(0, (musicSource?.duration ?? 0) - clipParams.duration));
+	const startMax = $derived(
+		music.kind === 'video' ? 0 : Math.max(0, (musicSource?.duration ?? 0) - clipParams.duration)
+	);
 
 	let clipTimer: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
@@ -260,16 +308,24 @@
 		ensureAudio();
 		if (!id) {
 			music = { kind: 'none' };
-			musicSource = null;
 			return;
 		}
 		music = { kind: 'track', id };
+		trackBuf = null;
 		clip.start = 0;
 		try {
-			musicSource = await renderTrack(id);
+			const buf = await renderTrack(id);
+			// Bu arada başka seçim yapıldıysa eski sonucu yok say.
+			if (music.kind === 'track' && music.id === id) trackBuf = buf;
 		} catch {
 			errorMsg = s.audioError;
 		}
+	}
+
+	function pickSource(kind: 'file' | 'video') {
+		ensureAudio();
+		music = { kind };
+		clip.start = 0;
 	}
 
 	async function onAudioFile(e: Event) {
@@ -285,9 +341,11 @@
 		}
 		busyMsg = s.mediaLoading;
 		try {
-			musicSource = await decodeAudioFile(file);
-			music = { kind: 'file', name: file.name };
+			fileBuf = await decodeAudioFile(file);
+			fileName = file.name;
+			music = { kind: 'file' };
 			clip.start = 0;
+			trim = null;
 		} catch {
 			errorMsg = s.audioError;
 		} finally {
@@ -301,6 +359,7 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
+		ensureAudio();
 		errorMsg = '';
 		busyMsg = s.mediaLoading;
 		try {
@@ -308,6 +367,20 @@
 			media?.close();
 			media = m;
 			mediaName = file.name;
+			trim = null;
+			// Videonun sesi varsa ve müzik seçili değilse otomatik ses olur (müzik seçiliyse dokunma).
+			let va: AudioBuffer | null = null;
+			if (m.kind === 'video') {
+				try {
+					va = await decodeAudioFile(file);
+				} catch {
+					va = null; // ses izi yok ya da çözülemedi
+				}
+			}
+			if (media !== m) return; // bu arada başka dosya seçildi
+			videoAudio = va;
+			if (va && music.kind === 'none') music = { kind: 'video' };
+			else if (!va && music.kind === 'video') music = { kind: 'none' };
 			view = { zoom: 1, ox: 0, oy: 0 };
 			// Arka plan net görünsün: okunurluğu bilgi bloğunun arkasındaki yumuşak geçiş sağlar.
 			dim = 0.15;
@@ -327,6 +400,8 @@
 		media = null;
 		mediaName = '';
 		dim = 0.15;
+		videoAudio = null;
+		if (music.kind === 'video') music = { kind: 'none' };
 	}
 
 	// Önizlemede sürükleyerek konumlama.
@@ -388,10 +463,18 @@
 			let r: ExportResult;
 			if (kind === 'png') {
 				const full = formatSize(format, false);
-				r = await exportPng(sc, full.w, full.h, duration);
+				r = await exportPng(sc, full.w, full.h, duration, animDuration);
 			} else if (kind === 'gif') {
 				const g = gifSize(format);
-				r = await exportGif({ scene: sc, w: g.w, h: g.h, duration, signal: ctl.signal, onProgress: (p) => (progress = p) });
+				r = await exportGif({
+					scene: sc,
+					w: g.w,
+					h: g.h,
+					duration,
+					animDuration,
+					signal: ctl.signal,
+					onProgress: (p) => (progress = p)
+				});
 			} else {
 				const fps = 30;
 				let audio: AudioBuffer | null = null;
@@ -399,7 +482,17 @@
 				const plan = await planVideo(size.w, size.h, fps, !!audio);
 				if (plan.kind === 'none') throw new Error('no-video');
 				r = await exportVideo(
-					{ scene: sc, w: size.w, h: size.h, duration, fps, audio, signal: ctl.signal, onProgress: (p) => (progress = p) },
+					{
+						scene: sc,
+						w: size.w,
+						h: size.h,
+						duration,
+						animDuration,
+						fps,
+						audio,
+						signal: ctl.signal,
+						onProgress: (p) => (progress = p)
+					},
 					plan
 				);
 				const notes: string[] = [];
@@ -458,7 +551,7 @@
 		if (output?.ext === 'png') return output.blob;
 		await loadStudioFonts();
 		const full = formatSize(format, false);
-		return (await exportPng(scene(cardData()), full.w, full.h, duration)).blob;
+		return (await exportPng(scene(cardData()), full.w, full.h, duration, animDuration)).blob;
 	}
 
 	async function quickPng() {
@@ -666,6 +759,13 @@
 								<span class="fname" title={mediaName}>{mediaName}</span>
 								<button type="button" class="keycap sm" onclick={removeMedia}>{s.removeMedia}</button>
 							{/if}
+							{#if music.kind === 'none' || music.kind === 'video'}
+								<!-- Kısayol: arka planı bozmadan müzik ekle (sekme değişmez). -->
+								<label class="keycap sm file">
+									{s.addMusic}
+									<input type="file" accept="audio/*" onchange={onAudioFile} />
+								</label>
+							{/if}
 						</div>
 						{#if media}<p class="hint">{s.dragHint}</p>{/if}
 					</div>
@@ -691,6 +791,11 @@
 							<button type="button" class="keycap sm" aria-pressed={music.kind === 'none'} onclick={() => pickTrack(null)}>
 								{s.noMusic}
 							</button>
+							{#if videoAudio}
+								<button type="button" class="keycap sm" aria-pressed={music.kind === 'video'} onclick={() => pickSource('video')}>
+									{s.videoSound}
+								</button>
+							{/if}
 							{#each TRACK_IDS as id (id)}
 								<button
 									type="button"
@@ -701,8 +806,19 @@
 									{s.tracks[id]}
 								</button>
 							{/each}
-							<label class="keycap sm file" aria-pressed={music.kind === 'file'}>
-								{music.kind === 'file' ? music.name : s.uploadAudio}
+							{#if fileBuf}
+								<button
+									type="button"
+									class="keycap sm fname-chip"
+									aria-pressed={music.kind === 'file'}
+									title={fileName}
+									onclick={() => pickSource('file')}
+								>
+									{fileName}
+								</button>
+							{/if}
+							<label class="keycap sm file">
+								{s.uploadAudio}
 								<input type="file" accept="audio/*" onchange={onAudioFile} />
 							</label>
 						</div>
@@ -771,6 +887,22 @@
 						</div>
 					</div>
 				{:else}
+					{#if lengths.max - lengths.min > 0.5}
+						<label class="slider">
+							<span>{s.clipLength} · {fmt(s.seconds, { n: duration.toFixed(1) })}</span>
+							<input
+								type="range"
+								min={lengths.min}
+								max={lengths.max}
+								step="0.1"
+								value={duration}
+								oninput={(e) => {
+									const v = Number(e.currentTarget.value);
+									trim = v >= lengths.max - 0.05 ? null : v;
+								}}
+							/>
+						</label>
+					{/if}
 					<div class="formats">
 						<button type="button" class="keycap mod big" onclick={() => runExport('video')} title={s.exportMp4Hint}>
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11v12H4zM15 10l5-3v10l-5-3" /></svg>
@@ -1099,6 +1231,13 @@
 		font-size: var(--fs-xs);
 		color: var(--text-dim);
 		max-width: 10rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.fname-chip {
+		max-width: 12rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;

@@ -46,7 +46,7 @@ export const classic: Template = {
 		const rtl = d.uiDir === 'rtl';
 		const c = { ...style.colors, accent: style.accent };
 		// Zamanlar 6 sn'ye göre; kısa animasyonda (GIF) orantılı sıkışır, sonra son karede durur.
-		const A = frame.duration;
+		const A = Math.max(0.01, frame.animDuration);
 		const ts = Math.min(1, A / 6);
 		const t = Math.min(frame.t, A) / ts;
 		const enter = (i: number) => progress(t, 0.05 + i * 0.09, 0.6 + i * 0.09);

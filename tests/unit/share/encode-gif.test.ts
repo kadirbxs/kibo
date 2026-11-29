@@ -56,6 +56,7 @@ const job = (signal: AbortSignal) => ({
 	w: 4,
 	h: 4,
 	duration: 1,
+	animDuration: 1,
 	signal,
 	onProgress: () => {}
 });
