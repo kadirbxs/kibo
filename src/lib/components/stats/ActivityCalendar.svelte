@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { Language } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import type { DayActivity } from '#lib/stores/goals.ts';
 	import { buildCalendar } from './helpers.ts';
@@ -14,7 +14,7 @@
 		t,
 		lang,
 		activity
-	}: { t: Dict; lang: Language; activity: ReadonlyMap<string, DayActivity> } = $props();
+	}: { t: Dict; lang: UiLocale; activity: ReadonlyMap<string, DayActivity> } = $props();
 
 	const CELL = 11;
 	const GAP = 3;

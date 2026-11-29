@@ -1,10 +1,7 @@
-// English UI strings — must have exactly the same keys as tr.ts.
-import type { Dict } from './tr';
-
-export const en: Dict = {
+// English UI strings — the SOURCE dictionary. Every other locale (tr.ts, …) is typed `Dict`,
+// so a missing or extra key fails `npm run check`. Placeholders: `{name}` → `fmt(t.x, { name })`.
+export const en = {
 	meta: {
-		lang: 'en',
-		langName: 'English',
 		siteName: 'Kibo',
 		title: 'Kibo — typing speed test',
 		description:
@@ -19,8 +16,7 @@ export const en: Dict = {
 		privacy: 'privacy',
 		home: 'Kibo home',
 		language: 'Language',
-		switchTo: 'Türkçe',
-		switchToLabel: 'Türkçe’ye geç',
+		languageMenu: 'Interface language: {lang}',
 		commandPalette: 'Command palette'
 	},
 	footer: {
@@ -67,13 +63,17 @@ export const en: Dict = {
 		long: 'long',
 		all: 'all'
 	},
-	testLanguage: {
-		tr: 'Turkish',
-		en: 'English'
-	},
 	wordlist: {
 		'200': 'top 200',
-		'1k': 'top 1000'
+		'1k': 'top 1000',
+		'5k': 'top 5000',
+		'10k': 'top 10000'
+	},
+	localeBanner: {
+		label: 'Language suggestion',
+		text: 'This page is also available in {lang}.',
+		switch: 'Switch to {lang}',
+		dismiss: 'Dismiss'
 	},
 	test: {
 		inputLabel: 'Typing area',
@@ -638,3 +638,6 @@ export const en: Dict = {
 		notFound: 'Page not found.'
 	}
 };
+
+/** Dictionary shape; all string leaves are plain `string`, so translations can differ. */
+export type Dict = typeof en;

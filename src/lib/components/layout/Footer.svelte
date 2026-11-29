@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { Language } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { getT } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 
-	let { lang }: { lang: Language } = $props();
+	let { lang }: { lang: UiLocale } = $props();
 	const t = $derived(getT(lang));
 </script>
 

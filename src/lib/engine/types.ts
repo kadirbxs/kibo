@@ -1,12 +1,16 @@
 // Kibo yazma motoru — ortak tipler (sözleşme). Değiştirmeden önce docs/architecture.md'yi güncelleyin.
 
-export type Language = 'tr' | 'en';
+/**
+ * Test (yazma) dili kodu: 'tr', 'en', … Kayıt: #lib/data/languages.ts (TYPING_LANGUAGES).
+ * Arayüz dili ayrı bir kavramdır (UiLocale, #lib/i18n/locales.ts).
+ */
+export type TypingLang = string;
 export type Mode = 'time' | 'words' | 'quote' | 'zen' | 'custom' | 'practice';
 /** practice modu: weak = zayıf tuş/bigram ağırlıklı kelimeler; missed = kaçırılan kelimeler tekrarı */
 export type PracticeKind = 'weak' | 'missed';
 /** Klavye düzeni (dersler, ısı haritası, ekran klavyesi). */
 export type KeyboardLayout = 'tr-q' | 'tr-f' | 'us';
-export type Wordlist = '200' | '1k';
+export type Wordlist = '200' | '1k' | '5k' | '10k';
 export type QuoteLength = 'short' | 'medium' | 'long' | 'all';
 /** normal; expert: yanlış kelime commit edilirse test başarısız; master: tek yanlış tuş = başarısız */
 export type Difficulty = 'normal' | 'expert' | 'master';
@@ -17,7 +21,7 @@ export type Confidence = 'off' | 'on' | 'max';
 
 export interface TestConfig {
 	mode: Mode;
-	language: Language;
+	language: TypingLang;
 	wordlist: Wordlist;
 	/** saniye, mode === 'time' */
 	time: number;
@@ -44,7 +48,7 @@ export interface TestConfig {
 }
 
 export interface WordData {
-	language: Language;
+	language: TypingLang;
 	name: Wordlist;
 	version: number;
 	words: string[];
@@ -57,7 +61,7 @@ export interface Quote {
 }
 
 export interface QuoteData {
-	language: Language;
+	language: TypingLang;
 	version: number;
 	quotes: Quote[];
 }

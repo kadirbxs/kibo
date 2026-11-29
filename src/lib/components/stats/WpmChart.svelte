@@ -7,7 +7,7 @@
 	import { onMount, untrack } from 'svelte';
 	import 'uplot/dist/uPlot.min.css';
 	import type uPlot from 'uplot';
-	import type { Language } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import { withAlpha } from '#lib/components/test/helpers.ts';
 
@@ -20,7 +20,7 @@
 		timestamps
 	}: {
 		t: Dict;
-		lang: Language;
+		lang: UiLocale;
 		x: number[];
 		wpm: number[];
 		avg: number[];

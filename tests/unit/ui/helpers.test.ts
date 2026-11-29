@@ -5,7 +5,9 @@ import {
 	type WordData,
 	type QuoteData
 } from '../../../src/lib/engine/index';
-import { getT } from '../../../src/lib/i18n/index';
+import { getT, loadLocale } from '../../../src/lib/i18n/index';
+
+await loadLocale('tr');
 import {
 	chartData,
 	charsPerMs,

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import type { Language, TestResult } from '#lib/engine/types.ts';
+	import type { TestResult } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { cardToBlob, renderShareCard, shareFilename, shareText } from '#lib/share/card.ts';
 	import { modeLabel, percent } from '#lib/share/format.ts';
 
-	let { t, result, lang }: { t: Dict; result: TestResult; lang: Language } = $props();
+	let { t, result, lang }: { t: Dict; result: TestResult; lang: UiLocale } = $props();
 
 	let blob = $state<Blob | null>(null);
 	let previewUrl = $state('');

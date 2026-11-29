@@ -10,14 +10,16 @@
 		weakestKeys,
 		type KeyAggregate
 	} from '#lib/engine/analysis.ts';
-	import type { Language, TestResult } from '#lib/engine/types.ts';
+	import type { TestResult } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import { resolvedLayout, settings } from '#lib/stores/settings.svelte.ts';
 	import KeyboardView from '#lib/components/keyboard/KeyboardView.svelte';
 	import { errorRates, heatPercent, normalizeHeat } from '#lib/components/keyboard/geometry.ts';
+	import { hasKeyboardLayouts } from '#lib/data/languages.ts';
 
-	let { t, result, lang }: { t: Dict; result: TestResult; lang: Language } = $props();
+	let { t, result, lang }: { t: Dict; result: TestResult; lang: UiLocale } = $props();
 
 	const testLang = $derived(result.config.language);
 	const layout = $derived(
@@ -67,7 +69,9 @@
 	<p class="empty">{t.keyboard.panel.empty}</p>
 {:else}
 	<div class="keys-panel">
-		<KeyboardView {layout} heat={analysis.heat} {heatTitle} {lang} />
+		{#if hasKeyboardLayouts(testLang)}
+			<KeyboardView {layout} heat={analysis.heat} {heatTitle} {lang} />
+		{/if}
 
 		<div class="lists">
 			<section aria-labelledby="kp-weak">

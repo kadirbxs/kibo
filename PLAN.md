@@ -7,8 +7,8 @@
 - [ ] A2 Veri göçü (tusla→kibo anahtarları, tr/en→kimlikler)
 - [x] A3 Lisans: tescilli
 - [ ] A4 Repo yeniden adlandırma + tusla yönlendirme reposu (SW temizleyici)
-- [ ] A5 Tip ayrımı UiLocale / TypingLanguageId
-- [ ] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir)
+- [x] A5 Tip ayrımı UiLocale / TypingLang (config.language = dil kodu, geçmiş uyumlu)
+- [x] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir, dil menüsü + öneri bandı)
 - [ ] A7 CSS mantıksal özellikler + Arapça/Hintçe RTL denemesi
 - [ ] B  Paylaşım Stüdyosu MVP → genişletme
 - [ ] C  Test dilleri

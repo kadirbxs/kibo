@@ -1,5 +1,6 @@
 // Klavye düzenleri: fiziksel tuş (KeyboardEvent.code) → karakter, parmak eşlemesi, algılama.
-import type { KeyboardLayout } from './types';
+import type { KeyboardLayout, TypingLang } from './types';
+import { getTypingLanguage } from '../data/languages';
 
 export type Finger =
 	| 'l-pinky'
@@ -240,12 +241,20 @@ export function detectLayout(samples: readonly KeySample[]): KeyboardLayout | nu
 	return best.id;
 }
 
+/**
+ * Test dilinin varsayılan düzeni: kayıttaki ilk düzen (tr → tr-q, en → us);
+ * düzen tanımı olmayan dillerde 'us'.
+ */
+export function defaultLayoutFor(lang: TypingLang): KeyboardLayout {
+	return getTypingLanguage(lang)?.layouts?.[0] ?? 'us';
+}
+
 /** Ayar ('auto' dahil) ve algılanan düzenden etkin düzen. auto + algı yok → dile göre varsayılan. */
 export function resolveLayout(
 	setting: KeyboardLayout | 'auto',
 	detected: KeyboardLayout | null,
-	lang: 'tr' | 'en' = 'tr'
+	lang: TypingLang = 'tr'
 ): KeyboardLayout {
 	if (setting !== 'auto') return setting;
-	return detected ?? (lang === 'tr' ? 'tr-q' : 'us');
+	return detected ?? defaultLayoutFor(lang);
 }

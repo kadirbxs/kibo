@@ -4,14 +4,14 @@
 // Kutu 5'te doğru yazılan kelime listeden çıkar. Saf çekirdek fonksiyonlar ayrıca dışa açıktır.
 import { createStore, del, entries, get, set, clear, type UseStore } from 'idb-keyval';
 import { missedWords, normalizeWord } from '#lib/engine/analysis.ts';
-import type { Language, TestResult } from '#lib/engine/types.ts';
+import type { TypingLang, TestResult } from '#lib/engine/types.ts';
 
 export const LEITNER_DAYS = [1, 2, 4, 8, 16] as const;
 export const DAY_MS = 86_400_000;
 
 export interface MissedEntry {
 	word: string;
-	lang: Language;
+	lang: TypingLang;
 	/** 1–5 */
 	box: number;
 	/** vade (Date.now() ms) */
@@ -38,7 +38,7 @@ export function missedFromResult(r: TestResult): string[] {
 export function applyMiss(
 	prev: MissedEntry | undefined,
 	word: string,
-	lang: Language,
+	lang: TypingLang,
 	now: number
 ): MissedEntry {
 	return { word, lang, box: 1, due: now, misses: (prev?.misses ?? 0) + 1, updatedAt: now };
@@ -63,7 +63,7 @@ export function applyReview(entry: MissedEntry, correct: boolean, now: number): 
 /** Vadesi gelmiş kelimeler: önce düşük kutu, sonra eski vade, sonra çok kaçırılan. */
 export function selectDue(
 	list: readonly MissedEntry[],
-	lang: Language,
+	lang: TypingLang,
 	n: number,
 	now: number
 ): string[] {
@@ -117,7 +117,7 @@ function getStore(): UseStore | null {
 	return store;
 }
 
-const keyOf = (lang: Language, word: string) => `${lang}:${word}`;
+const keyOf = (lang: TypingLang, word: string) => `${lang}:${word}`;
 
 function isEntry(v: unknown): v is MissedEntry {
 	const e = v as MissedEntry;
@@ -150,7 +150,7 @@ export async function recordMissed(
 }
 
 /** Tüm kayıtlar (isteğe bağlı dil süzgeci). */
-export async function listMissed(lang?: Language): Promise<MissedEntry[]> {
+export async function listMissed(lang?: TypingLang): Promise<MissedEntry[]> {
 	const s = getStore();
 	if (!s) return [];
 	try {
@@ -162,13 +162,13 @@ export async function listMissed(lang?: Language): Promise<MissedEntry[]> {
 }
 
 /** Vadesi gelmiş en çok n kelime. */
-export async function dueWords(lang: Language, n: number, now = Date.now()): Promise<string[]> {
+export async function dueWords(lang: TypingLang, n: number, now = Date.now()): Promise<string[]> {
 	return selectDue(await listMissed(lang), lang, n, now);
 }
 
 /** Tekrar edilen bir kelimenin sonucunu işler. Kayıt yoksa (doğru) bir şey yapmaz; yanlışsa ekler. */
 export async function reviewOutcome(
-	lang: Language,
+	lang: TypingLang,
 	word: string,
 	correct: boolean,
 	now = Date.now()

@@ -4,14 +4,20 @@ import type {
 	Confidence,
 	Difficulty,
 	KeyboardLayout,
-	Language,
 	Mode,
 	PracticeKind,
 	QuoteLength,
 	StopOnError,
 	TestConfig,
+	TypingLang,
 	Wordlist
 } from '#lib/engine/types.ts';
+import {
+	TYPING_LANGUAGES,
+	WORDLIST_SIZES,
+	hasWordlist,
+	isTypingLang
+} from '#lib/data/languages.ts';
 import { resolveLayout } from '#lib/engine/layout.ts';
 import { DEFAULT_GOAL, sanitizeGoal, type DailyGoal } from '#lib/stores/goals.ts';
 
@@ -26,7 +32,8 @@ export type QuickRestart = 'tab' | 'esc';
 export interface Settings {
 	// — test (TestConfig'in seed hariç alanları) —
 	mode: Mode;
-	language: Language;
+	/** test dili kodu ('tr', 'en', …) — #lib/data/languages.ts */
+	language: TypingLang;
 	wordlist: Wordlist;
 	time: number;
 	words: number;
@@ -66,7 +73,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
 	mode: 'time',
-	language: 'tr',
+	language: 'en',
 	wordlist: '200',
 	time: 30,
 	words: 25,
@@ -109,8 +116,9 @@ export const SETTING_OPTIONS = {
 	mode: ['time', 'words', 'quote', 'zen', 'custom', 'practice'],
 	practiceKind: ['weak', 'missed'],
 	layout: ['auto', 'tr-q', 'tr-f', 'us'],
-	language: ['tr', 'en'],
-	wordlist: ['200', '1k'],
+	language: TYPING_LANGUAGES.map((l) => l.code),
+	/** tüm dillerdeki boyutların birleşimi; dil başına geçerlilik `hasWordlist` ile */
+	wordlist: WORDLIST_SIZES.filter((s) => TYPING_LANGUAGES.some((l) => l.sizes.includes(s))),
 	quoteLength: ['short', 'medium', 'long', 'all'],
 	difficulty: ['normal', 'expert', 'master'],
 	stopOnError: ['off', 'letter', 'word'],
@@ -170,6 +178,8 @@ export function sanitizeSettings(input: unknown): Settings {
 			if (typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value)) rec[key] = value;
 		}
 	}
+	// Seçili dilde olmayan liste boyutu → en küçük liste.
+	if (!hasWordlist(out.language, out.wordlist)) out.wordlist = '200';
 	return out;
 }
 
@@ -221,14 +231,22 @@ function writeStorage(s: Settings): void {
 	}
 }
 
+const initialRaw = readStorage();
+/** Bu tarayıcıda kayıtlı ayar var mıydı (ilk ziyaret tespiti; varsayılan test dili için). */
+let firstVisit = initialRaw === null;
+
 /** Reaktif ayarlar nesnesi. Alanları doğrudan değiştirin: `settings.mode = 'words'`. */
-export const settings: Settings = $state(parseSettings(readStorage()));
+export const settings: Settings = $state(parseSettings(initialRaw));
 
 if (typeof window !== 'undefined') {
 	// Her değişiklikte kaydet. Modül düzeyinde kalıcı bir efekt kökü.
 	$effect.root(() => {
 		$effect(() => {
 			writeStorage($state.snapshot(settings) as Settings);
+		});
+		// Dil değişince o dilde olmayan liste boyutu seçili kalmasın.
+		$effect(() => {
+			if (!hasWordlist(settings.language, settings.wordlist)) settings.wordlist = '200';
 		});
 	});
 
@@ -237,6 +255,24 @@ if (typeof window !== 'undefined') {
 		if (e.key !== SETTINGS_KEY) return;
 		Object.assign(settings, parseSettings(e.newValue));
 	});
+}
+
+/**
+ * Kayıtlı ayar yoksa test dili için başlangıç: arayüz dili kayıtlı bir test diliyse o, değilse 'en'.
+ * Saf.
+ */
+export function initialTypingLanguage(uiLocale: string): TypingLang {
+	return isTypingLang(uiLocale) ? uiLocale : 'en';
+}
+
+/**
+ * İlk ziyarette (kayıtlı ayar yokken) test dilini arayüz diline göre seçer. Oturum başına bir kez
+ * etkilidir; kök layout istemcide çağırır (SSR'de bir şey yapmaz).
+ */
+export function applyDefaultTypingLanguage(uiLocale: string): void {
+	if (!firstVisit || typeof window === 'undefined') return;
+	firstVisit = false;
+	settings.language = initialTypingLanguage(uiLocale);
 }
 
 /** Tüm ayarları varsayılana döndürür. */

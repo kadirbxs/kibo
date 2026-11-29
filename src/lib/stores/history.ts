@@ -2,6 +2,7 @@
 // tüm fonksiyonlar güvenli no-op'tur (boş liste, null, 0 döner).
 import { clear, createStore, setMany, set, values, type UseStore } from 'idb-keyval';
 import type { TestConfig, TestResult } from '#lib/engine/types.ts';
+import { isTypingLang } from '#lib/data/languages.ts';
 
 let store: UseStore | null | undefined;
 
@@ -137,7 +138,7 @@ export function isResultShape(v: unknown): v is TestResult {
 	return (
 		typeof c.mode === 'string' &&
 		MODES.has(c.mode) &&
-		(c.language === 'tr' || c.language === 'en') &&
+		isTypingLang(c.language) &&
 		finite(v.wpm) &&
 		finite(v.raw) &&
 		finite(v.accuracy) &&

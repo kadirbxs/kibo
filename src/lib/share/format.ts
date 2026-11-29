@@ -1,6 +1,7 @@
 // Paylaşım kartı ve metin özeti için saf yardımcılar (DOM yok, birim testli).
 import type { SecondSample, TestConfig, TestResult } from '#lib/engine/types.ts';
 import { fmt, type Dict } from '#lib/i18n/index.ts';
+import { typingLanguageName } from '#lib/data/languages.ts';
 
 /** Yüzdeyi dile göre biçimler: TR '%97', EN '97%'. */
 export function percent(n: number, t: Dict): string {
@@ -16,7 +17,7 @@ export function modeLabel(cfg: TestConfig, t: Dict): string {
 	else if (cfg.mode === 'words') parts.push(`${name} ${cfg.words}`);
 	else if (cfg.mode === 'quote') parts.push(`${name} ${t.quoteLength[cfg.quoteLength]}`);
 	else parts.push(name);
-	if (cfg.mode !== 'zen' && cfg.mode !== 'custom') parts.push(t.testLanguage[cfg.language]);
+	if (cfg.mode !== 'zen' && cfg.mode !== 'custom') parts.push(typingLanguageName(cfg.language));
 	if (cfg.punctuation && (cfg.mode === 'time' || cfg.mode === 'words')) {
 		parts.push(t.modeBar.punctuation);
 	}

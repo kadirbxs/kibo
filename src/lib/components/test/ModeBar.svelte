@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Language, Mode, PracticeKind, QuoteLength, Wordlist } from '#lib/engine/types.ts';
+	import type { Mode, PracticeKind, QuoteLength, Wordlist } from '#lib/engine/types.ts';
+	import { TYPING_LANGUAGES, getTypingLanguage } from '#lib/data/languages.ts';
 	import type { Dict } from '#lib/i18n/index.ts';
 	import {
 		settings,
@@ -14,8 +15,11 @@
 	const MODES: Mode[] = ['time', 'words', 'quote', 'zen', 'custom', 'practice'];
 	const QUOTE_LENGTHS: QuoteLength[] = ['short', 'medium', 'long', 'all'];
 	const PRACTICE_KINDS: PracticeKind[] = ['weak', 'missed'];
-	const LANGS: Language[] = ['tr', 'en'];
-	const LISTS: Wordlist[] = ['200', '1k'];
+	// Faz C'de aranabilir bir dil seçici gelecek; şimdilik kayıttaki tüm diller düğme.
+	const LANGS = TYPING_LANGUAGES;
+	const LISTS = $derived<readonly Wordlist[]>(
+		getTypingLanguage(settings.language)?.sizes ?? ['200']
+	);
 
 	const generated = $derived(settings.mode === 'time' || settings.mode === 'words');
 	const hasLanguage = $derived(settings.mode !== 'zen' && settings.mode !== 'custom');
@@ -186,16 +190,17 @@
 	{#if hasLanguage}
 		<div class="plate">
 			<div class="sub" role="group" aria-label={t.modeBar.language}>
-				{#each LANGS as l (l)}
+				{#each LANGS as l (l.code)}
 					<button
 						type="button"
 						class="keycap quiet homing sm"
-						aria-pressed={settings.language === l}
-						title={t.testLanguage[l]}
-						onclick={() => (settings.language = l)}
+						aria-pressed={settings.language === l.code}
+						title={l.nativeName}
+						lang={l.code}
+						onclick={() => (settings.language = l.code)}
 					>
-						<span aria-hidden="true">{l}</span><span class="visually-hidden">
-							{t.testLanguage[l]}
+						<span aria-hidden="true">{l.code}</span><span class="visually-hidden">
+							{l.nativeName}
 						</span>
 					</button>
 				{/each}

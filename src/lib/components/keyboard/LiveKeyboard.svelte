@@ -5,7 +5,8 @@
 -->
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
-	import type { KeyboardLayout, Language } from '#lib/engine/types.ts';
+	import type { KeyboardLayout } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import KeyboardView from './KeyboardView.svelte';
 
 	let {
@@ -21,7 +22,7 @@
 		fingers?: boolean;
 		marked?: readonly string[];
 		compact?: boolean;
-		lang: Language;
+		lang: UiLocale;
 	} = $props();
 
 	const pressed = new SvelteSet<string>();

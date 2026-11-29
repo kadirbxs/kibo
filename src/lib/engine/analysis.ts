@@ -1,6 +1,7 @@
 // Tuş günlüğü analizi: tuş / bigram istatistikleri, kayan toplam, kaçırılan kelimeler.
 // Saf TS. Günlük, hedef kelimelerle birlikte oturumun kurallarıyla yeniden yürütülür.
-import type { KeyLogEntry, Language, StopOnError } from './types';
+import type { KeyLogEntry, TypingLang, StopOnError } from './types';
+import { caseLocale } from '../data/languages';
 
 /** Bu süreden uzun aralıklar (duraklama) hız hesabına girmez. */
 export const MAX_INTERVAL_MS = 2000;
@@ -28,7 +29,7 @@ export type BigramStatsMap = Record<string, BigramStat>;
 
 export interface AnalysisOptions {
 	/** küçük harfe indirme yerel ayarı (TR: I → ı, İ → i) */
-	lang?: Language;
+	lang?: TypingLang;
 	/** oturumun stopOnError kuralı: reddedilen girişler uygulanmaz */
 	stopOnError?: StopOnError;
 }
@@ -102,8 +103,8 @@ function walk(
 	}
 }
 
-function lower(ch: string, lang: Language | undefined): string {
-	return ch.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en');
+function lower(ch: string, lang: TypingLang | undefined): string {
+	return ch.toLocaleLowerCase(caseLocale(lang));
 }
 
 function keyStat(map: KeyStatsMap, k: string): KeyStat {
@@ -225,7 +226,7 @@ export function missedWords(
 }
 
 /** Kaydedilen (pratik) kelimeyi sadeleştirir: kenar noktalaması atılır, küçük harf. Harfsizse ''. */
-export function normalizeWord(word: string, lang: Language): string {
+export function normalizeWord(word: string, lang: TypingLang): string {
 	const w = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 	if (!/^\p{L}+$/u.test(w)) return '';
 	return lower(w, lang);

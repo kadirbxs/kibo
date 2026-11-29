@@ -9,27 +9,28 @@ import {
 	quoteWords,
 	type CharState,
 	type KeyAggregate,
-	type Language,
 	type QuoteData,
 	type SecondSample,
 	type SessionOptions,
 	type TestConfig,
 	type TestResult,
+	type TypingLang,
 	type WordData,
 	type WordState,
 	type Wordlist
 } from '../../engine/index';
 import type { Dict } from '../../i18n/index';
+import { typingLanguageName } from '../../data/languages';
 
 /** Süre modunda ilk üretilen kelime sayısı (gerisi moreWords ile gelir). */
 export const TIME_INITIAL_WORDS = 100;
 
 export interface DataLoaders {
-	loadWords(lang: Language, list: Wordlist): Promise<WordData>;
-	loadQuotes(lang: Language): Promise<QuoteData>;
+	loadWords(lang: TypingLang, list: Wordlist): Promise<WordData>;
+	loadQuotes(lang: TypingLang): Promise<QuoteData>;
 	/** practice modu kaynakları (verilmezse veri yok sayılır → normal teste düşer) */
-	keyAggregate?(lang: Language): Promise<KeyAggregate | null>;
-	dueWords?(lang: Language, n: number): Promise<string[]>;
+	keyAggregate?(lang: TypingLang): Promise<KeyAggregate | null>;
+	dueWords?(lang: TypingLang, n: number): Promise<string[]>;
 }
 
 export interface PreparedTest {
@@ -208,7 +209,7 @@ export function testTypeLabel(cfg: TestConfig, t: Dict): string {
 	else if (cfg.mode === 'practice')
 		parts.push(`${t.modes.practice} ${t.practiceKind[cfg.practiceKind ?? 'weak']}`);
 	else parts.push(t.modes[cfg.mode]);
-	if (cfg.mode !== 'custom' && cfg.mode !== 'zen') parts.push(t.testLanguage[cfg.language]);
+	if (cfg.mode !== 'custom' && cfg.mode !== 'zen') parts.push(typingLanguageName(cfg.language));
 	if (cfg.mode === 'time' || cfg.mode === 'words' || cfg.mode === 'practice') {
 		parts.push(t.wordlist[cfg.wordlist]);
 		if (cfg.punctuation && cfg.mode !== 'practice') parts.push(t.modeBar.punctuation);

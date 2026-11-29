@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getT, localeFromPath } from '#lib/i18n/index.ts';
+	import { getT } from '#lib/i18n/index.ts';
+	import { pageLocale } from '#lib/i18n/links.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import Logo from '#lib/components/layout/Logo.svelte';
 
-	const lang = $derived(page.params.lang === 'en' ? 'en' : localeFromPath(page.url.pathname));
+	const lang = $derived(pageLocale(page.params, page.url.pathname));
 	const t = $derived(getT(lang));
 	const notFound = $derived(page.status === 404);
 	/** Durum kodunu tuş kapaklarıyla yaz: 4 0 4 */

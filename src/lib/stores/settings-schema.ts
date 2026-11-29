@@ -1,5 +1,6 @@
 // Ayarların tanımı: ayarlar sayfası ve komut paleti aynı listeden üretilir.
 import type { Dict } from '#lib/i18n/index.ts';
+import { typingLanguageName } from '#lib/data/languages.ts';
 import {
 	SETTING_OPTIONS,
 	SETTING_RANGES,
@@ -103,9 +104,9 @@ export function optionLabel(
 		case 'mode':
 			return pick(t.modes);
 		case 'language':
-			return pick(t.testLanguage);
+			return typingLanguageName(v);
 		case 'wordlist':
-			return pick(t.wordlist);
+			return v;
 		case 'quoteLength':
 			return pick(t.quoteLength);
 		case 'difficulty':

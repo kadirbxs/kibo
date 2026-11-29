@@ -13,11 +13,11 @@
 		fingerFor,
 		randomSeed,
 		type InputHandlers,
-		type Language,
 		type TestConfig,
 		type WordData
 	} from '#lib/engine/index.ts';
 	import { loadWords } from '#lib/data/loader.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { lessonDrill, lessonStars, nextLesson, type Lesson } from '#lib/lessons/index.ts';
 	import { recordLessonResult, type LessonProgress } from '#lib/stores/lessons.ts';
 	import { settings } from '#lib/stores/settings.svelte.ts';
@@ -32,7 +32,7 @@
 	import { keysForChar } from '#lib/components/keyboard/geometry.ts';
 	import Stars from './Stars.svelte';
 
-	let { lesson, lang }: { lesson: Lesson; lang: Language } = $props();
+	let { lesson, lang }: { lesson: Lesson; lang: UiLocale } = $props();
 
 	const t = $derived(getT(lang));
 	const L = $derived(t.lessons);

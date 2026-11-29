@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import type { Language } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, getT } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { listResults } from '#lib/stores/history.ts';
@@ -14,7 +14,7 @@
 	import { on } from '#lib/stores/events.ts';
 	import { toast } from '#lib/stores/toast.svelte.ts';
 
-	let { lang }: { lang: Language } = $props();
+	let { lang }: { lang: UiLocale } = $props();
 	const t = $derived(getT(lang));
 
 	const REACHED_KEY = 'kibo:goal-reached';

@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { Language } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { getT } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { openPalette } from '#lib/stores/ui.svelte.ts';
 	import Logo from './Logo.svelte';
 	import GoalRing from './GoalRing.svelte';
+	import LocaleMenu from './LocaleMenu.svelte';
 
-	let { lang, path }: { lang: Language; path: string } = $props();
+	let { lang, path }: { lang: UiLocale; path: string } = $props();
 
 	const t = $derived(getT(lang));
-	const other: Language = $derived(lang === 'tr' ? 'en' : 'tr');
 
 	type Icon = 'test' | 'stats' | 'lessons' | 'settings';
 
@@ -80,17 +80,7 @@
 		>
 			<span aria-hidden="true">ctrl k</span>
 		</button>
-		<a
-			class="keycap quiet sm lang"
-			href={href(path, other)}
-			hreflang={other}
-			lang={other}
-			aria-label={t.nav.switchToLabel}
-			title={t.nav.switchToLabel}
-			data-sveltekit-reset="false"
-		>
-			<span aria-hidden="true">{other}</span>
-		</a>
+		<LocaleMenu {lang} {path} />
 	</div>
 </header>
 
@@ -148,8 +138,7 @@
 		gap: 6px;
 	}
 
-	.palette span,
-	.lang span {
+	.palette span {
 		font-variant-numeric: tabular-nums;
 	}
 

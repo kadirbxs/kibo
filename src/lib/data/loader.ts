@@ -2,15 +2,12 @@
 // biçimde getirir ve bellekte önbelleğe alır.
 
 import { asset } from '$app/paths';
-import type { Language, QuoteData, WordData, Wordlist } from '../engine/types';
+import type { TypingLang, QuoteData, WordData, Wordlist } from '../engine/types';
+import { getTypingLanguage, hasWordlist, isTypingLang } from './languages';
 
 const cache = new Map<string, Promise<unknown>>();
 
-function isLanguage(v: unknown): v is Language {
-	return v === 'tr' || v === 'en';
-}
-
-function isWordData(v: unknown, lang: Language, list: Wordlist): v is WordData {
+function isWordData(v: unknown, lang: TypingLang, list: Wordlist): v is WordData {
 	const d = v as WordData;
 	return (
 		!!d &&
@@ -23,7 +20,7 @@ function isWordData(v: unknown, lang: Language, list: Wordlist): v is WordData {
 	);
 }
 
-function isQuoteData(v: unknown, lang: Language): v is QuoteData {
+function isQuoteData(v: unknown, lang: TypingLang): v is QuoteData {
 	const d = v as QuoteData;
 	return (
 		!!d &&
@@ -70,9 +67,9 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 	return p;
 }
 
-/** `static/words/{lang}_{list}.json` dosyasını yükler. */
-export function loadWords(lang: Language, list: Wordlist): Promise<WordData> {
-	if (!isLanguage(lang) || (list !== '200' && list !== '1k')) {
+/** `static/words/{lang}_{list}.json` dosyasını yükler (dil + boyut kayıtta olmalı). */
+export function loadWords(lang: TypingLang, list: Wordlist): Promise<WordData> {
+	if (!isTypingLang(lang) || !hasWordlist(lang, list)) {
 		return Promise.reject(new Error(`Geçersiz kelime listesi: ${lang}_${list}`));
 	}
 	const path = `words/${lang}_${list}.json`;
@@ -83,9 +80,9 @@ export function loadWords(lang: Language, list: Wordlist): Promise<WordData> {
 	});
 }
 
-/** `static/quotes/{lang}.json` dosyasını yükler. */
-export function loadQuotes(lang: Language): Promise<QuoteData> {
-	if (!isLanguage(lang)) return Promise.reject(new Error(`Geçersiz dil: ${lang}`));
+/** `static/quotes/{lang}.json` dosyasını yükler (dilin alıntısı kayıtta olmalı). */
+export function loadQuotes(lang: TypingLang): Promise<QuoteData> {
+	if (!getTypingLanguage(lang)?.quotes) return Promise.reject(new Error(`Geçersiz dil: ${lang}`));
 	const path = `quotes/${lang}.json`;
 	return cached(path, async () => {
 		const data = await fetchJson(path);

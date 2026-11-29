@@ -4,10 +4,11 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getT, localeFromPath } from '#lib/i18n/index.ts';
+	import { getT } from '#lib/i18n/index.ts';
+	import { pageLocale } from '#lib/i18n/links.ts';
 	import { dismissToast, pauseToast, resumeToast, toasts } from '#lib/stores/toast.svelte.ts';
 
-	const lang = $derived(page.params.lang === 'en' ? 'en' : localeFromPath(page.url.pathname));
+	const lang = $derived(pageLocale(page.params, page.url.pathname));
 	const t = $derived(getT(lang));
 </script>
 

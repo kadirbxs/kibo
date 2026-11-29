@@ -1,6 +1,7 @@
 // Paylaşım kartı: 1200×630 canvas, "Tuş atölyesi" keycap görünümü.
 // Yalnızca tarayıcıda çağrılır (document / canvas / FontFaceSet gerekir).
-import type { Language, TestResult } from '#lib/engine/types.ts';
+import type { TestResult } from '#lib/engine/types.ts';
+import type { UiLocale } from '#lib/i18n/locales.ts';
 import { fmt, type Dict } from '#lib/i18n/index.ts';
 import { displayUrl, modeLabel, percent, sparkline } from './format.ts';
 
@@ -162,7 +163,7 @@ function fitFont(
 	return s;
 }
 
-function legend(ctx: Ctx, text: string, x: number, y: number, c: CardColors, lang: Language) {
+function legend(ctx: Ctx, text: string, x: number, y: number, c: CardColors, lang: UiLocale) {
 	ctx.font = `500 20px ${SANS}`;
 	ctx.fillStyle = c.dim;
 	ctx.textAlign = 'left';
@@ -172,7 +173,7 @@ function legend(ctx: Ctx, text: string, x: number, y: number, c: CardColors, lan
 
 export interface ShareCardOptions {
 	t: Dict;
-	lang: Language;
+	lang: UiLocale;
 	/** Verilmezse readThemeColors() kullanılır. */
 	colors?: CardColors;
 	/** Kartta gösterilecek site adresi (tam URL; protokol gösterilmez). */

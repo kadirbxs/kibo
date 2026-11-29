@@ -1,4 +1,4 @@
-# Tuşla — Mimari ve modül sözleşmeleri (Faz 1)
+# Kibo — Mimari ve modül sözleşmeleri
 
 Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüller arası sözleşmedir; imzalar değişirse bu dosya da güncellenir.
 
@@ -15,7 +15,7 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 
 - `rng.ts`: `createRng(seed: number): () => number` (mulberry32, [0,1)); `randomSeed(): number` (crypto tabanlı 32-bit). Motorda `Math.random` YASAK.
 - `text.ts`: `nfc(s)`; `charsEqual(typed: string, target: string, asciiTolerant: boolean): boolean` (büyük/küçük harfe duyarlı); `asciiFold(ch)`; `normalizeTypable(text)` (’‘→', “”→", …→..., –—→-, NBSP→boşluk, çoklu boşluk → tek, trim).
-- `generator.ts`: `GENERATOR_VERSION = 1`; `generateWords(cfg: TestConfig, data: WordData, count: number, rng: () => number): string[]` (punctuation/numbers uygular, art arda aynı kelime yok, TR için büyük harf `toLocaleUpperCase('tr')`); `quoteWords(quote: Quote): string[]`; `customWords(text: string): string[]`; `filterQuotes(data: QuoteData, len: QuoteLength): Quote[]` (short < 100 karakter, medium 100–250, long > 250); `pickQuote(data, len, rng): Quote`.
+- `generator.ts`: `GENERATOR_VERSION = 1`; `generateWords(cfg: TestConfig, data: WordData, count: number, rng: () => number): string[]` (punctuation/numbers uygular, art arda aynı kelime yok, büyük harf dilin `caseLocale`'i ile, ör. TR `i → İ`); `quoteWords(quote: Quote): string[]`; `customWords(text: string): string[]`; `filterQuotes(data: QuoteData, len: QuoteLength): Quote[]` (short < 100 karakter, medium 100–250, long > 250); `pickQuote(data, len, rng): Quote`.
 - `stats.ts`: saf fonksiyonlar — `wpmFrom(chars: number, ms: number)`, `consistency(values: number[]): number` = `100·(1 − tanh(c + c³/3 + c⁵/5))`, c = std/mean (mean 0 → 0), `round2`.
 - `session.ts`: `class TypingSession`
   - `constructor(cfg: TestConfig, words: string[], opts?: { moreWords?: (n: number) => string[]; wordlistVersion?: number; quote?: {id, source} })`
@@ -30,21 +30,30 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 
 - `static/words/{tr,en}_{200,1k}.json` → `WordData`. Tümü küçük harf (TR kurallarıyla), yalnızca harf, tekrarsız, yaygın ve uygun kelimeler.
 - `static/quotes/{tr,en}.json` → `QuoteData`. Yalnızca kamu malı (yazar ölümü + 70 yıl) özgün dilde metin; çeviri yok. `source` = "Yazar — Eser".
-- `src/lib/data/loader.ts`: `loadWords(lang, list): Promise<WordData>`, `loadQuotes(lang): Promise<QuoteData>` — base yoluna duyarlı fetch, bellek önbelleği.
+- `src/lib/data/loader.ts`: `loadWords(lang, list): Promise<WordData>`, `loadQuotes(lang): Promise<QuoteData>` — base yoluna duyarlı fetch, bellek önbelleği. Doğrulama kayıttan: dil kayıtlı + boyut o dilin `sizes`'ında (alıntı için `quotes: true`).
+- `src/lib/data/languages.ts` — **test dili kaydı** (saf, fetch yok). `TypingLanguageInfo = { code, name ('turkish'), nativeName ('Türkçe'), dir, caseLocale, sizes: Wordlist[], quotes, layouts? }`; `TYPING_LANGUAGES` (şimdilik en, tr; Faz C üreteçle ~45), `WORDLIST_SIZES`, `type TypingLang = string`, `isTypingLang`, `getTypingLanguage`, `hasWordlist(code, size)`, `caseLocale(code)`, `typingLanguageName(code)` (yerel ad), `hasKeyboardLayouts(code)`, `typingLanguageId(code, size)` → `'turkish'` / `'turkish_1k'` (arayüzde boşlukla). **Veri şekli değişmedi:** `config.language` kısa kod, `config.wordlist` boyut (`'200' | '1k' | '5k' | '10k'`); eski IDB geçmiş/keystats/missed kayıtları göçsüz geçerli (`isResultShape` kayıtlı her kodu kabul eder).
+- Düzen özellikleri (ekran klavyesi, ısı haritası, düzen önerisi) yalnız `layouts` tanımlı dillerde; `defaultLayoutFor(lang)` (engine/layout.ts) kayıttaki ilk düzen, yoksa `us`. Dersler tr-q/tr-f/us (tr+en) olarak kalır; `lessonTitle(lesson, locale)` çevirisi olmayan dilde İngilizce.
 
 ## Platform — `src/lib/stores/`, `src/lib/i18n/`, `src/lib/themes/`
 
 - `stores/settings.svelte.ts`: `settings` ($state, localStorage `kibo:settings`, bozuk veride varsayılana dön, try/catch), `Settings` tipi, `DEFAULT_SETTINGS`, `resetSettings()`, `testConfigFrom(s: Settings, seed: number): TestConfig`.
+  - `language` (TypingLang, varsayılan `'en'`) ve `wordlist` seçenekleri kayıttan (`SETTING_OPTIONS`); dilde olmayan boyut `'200'`'e düşer (sanitize + dil değişince efekt). Kayıtlı ayar yoksa `applyDefaultTypingLanguage(uiLocale)` test dilini arayüz dilinden seçer (`initialTypingLanguage`: kayıtlıysa o, değilse `en`).
   - Settings alanları: TestConfig'in seed/customText hariç tüm alanları + `customText: string`, `theme: string`, `font: 'jetbrains' | 'roboto' | 'plex' | 'system' | 'lexend'`, `fontSize: number` (1–3, rem), `caretStyle: 'line' | 'block' | 'underline' | 'outline'`, `smoothCaret: boolean`, `liveWpm`, `liveAcc`, `showProgress`, `focusMode: boolean`, `paceCaret: 'off' | 'pb' | 'average' | 'custom'`, `paceWpm: number`, `sound: 'off' | 'click' | 'soft' | 'typewriter'`, `errorSound: boolean`, `quickRestart: 'tab' | 'esc'`, `showKeyboard: boolean`.
 - `stores/history.ts` (IndexedDB, idb-keyval): `saveResult(r: TestResult)`, `listResults(limit?)`, `pbKey(cfg)`, `getPersonalBest(cfg): Promise<TestResult | null>`, `averageWpm(cfg, lastN = 10)`, `clearHistory()`, `exportHistory(): Promise<string>`.
 - `stores/events.ts`: basit olay yolu — `emit('restart' | 'repeat' | 'focus-input')`, `on(name, fn): () => void`.
-- `i18n/`: `tr.ts`, `en.ts` (aynı anahtarlar, TR kaynak tip), `index.ts`: `getT(lang)`, `localeFromPath`, `localizedHref(path, lang)`.
+- `i18n/` (arayüz dili = `UiLocale`, test dilinden ayrı):
+  - `locales.ts`: `UI_LOCALES` (`{ code, name, nativeName, dir, ogLocale }`, yalnız sözlüğü olanlar: en, tr), `type UiLocale`, `DEFAULT_LOCALE = 'en'`, `type PrefixedLocale`, `PREFIXED_LOCALES`, `UI_LOCALE_CODES`, `UI_LOCALE_KEY = 'kibo:ui-locale'`, `isUiLocale`, `getUiLocale`, `localeDir`, `matchUiLocale(navigator.languages)`. Yeni dil = `dicts/xx.ts` + bir satır.
+  - `dicts/en.ts` **kaynak** sözlük (`export type Dict = typeof en`); diğerleri `: Dict` (eksik/fazla anahtar = derleme hatası).
+  - `index.ts` (saf): `loadLocale(code): Promise<Dict>` (en dışı sözlükler `import.meta.glob` ile tembel parça), `getT(code)` eşzamanlı (yüklenmemişse en), `isLocaleLoaded`, `fmt`, `localeFromPath(path, base?)`, `stripLocale(path, base?)`, `localizedHref(path, locale)`, `langFromParam(param)`, `localeEntries()` (prerender girdileri). Hepsi listeden; sabit kod yok.
+  - `links.ts` (SvelteKit): `href(path, locale)` base'e duyarlı; `pageLocale(params, pathname)` (hata sayfası/toast için).
+  - `preference.ts`: `suggestLocale(...)` (saf), `chosenUiLocale`/`rememberUiLocale`, `isBannerDismissed`/`dismissBanner` (`kibo:locale-banner-dismissed`).
 - `themes/index.ts`: `themes: Theme[]` (≥12 özgün tema, WCAG AA metin kontrastı), `applyTheme(id)` → `:root` CSS değişkenleri: `--bg --surface --text --text-dim --accent --error --error-extra --caret`.
 - `audio/sounds.ts`: WebAudio ile sentezlenmiş tuş sesleri (dosya yok, lisans sorunu yok): `playKey(kind)`, `playError()`.
 
 ## UI
 
-- Rotalar: `src/params/lang.ts` (yalnızca `en` eşleşir), `src/routes/[[lang=lang]]/` altında `+page.svelte` (test), `settings/`, `about/`, `privacy/`. TR varsayılan (`/`), EN `/en/`. `+page.ts` dosyalarında `entries` ile her iki dil prerender. `hreflang` linkleri layout'ta.
+- Rotalar: `src/params/lang.ts` (varsayılan dışındaki `UI_LOCALES` kodlarını eşler), `src/routes/[[lang=lang]]/` altında `+page.svelte` (test), `settings/`, `stats/`, `lessons/`, `about/`, `privacy/`. **EN kökte (`/`), diğerleri önekli (`/tr/…`).** `+page.ts` `entries = localeEntries()`. `[[lang=lang]]/+layout.ts` `load` sözlüğü bekler ve `{ lang }` döner (prerender HTML çevrili, yanıp sönme yok); kök `+layout.ts` hata sayfaları için de yükler. Layout: her dil için `hreflang` + `x-default` (= kök EN), `og:locale` (+ alternate), istemci gezinmesinde `<html lang dir>`; ilk ziyarette `applyDefaultTypingLanguage(lang)`.
+- Header: `LocaleMenu.svelte` (listeden, yerel adlar, ↑/↓/Home/End/Esc; seçim `kibo:ui-locale`). `LocaleBanner.svelte`: tarayıcı dili (veya kökte kayıtlı test dili, eski TR kullanıcıları) başka bir desteklenen dili tercih ediyorsa önerilen dilde kapatılabilir bant; yönlendirme yok.
 - `src/lib/components/layout/`: Header (logo, nav, dil değiştirici), Footer, CommandPalette (Ctrl+K / Ctrl+Shift+P; tüm ayarlar + "testi yeniden başlat").
 - `src/lib/components/test/`: `TypingTest.svelte` (orkestratör), `ModeBar.svelte`, `WordsView.svelte` (3 satır görünüm, yalnızca aktif kelime yeniden render), `Caret.svelte` (transform ile konum, pace caret), `LiveStats.svelte`, `ResultScreen.svelte`, `ResultChart.svelte` (uPlot, tema değişkenlerinden renk).
 - Kısayollar: hızlı yeniden başlatma (Tab veya Esc ayara göre; Tab+Enter alternatifi), Shift+Enter zen bitirme, Ctrl+K palet. Odak kaybında "devam etmek için tıkla / bir tuşa bas" katmanı.
@@ -58,7 +67,7 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 - `#lib/stores/settings-schema.ts`: `SETTING_DEFS`, `optionLabel(t, key, value)` — mod çubuğu da kullanabilir. `TIME_PRESETS`, `WORD_PRESETS`, `SETTING_OPTIONS`, `SETTING_RANGES` settings.svelte.ts'de.
 - `history.averageWpm` kayıt yoksa `null` döner. `pbKey` kategoriyi mod+değer+dil+liste+noktalama+sayılar+ascii'den üretir; `failed` sonuçlar PB/ortalamaya girmez.
 - `audio/sounds.ts`: `playKey(kind: 'click' | 'soft' | 'typewriter', variant?: 'char' | 'space' | 'backspace')`, `playError()`, `setVolume(0–1)`, `unlockAudio()`.
-- Temalar CSS değişkenleri: `--bg --surface --text --text-dim --accent --error --error-extra --caret`; yazı tipi: `--font-mono`, `--test-font-size` (applyFont). `<html lang>` prerender'da `src/hooks.server.ts` (transformPageChunk, `%tusla.lang%`) ile yazılır.
+- Temalar CSS değişkenleri: `--bg --surface --text --text-dim --accent --error --error-extra --caret`; yazı tipi: `--font-mono`, `--test-font-size` (applyFont). `<html lang dir>` prerender'da `src/hooks.server.ts` (transformPageChunk, `%kibo.lang%` / `%kibo.dir%`, `UI_LOCALES`'tan) ile yazılır.
 
 ## Faz 2 — analiz, pratik, tekrar, hayalet, düzenler, dersler, hedefler (mantık katmanı)
 

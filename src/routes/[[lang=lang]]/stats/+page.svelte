@@ -4,7 +4,8 @@
 	import type { KeyAggregate } from '#lib/engine/analysis.ts';
 	import { slowestBigrams, weakestKeys } from '#lib/engine/analysis.ts';
 	import { resolveLayout } from '#lib/engine/layout.ts';
-	import type { Language, TestResult } from '#lib/engine/types.ts';
+	import type { TestResult, TypingLang } from '#lib/engine/types.ts';
+	import { TYPING_LANGUAGES, hasKeyboardLayouts, typingLanguageName } from '#lib/data/languages.ts';
 	import { fmt, getT, langFromParam } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { listResults } from '#lib/stores/history.ts';
@@ -36,9 +37,9 @@
 
 	let results = $state.raw<TestResult[] | null>(null);
 	let agg = $state.raw<KeyAggregate | null>(null);
-	let keysLang = $state<Language>(settings.language);
+	let keysLang = $state<TypingLang>(settings.language);
 	let modeFilter = $state<ModeCategory | 'all'>('all');
-	let langFilter = $state<Language | 'all'>('all');
+	let langFilter = $state<TypingLang | 'all'>('all');
 	let replaying = $state.raw<TestResult | null>(null);
 	let dialog = $state<HTMLDialogElement>();
 
@@ -121,7 +122,7 @@
 		void goto(href('/', lang));
 	}
 
-	function setKeysLang(l: Language) {
+	function setKeysLang(l: TypingLang) {
 		if (l === keysLang) return;
 		keysLang = l;
 		agg = null;
@@ -129,8 +130,8 @@
 	}
 
 	const MODE_FILTERS: readonly (ModeCategory | 'all')[] = ['all', ...MODE_CATEGORIES];
-	const LANG_FILTERS: readonly (Language | 'all')[] = ['all', 'tr', 'en'];
-	const LANGS: readonly Language[] = ['tr', 'en'];
+	const LANGS: readonly TypingLang[] = TYPING_LANGUAGES.map((l) => l.code);
+	const LANG_FILTERS: readonly (TypingLang | 'all')[] = ['all', ...LANGS];
 
 	const modeLabels = $derived<Record<ModeCategory | 'all', string>>({
 		all: t.stats.all,
@@ -222,7 +223,7 @@
 								aria-pressed={langFilter === l}
 								onclick={() => (langFilter = l)}
 							>
-								{l === 'all' ? t.stats.all : t.testLanguage[l]}
+								{l === 'all' ? t.stats.all : typingLanguageName(l)}
 							</button>
 						{/each}
 					</div>
@@ -295,7 +296,7 @@
 							aria-pressed={keysLang === l}
 							onclick={() => setKeysLang(l)}
 						>
-							{t.testLanguage[l]}
+							{typingLanguageName(l)}
 						</button>
 					{/each}
 				</div>
@@ -342,12 +343,12 @@
 						</ol>
 					</div>
 				</div>
-				{#if heat}
+				{#if heat && hasKeyboardLayouts(keysLang)}
 					<div class="heat">
 						<KeyboardView
 							layout={keyboardLayout}
 							{heat}
-							lang={keysLang}
+							{lang}
 							heatTitle={(ch, v) => `${ch}: ${fmt(t.stats.errorRate, { n: pct(v) })}`}
 						/>
 					</div>

@@ -4,7 +4,7 @@
 	import type { KeyboardLayout } from '#lib/engine/types.ts';
 	import { fmt, getT, langFromParam } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
-	import { LESSONS } from '#lib/lessons/index.ts';
+	import { LESSONS, lessonTitle } from '#lib/lessons/index.ts';
 	import { loadLessonProgress, type LessonProgressMap } from '#lib/stores/lessons.ts';
 	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import { settings } from '#lib/stores/settings.svelte.ts';
@@ -95,7 +95,7 @@
 	<div class="continue panel">
 		{#if next}
 			<p>
-				{fmt(L.continueTo, { title: shortTitle(next.title[lang]) })}
+				{fmt(L.continueTo, { title: shortTitle(lessonTitle(next, lang)) })}
 			</p>
 			<a class="keycap mod" href={href(`/lessons/${next.id}/`, lang)}>
 				{started ? L.continue : L.start}
@@ -128,7 +128,7 @@
 									<span class="visually-hidden">
 										{fmt(L.lessonN, { n: lessonNumber(lesson) })}:
 									</span>
-									{shortTitle(lesson.title[lang])}
+									{shortTitle(lessonTitle(lesson, lang))}
 								</span>
 								{#if keys.shown.length > 0 && lesson.kind !== 'shift'}
 									<span class="keys" aria-hidden="true">

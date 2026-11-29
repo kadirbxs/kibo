@@ -1,16 +1,17 @@
 // Kelime/alıntı üreteci. Deterministik: aynı tohum + aynı liste → aynı çıktı.
-import type { Language, Quote, QuoteData, QuoteLength, TestConfig, WordData } from './types';
+import type { TypingLang, Quote, QuoteData, QuoteLength, TestConfig, WordData } from './types';
 import { randInt } from './rng';
 import { nfc, normalizeTypable } from './text';
+import { caseLocale } from '../data/languages';
 
 /** Üretim algoritması değişirse artırılır (sonuçlarda saklanır). */
 export const GENERATOR_VERSION = 1;
 
 /** İlk harfi dile uygun büyütür (TR: i → İ). */
-export function capitalize(word: string, lang: Language): string {
+export function capitalize(word: string, lang: TypingLang): string {
 	if (!word) return word;
 	const first = String.fromCodePoint(word.codePointAt(0)!);
-	return first.toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en') + word.slice(first.length);
+	return first.toLocaleUpperCase(caseLocale(lang)) + word.slice(first.length);
 }
 
 function randomNumber(rng: () => number): string {
@@ -120,9 +121,9 @@ export const PLAIN_RATIO = 0.3;
 export function wordWeight(
 	word: string,
 	weights: ReadonlyMap<string, number>,
-	lang: Language
+	lang: TypingLang
 ): number {
-	const cps = Array.from(word.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en'));
+	const cps = Array.from(word.toLocaleLowerCase(caseLocale(lang)));
 	let score = 0;
 	for (let i = 0; i < cps.length; i++) {
 		score += weights.get(cps[i]) ?? 0;

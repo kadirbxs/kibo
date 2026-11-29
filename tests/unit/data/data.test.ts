@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Language, QuoteData, WordData, Wordlist } from '../../../src/lib/engine/types';
+import type { TypingLang, QuoteData, WordData, Wordlist } from '../../../src/lib/engine/types';
 // @ts-expect-error -- düz .mjs betiği, tip bildirimi yok
 import * as v from '../../../scripts/validate-data.mjs';
 
 const root = join(__dirname, '..', '..', '..');
 const read = <T>(...p: string[]): T => JSON.parse(readFileSync(join(root, 'static', ...p), 'utf8'));
 
-const langs: Language[] = ['tr', 'en'];
+const langs: TypingLang[] = ['tr', 'en'];
 const lists: [Wordlist, number][] = [
 	['200', 200],
 	['1k', 1000]

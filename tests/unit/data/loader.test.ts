@@ -51,7 +51,9 @@ describe('loader', () => {
 	});
 
 	it('geçersiz argümanı reddeder', async () => {
-		// @ts-expect-error -- bilinçli hatalı girdi
-		await expect(loadWords('de', '200')).rejects.toThrow(/Geçersiz/);
+		// kayıtsız dil / dilde olmayan boyut / alıntısı olmayan dil
+		await expect(loadWords('xx', '200')).rejects.toThrow(/Geçersiz/);
+		await expect(loadWords('tr', '10k')).rejects.toThrow(/Geçersiz/);
+		await expect(loadQuotes('xx')).rejects.toThrow(/Geçersiz/);
 	});
 });

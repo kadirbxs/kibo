@@ -1,5 +1,5 @@
 // İstatistik sayfasının saf yardımcıları (DOM/Svelte bağımsız, birim testli).
-import type { Language, TestResult } from '#lib/engine/types.ts';
+import type { TypingLang, TestResult } from '#lib/engine/types.ts';
 import { pbKey } from '#lib/stores/history.ts';
 import { dayKey, type DayActivity } from '#lib/stores/goals.ts';
 
@@ -30,7 +30,7 @@ export function modeCategory(r: Pick<TestResult, 'config'>): ModeCategory {
 
 export interface ResultFilter {
 	mode: ModeCategory | 'all';
-	language: Language | 'all';
+	language: TypingLang | 'all';
 }
 
 export function filterResults<T extends Pick<TestResult, 'config'>>(

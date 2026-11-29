@@ -2,6 +2,7 @@
 	import { fmt, getT, langFromParam } from '#lib/i18n/index.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import LessonRunner from '#lib/components/lessons/LessonRunner.svelte';
+	import { lessonTitle } from '#lib/lessons/index.ts';
 	import { lessonNumber, shortTitle } from '#lib/components/lessons/course.ts';
 	import type { PageProps } from './$types';
 
@@ -10,7 +11,7 @@
 	const t = $derived(getT(lang));
 	const L = $derived(t.lessons);
 	const lesson = $derived(data.lesson);
-	const title = $derived(shortTitle(lesson.title[lang]));
+	const title = $derived(shortTitle(lessonTitle(lesson, lang)));
 	const pageTitle = $derived(
 		`${fmt(L.lessonN, { n: lessonNumber(lesson) })}: ${title} (${t.keyboard.layouts[lesson.layout]}) — ${t.meta.siteName}`
 	);

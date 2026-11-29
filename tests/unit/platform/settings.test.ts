@@ -59,7 +59,7 @@ describe('ayarlar', () => {
 		const cfg = testConfigFrom({ ...DEFAULT_SETTINGS, customText: 'merhaba dünya' }, 42);
 		expect(cfg).toEqual({
 			mode: 'time',
-			language: 'tr',
+			language: 'en',
 			wordlist: '200',
 			time: 30,
 			words: 25,

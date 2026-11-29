@@ -9,7 +9,9 @@ import {
 	type DataLoaders
 } from '../../../src/lib/components/test/helpers';
 import { pbKey } from '../../../src/lib/stores/history';
-import { getT } from '../../../src/lib/i18n/index';
+import { getT, loadLocale } from '../../../src/lib/i18n/index';
+
+await loadLocale('tr');
 import { cfg } from './helpers';
 
 const data: WordData = {

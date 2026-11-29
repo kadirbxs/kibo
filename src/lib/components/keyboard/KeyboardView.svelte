@@ -14,7 +14,8 @@
 -->
 <script lang="ts">
 	import type { Finger } from '#lib/engine/layout.ts';
-	import type { KeyboardLayout, Language } from '#lib/engine/types.ts';
+	import type { KeyboardLayout } from '#lib/engine/types.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
 	import { fmt, getT } from '#lib/i18n/index.ts';
 	import {
 		heatForKey,
@@ -47,7 +48,7 @@
 		marked?: readonly string[];
 		compact?: boolean;
 		decorative?: boolean;
-		lang: Language;
+		lang: UiLocale;
 	} = $props();
 
 	const t = $derived(getT(lang));

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import type { TestResult } from '#lib/engine/types.ts';
-import { getT } from '#lib/i18n/index.ts';
+import { getT, loadLocale } from '#lib/i18n/index.ts';
+
+// tr sözlüğü tembel yüklenir; getT'den önce beklenmeli.
+await loadLocale('tr');
 import {
 	displayUrl,
 	modeLabel,

@@ -2,8 +2,9 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { Language } from '#lib/engine/types.ts';
-	import { fmt, getT } from '#lib/i18n/index.ts';
+	import type { UiLocale } from '#lib/i18n/locales.ts';
+	import { fmt, getT, getUiLocale, UI_LOCALES } from '#lib/i18n/index.ts';
+	import { rememberUiLocale } from '#lib/i18n/preference.ts';
 	import { href } from '#lib/i18n/links.ts';
 	import { emit } from '#lib/stores/events.ts';
 	import { resetSettings, settings, type Settings } from '#lib/stores/settings.svelte.ts';
@@ -12,7 +13,7 @@
 	import { applyTheme, themes } from '#lib/themes/index.ts';
 	import { filterCommands, flattenCommands, type Command } from './palette';
 
-	let { lang, path }: { lang: Language; path: string } = $props();
+	let { lang, path }: { lang: UiLocale; path: string } = $props();
 	const t = $derived(getT(lang));
 
 	let query = $state('');
@@ -129,14 +130,17 @@
 			{
 				id: 'ui-language',
 				label: `${t.palette.language}…`,
-				detail: t.meta.langName,
+				detail: getUiLocale(lang).nativeName,
 				keywords: 'language dil interface arayüz',
 				children: () =>
-					(['tr', 'en'] as const).map((l) => ({
-						id: l,
-						label: getT(l).meta.langName,
-						checked: l === lang,
-						run: () => void goto(href(path, l), { reset: false })
+					UI_LOCALES.map((l) => ({
+						id: l.code,
+						label: l.nativeName,
+						checked: l.code === lang,
+						run: () => {
+							rememberUiLocale(l.code);
+							void goto(href(path, l.code), { reset: false });
+						}
 					}))
 			},
 			...(

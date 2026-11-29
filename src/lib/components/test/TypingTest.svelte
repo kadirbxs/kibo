@@ -28,6 +28,7 @@
 	import SharePanel from './SharePanel.svelte';
 	import KeysPanel from './KeysPanel.svelte';
 	import LiveKeyboard from '#lib/components/keyboard/LiveKeyboard.svelte';
+	import { hasKeyboardLayouts } from '#lib/data/languages.ts';
 	import LayoutSuggest from '#lib/components/keyboard/LayoutSuggest.svelte';
 	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import {
@@ -572,7 +573,7 @@
 				</button>
 			</div>
 
-			{#if settings.showKeyboard && (phase === 'test' || phase === 'loading')}
+			{#if settings.showKeyboard && hasKeyboardLayouts(settings.language) && (phase === 'test' || phase === 'loading')}
 				<div class="live-kb">
 					<LiveKeyboard
 						layout={resolvedLayout(settings, layoutDetect.detected)}

@@ -3,7 +3,7 @@
 // SSR / IndexedDB'siz ortamda güvenli no-op (null döner).
 import { clear, createStore, get, set, type UseStore } from 'idb-keyval';
 import { bigramStats, keyStats, mergeAggregate, type KeyAggregate } from '#lib/engine/analysis.ts';
-import type { Language, TestResult } from '#lib/engine/types.ts';
+import type { TypingLang, TestResult } from '#lib/engine/types.ts';
 
 let store: UseStore | null | undefined;
 
@@ -43,7 +43,7 @@ export async function recordResultStats(r: TestResult): Promise<void> {
 }
 
 /** Dilin birikmiş istatistiği; yoksa null. */
-export async function getKeyAggregate(lang: Language): Promise<KeyAggregate | null> {
+export async function getKeyAggregate(lang: TypingLang): Promise<KeyAggregate | null> {
 	const s = getStore();
 	if (!s) return null;
 	try {

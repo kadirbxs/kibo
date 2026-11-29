@@ -2,7 +2,8 @@
 // Saf TS; motorun düzen verisini kullanır. Kimlikler kalıcıdır (`tr-f-01`), ilerleme bunlara bağlanır.
 import { LAYOUTS, KEYBOARD_LAYOUTS } from '#lib/engine/layout.ts';
 import { randInt } from '#lib/engine/rng.ts';
-import type { KeyboardLayout, Language, WordData } from '#lib/engine/types.ts';
+import type { KeyboardLayout, TypingLang, WordData } from '#lib/engine/types.ts';
+import { caseLocale } from '#lib/data/languages.ts';
 
 export type LessonKind = 'letters' | 'review' | 'shift' | 'punctuation' | 'numbers' | 'words';
 
@@ -11,7 +12,7 @@ export interface Lesson {
 	id: string;
 	layout: KeyboardLayout;
 	/** alıştırma kelimelerinin dili */
-	language: Language;
+	language: TypingLang;
 	kind: LessonKind;
 	title: { tr: string; en: string };
 	/** bu derste yeni gelen karakterler */
@@ -23,6 +24,11 @@ export interface Lesson {
 }
 
 export const LESSON_TARGET_ACC = 95;
+
+/** Ders başlığı arayüz dilinde; çevirisi olmayan dillerde İngilizce. */
+export function lessonTitle(lesson: Pick<Lesson, 'title'>, locale: string): string {
+	return (lesson.title as Record<string, string>)[locale] ?? lesson.title.en;
+}
 
 interface Stage {
 	kind: LessonKind;
@@ -110,12 +116,12 @@ const PUNCTUATION = ['.', ',', '?', '!', "'", '"', ':', ';', '-'];
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const LETTER = /^\p{L}$/u;
 
-function langOf(layout: KeyboardLayout): Language {
+function langOf(layout: KeyboardLayout): TypingLang {
 	return layout === 'us' ? 'en' : 'tr';
 }
 
-function upper(ch: string, lang: Language): string {
-	return ch.toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en');
+function upper(ch: string, lang: TypingLang): string {
+	return ch.toLocaleUpperCase(caseLocale(lang));
 }
 
 function targetWpmFor(kind: LessonKind, letterIndex: number, last: boolean): number {

@@ -1,9 +1,9 @@
-// Türkçe arayüz metinleri — KAYNAK sözlük. en.ts aynı anahtarlara sahip olmak zorundadır.
+// Türkçe arayüz metinleri. Kaynak sözlük en.ts'tir; `Dict` tipi eksik/fazla anahtarı derlemede yakalar.
 // Yer tutucular `{ad}` biçimindedir; `fmt(t.x, { ad: değer })` ile doldurun.
-export const tr = {
+import type { Dict } from './en';
+
+export const tr: Dict = {
 	meta: {
-		lang: 'tr',
-		langName: 'Türkçe',
 		siteName: 'Kibo',
 		title: 'Kibo — yazma hızı testi',
 		description:
@@ -18,8 +18,7 @@ export const tr = {
 		privacy: 'gizlilik',
 		home: 'Kibo ana sayfa',
 		language: 'Dil',
-		switchTo: 'English',
-		switchToLabel: 'Switch to English',
+		languageMenu: 'Arayüz dili: {lang}',
 		commandPalette: 'Komut paleti'
 	},
 	footer: {
@@ -66,13 +65,17 @@ export const tr = {
 		long: 'uzun',
 		all: 'tümü'
 	},
-	testLanguage: {
-		tr: 'Türkçe',
-		en: 'İngilizce'
-	},
 	wordlist: {
 		'200': 'en yaygın 200',
-		'1k': 'en yaygın 1000'
+		'1k': 'en yaygın 1000',
+		'5k': 'en yaygın 5000',
+		'10k': 'en yaygın 10000'
+	},
+	localeBanner: {
+		label: 'Dil önerisi',
+		text: 'Bu sayfanın {lang} sürümü de var.',
+		switch: '{lang} sürümüne geç',
+		dismiss: 'Kapat'
 	},
 	test: {
 		inputLabel: 'Yazma alanı',
@@ -642,5 +645,3 @@ export const tr = {
 		notFound: 'Sayfa bulunamadı.'
 	}
 };
-
-export type Dict = typeof tr;

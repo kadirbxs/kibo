@@ -1,9 +1,9 @@
 // Ekran klavyesi geometrisi ve yardımcıları (saf TS).
 // Klavye 15 birim genişliğindedir; ızgara çeyrek birimle (60 sütun) çalışır, böylece 1.25 / 1.75 /
 // 2.25 / 2.75 gibi geniş tuşlar tam sütun sayısına oturur. Enter, ISO klavyedeki gibi iki satır kaplar.
-import { FINGERS, LAYOUTS, charToKey, type Finger } from '#lib/engine/layout.ts';
+import { FINGERS, LAYOUTS, charToKey, defaultLayoutFor, type Finger } from '#lib/engine/layout.ts';
 import type { KeyStatsMap } from '#lib/engine/analysis.ts';
-import type { KeyboardLayout } from '#lib/engine/types.ts';
+import type { KeyboardLayout, TypingLang } from '#lib/engine/types.ts';
 
 /** Bir satırın çeyrek birim cinsinden genişliği (15 birim). */
 export const ROW_QUARTERS = 60;
@@ -143,10 +143,10 @@ export function rowWidth(cells: readonly KeyCell[], row: number): number {
  */
 export function assumedLayout(
 	setting: KeyboardLayout | 'auto',
-	language: 'tr' | 'en'
+	language: TypingLang
 ): KeyboardLayout {
 	if (setting !== 'auto') return setting;
-	return language === 'tr' ? 'tr-q' : 'us';
+	return defaultLayoutFor(language);
 }
 
 /** Sağ eldeki parmaklar ve sağ taraftaki tuşlar için false. */
