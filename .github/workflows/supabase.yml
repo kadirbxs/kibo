@@ -62,6 +62,16 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         run: supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
 
+      - name: Function secrets (generated once, never leave CI)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          existing="$(supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" -o json 2>/dev/null || echo '[]')"
+          gen() { openssl rand -hex 32; }
+          args="ALLOWED_ORIGINS=https://kadirbxs.github.io,http://localhost:5173 WORDLIST_BASE_URL=https://kadirbxs.github.io/kibo/words"
+          echo "$existing" | grep -q '"TOKEN_SECRET"' || args="$args TOKEN_SECRET=$(gen)"
+          echo "$existing" | grep -q '"IP_HASH_SALT"' || args="$args IP_HASH_SALT=$(gen)"
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" $args >/dev/null
+
       - name: Vendor engine into functions
         if: steps.secrets.outputs.ok == 'true'
         run: node supabase/scripts/vendor-engine.mjs
