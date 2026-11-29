@@ -67,7 +67,7 @@ jobs:
         run: |
           existing="$(supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" -o json 2>/dev/null || echo '[]')"
           gen() { openssl rand -hex 32; }
-          args="ALLOWED_ORIGINS=https://kadirbxs.github.io,http://localhost:5173 WORDLIST_BASE_URL=https://kadirbxs.github.io/kibo/words"
+          args="ALLOWED_ORIGINS=https://kadirbxs.github.io,http://localhost:5173 WORDLIST_BASE_URL=https://kadirbxs.github.io/kibo"
           echo "$existing" | grep -q '"TOKEN_SECRET"' || args="$args TOKEN_SECRET=$(gen)"
           echo "$existing" | grep -q '"IP_HASH_SALT"' || args="$args IP_HASH_SALT=$(gen)"
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" $args >/dev/null
