@@ -17,6 +17,7 @@
 		onrepeat,
 		keys,
 		replay,
+		online,
 		onshare
 	}: {
 		t: Dict;
@@ -30,6 +31,8 @@
 		keys?: Snippet;
 		/** "tekrar izle" sekmesinin içeriği (oynatıcı). Yoksa sekme gizlenir. */
 		replay?: Snippet;
+		/** Çevrim içi (sunucu doğrulamalı) sonuç şeridi; yoksa hiç çizilmez. */
+		online?: Snippet;
 		/** Paylaşım stüdyosunu açar (WPM'in altındaki birincil düğme, kısayol S). Yoksa gizlenir. */
 		onshare?: () => void;
 	} = $props();
@@ -144,6 +147,8 @@
 	{:else if invalid}
 		<p class="notice">{t.result.invalid}</p>
 	{/if}
+
+	{@render online?.()}
 
 	<div class="actions">
 		<button type="button" class="keycap" onclick={onrepeat} title={t.result.tryAgainHint}>

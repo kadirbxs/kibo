@@ -29,6 +29,18 @@
 	import LiveKeyboard from '#lib/components/keyboard/LiveKeyboard.svelte';
 	import { hasKeyboardLayouts, wordsDir } from '#lib/data/languages.ts';
 	import LayoutSuggest from '#lib/components/keyboard/LayoutSuggest.svelte';
+	import VerifyPanel from './VerifyPanel.svelte';
+	import { account, accountReady, openSignIn, patchProfile } from '#lib/stores/user.svelte.ts';
+	import { testConfigFromServer } from '#lib/supabase/api.ts';
+	import type { StartTestResponse, SubmitResultResponse } from '#lib/supabase/contracts.ts';
+	import { rankedBoardFor, withTimeout, type VerifyState } from '#lib/supabase/ranked.ts';
+	import {
+		acquireTicket,
+		currentPlatform,
+		fetchOwnRanks,
+		prefetchTicket,
+		submitRanked
+	} from '#lib/supabase/ranked-flow.ts';
 	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import {
 		EDITABLE_SELECTOR,
@@ -78,9 +90,9 @@
 	/** practice modunda veri yetmedi, normal kelimelerle devam edildi */
 	let notice = $state<'noData' | null>(null);
 	/** Paylaşım stüdyosu (tembel yüklenir; ana paketi büyütmez). */
-	let Studio = $state.raw<
-		typeof import('#lib/components/share/ShareStudio.svelte').default | null
-	>(null);
+	let Studio = $state.raw<typeof import('#lib/components/share/ShareStudio.svelte').default | null>(
+		null
+	);
 	let studioOpen = $state(false);
 	// Sonuç ekranından çıkınca (yeni test) stüdyo kapanır.
 	$effect(() => {
@@ -90,6 +102,16 @@
 	/** Sonuç ekranı tuş kilidi (performance.now() ms). */
 	let resultLockUntil = 0;
 	const RESULT_LOCK_MS = 800;
+
+	// Dereceli (sunucu doğrulamalı) test: jeton yalnız girişliyken ve dereceli ayarda alınır.
+	/** Bu testin jetonu (metin bu jetonun seed'iyle üretildi); bitişte gönderilir. */
+	let ticket: StartTestResponse | null = null;
+	let verify = $state.raw<VerifyState | null>(null);
+	let submitRes = $state.raw<SubmitResultResponse | null>(null);
+	let ranks = $state.raw<{ global: number | null; country: number | null } | null>(null);
+	let prevLevel = $state<number | null>(null);
+	/** Dereceli olmalıydı ama jeton alınamadı (sunucuya ulaşılamadı). */
+	let rankedMiss = $state(false);
 
 	let input = $state<HTMLInputElement>();
 	let modeBar = $state<ReturnType<typeof ModeBar>>();
@@ -103,13 +125,31 @@
 	// ------------------------------------------------------------ yaşam döngüsü
 
 	/** practiceWords: tekrar için önceki pratik metni (practice modunda aynen kullanılır). */
-	async function start(seed: number = randomSeed(), practiceWords?: string[]) {
+	async function start(
+		seed: number = randomSeed(),
+		practiceWords?: string[],
+		opts: { ranked?: boolean } = {}
+	) {
 		const my = ++token;
 		stopLoop();
 		setTyping(false);
 		busy = true;
-		const c = testConfigFrom(settings, seed);
+		let c = testConfigFrom(settings, seed);
 		if (c.mode === 'practice' && practiceWords?.length) c.practiceWords = practiceWords.slice();
+		// Girişliyken dereceli ayarda metin sunucunun seed'iyle üretilir (submit-result aynısını üretir).
+		let tk: StartTestResponse | null = null;
+		let miss = false;
+		const platform = currentPlatform();
+		if (opts.ranked !== false && account.enabled && rankedBoardFor(c, platform)) {
+			if (!account.ready) await withTimeout(accountReady, 1500).catch(() => {});
+			if (my !== token) return;
+			if (account.session) {
+				tk = await acquireTicket(c, platform);
+				if (my !== token) return;
+				if (tk) c = testConfigFromServer(c, tk);
+				else miss = true;
+			}
+		}
 		let prepared;
 		try {
 			prepared = await prepareTest(c, {
@@ -129,6 +169,11 @@
 		}
 		if (my !== token) return;
 		cfg = c;
+		ticket = tk;
+		rankedMiss = miss;
+		verify = null;
+		submitRes = null;
+		ranks = null;
 		result = null;
 		pb = null;
 		invalid = false;
@@ -153,6 +198,8 @@
 		rev++;
 		testId++;
 		phase = 'test';
+		// Sonraki test (yeniden başlatma) beklemesin: gösterilmemiş bir jeton önceden alınır.
+		if (tk) prefetchTicket(c, platform);
 		void loadPace(c, my);
 		await tick();
 		focusInput();
@@ -189,8 +236,13 @@
 		void start();
 	}
 
+	/** Aynı metni tekrar: jetonun seed'i bir kez kullanılır → tekrar yerel kalır (dereceli değil). */
 	function repeat() {
-		void start(cfg?.seed ?? randomSeed(), cfg?.mode === 'practice' ? cfg.practiceWords : undefined);
+		void start(
+			cfg?.seed ?? randomSeed(),
+			cfg?.mode === 'practice' ? cfg.practiceWords : undefined,
+			{ ranked: false }
+		);
 	}
 
 	function startLoop() {
@@ -298,6 +350,9 @@
 		resultLockUntil = performance.now() + RESULT_LOCK_MS;
 		phase = 'result';
 		const my = token;
+		const tk = ticket;
+		ticket = null;
+		if (tk && valid) void submitOnline(tk, r, my);
 		void (async () => {
 			const track = valid && tracksPb(r.config);
 			let prev: number | null = null;
@@ -316,6 +371,28 @@
 			}
 			if (my === token && track) pb = comparePb(r, prev);
 		})();
+	}
+
+	/** Sunucu doğrulaması: gönder → durum, PB, XP, seviye; tahtaya girdiyse sıra. */
+	async function submitOnline(tk: StartTestResponse, r: TestResult, my: number) {
+		const platform = currentPlatform();
+		verify = { kind: 'pending' };
+		prevLevel = account.profile?.level ?? null;
+		const out = await submitRanked(tk, r, platform);
+		if (my !== token) return;
+		if (!out.ok) {
+			verify = { kind: 'error', code: out.code };
+			return;
+		}
+		const res = out.res;
+		submitRes = res;
+		verify = { kind: 'done', status: res.status };
+		patchProfile({ xp: res.xp, level: res.level, verified_tests: res.verifiedTests });
+		const board = res.boards.find((b) => !b.startsWith('daily-'));
+		if (res.status === 'verified' && res.leaderboardEligible && board) {
+			const rk = await fetchOwnRanks(board, account.profile?.country ?? null);
+			if (my === token) ranks = rk;
+		}
 	}
 
 	/** Tuş istatistiği ve kaçırılan kelimeler (hatalar sonucu etkilemez). */
@@ -459,6 +536,30 @@
 		});
 	});
 
+	// Giriş / çıkış olunca henüz başlamamış test dereceli (ya da yerel) olarak yeniden kurulur.
+	let lastAuth: string | null | undefined;
+	$effect(() => {
+		const k = account.session?.user.id ?? null;
+		untrack(() => {
+			if (lastAuth === undefined || k === lastAuth) {
+				lastAuth = k;
+				return;
+			}
+			lastAuth = k;
+			if (phase === 'test' && !started) restart();
+			else if (!k) ticket = null;
+		});
+	});
+
+	const signInCta = $derived(
+		account.enabled &&
+			account.ready &&
+			!account.session &&
+			!!result &&
+			!invalid &&
+			rankedBoardFor(result.config, currentPlatform()) !== null
+	);
+
 	onMount(() => {
 		const offs = [on('restart', restart), on('repeat', repeat), on('focus-input', focusInput)];
 		return () => {
@@ -491,6 +592,19 @@
 		>
 			{#snippet keys()}<KeysPanel {t} result={res} {lang} />{/snippet}
 			{#snippet replay()}<ReplayPlayer {t} result={res} />{/snippet}
+			{#snippet online()}
+				<VerifyPanel
+					{t}
+					{lang}
+					state={verify}
+					res={submitRes}
+					{ranks}
+					{prevLevel}
+					country={account.profile?.country ?? null}
+					notRanked={rankedMiss && !!account.session && !invalid}
+					onsignin={signInCta ? openSignIn : undefined}
+				/>
+			{/snippet}
 		</ResultScreen>
 		{#if studioOpen && Studio}
 			<Studio
