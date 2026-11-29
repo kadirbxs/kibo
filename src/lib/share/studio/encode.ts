@@ -87,6 +87,7 @@ export async function planVideo(w: number, h: number, fps: number, wantAudio: bo
 
 export async function exportVideo(job: ExportJob, plan: VideoPlan): Promise<ExportResult> {
 	if (plan.kind === 'none') throw new Error('no-video-encoder');
+	if (job.signal.aborted) throw abortError();
 	if (plan.kind === 'recorder') return recordRealtime(job, plan);
 	const mb = await import('mediabunny');
 	const { canvas, ctx } = makeCanvas(job.w, job.h);
@@ -225,6 +226,7 @@ function encodeGif(
 	att: GifAttempt,
 	onProgress: (p: number) => void
 ): Promise<Uint8Array> {
+	if (job.signal.aborted) return Promise.reject(abortError());
 	const worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' });
 	const send = (m: GifWorkerIn, tr: Transferable[] = []) => worker.postMessage(m, tr);
 	const frames = gifFrameCount(duration, att.fps);
@@ -233,7 +235,11 @@ function encodeGif(
 	return new Promise<Uint8Array>((resolve, reject) => {
 		let sent = 0;
 		let acked = 0;
+		let pumping = false;
+		let settled = false;
 		const fail = (e: unknown) => {
+			if (settled) return;
+			settled = true;
 			worker.terminate();
 			job.signal.removeEventListener('abort', onAbort);
 			reject(e);
@@ -248,26 +254,35 @@ function encodeGif(
 				onProgress(acked / frames);
 				void pump();
 			} else if (m.type === 'done') {
+				if (settled) return;
+				settled = true;
 				worker.terminate();
 				job.signal.removeEventListener('abort', onAbort);
 				resolve(m.bytes);
 			}
 		};
 		// En fazla 2 kare kuyrukta (bellek), işçi kodlarken ana iş parçacığı sonrakini çizer.
+		// Tek döngü: prepareFrame beklenirken gelen 'ack'ler yeni döngü başlatmaz (kare çoğalmaz);
+		// döngü her turda koşulu yeniden değerlendirir.
 		const pump = async () => {
+			if (pumping) return;
+			pumping = true;
 			try {
-				while (sent < frames && sent - acked < 2) {
+				while (!settled && sent < frames && sent - acked < 2) {
 					if (job.signal.aborted) return;
-					const t = sent / att.fps;
+					const i = sent++; // kare dizinini beklemeden önce ayır
+					const t = i / att.fps;
 					await prepareFrame(job.scene, t);
+					if (settled) return;
 					renderFrame(ctx, { t, duration, w: job.w, h: job.h }, job.scene);
 					const img = ctx.getImageData(0, 0, job.w, job.h);
-					sent++;
 					send({ type: 'frame', data: img.data.buffer, w: job.w, h: job.h, delay }, [img.data.buffer]);
 				}
-				if (sent === frames && acked === frames) send({ type: 'finish' });
+				if (!settled && sent === frames && acked === frames) send({ type: 'finish' });
 			} catch (e) {
 				fail(e);
+			} finally {
+				pumping = false;
 			}
 		};
 		send({ type: 'start', colors: att.colors });

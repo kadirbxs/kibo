@@ -11,6 +11,7 @@ import {
 	CHALLENGE_KEYLOG_MAX_BYTES,
 	LIMITS,
 	decompressKeylog,
+	utcDay,
 	type CreateChallengeResponse,
 	type ServerTestConfig
 } from '../_shared/engine.ts';
@@ -39,11 +40,15 @@ handle('optional', async ({ req, env, cors, admin, user, ip, ipKey }) => {
 	if (user && typeof body.resultId === 'string' && UUID_RE.test(body.resultId)) {
 		const { data: row, error } = await admin
 			.from('results')
-			.select('id, user_id, status, flags, seed, wpm')
+			.select('id, user_id, status, flags, seed, wpm, daily_date')
 			.eq('id', body.resultId)
 			.maybeSingle();
 		if (error) throw new Error(error.message);
 		if (!row || row.user_id !== user.id) throw new HttpError('not_found', 404);
+		// Bitmemiş günlüğün tohumu/tuş günlüğü meydan okumayla herkese açılmamalı.
+		if (row.daily_date && String(row.daily_date) >= utcDay(new Date())) {
+			throw new HttpError('daily_not_finished', 409);
+		}
 		const parsed = configFromResultRow(row);
 		if (!parsed) throw new HttpError('bad_request', 400);
 		config = parsed.config;
@@ -53,6 +58,16 @@ handle('optional', async ({ req, env, cors, admin, user, ip, ipKey }) => {
 		config = parseServerConfig(body.config);
 		seed = typeof body.seed === 'number' && Number.isInteger(body.seed) ? body.seed : -1;
 		if (seed < 0 || seed > 0xffffffff) throw new HttpError('bad_request', 400);
+	}
+	{
+		// Tohum bitmemiş (bugün/gelecek, UTC) bir günlükle eşleşiyorsa reddet (sızıntı).
+		const { count, error } = await admin
+			.from('daily_challenges')
+			.select('date', { count: 'exact', head: true })
+			.eq('seed', seed)
+			.gte('date', utcDay(new Date()));
+		if (error) throw new Error(error.message);
+		if ((count ?? 0) > 0) throw new HttpError('daily_not_finished', 409);
 	}
 	if (!config) throw new HttpError('bad_request', 400);
 

@@ -116,7 +116,7 @@ export class TypingSession {
 
 		const w = this.words[this.index];
 		const target = this.targets[this.index];
-		const pos = this.typedCps.length;
+		let pos = this.typedCps.length;
 
 		if (this.zen) {
 			this.recordKey(t, { t: 0, k: 'char', c, ok: true });
@@ -137,6 +137,13 @@ export class TypingSession {
 		}
 
 		if (pos >= target.length + EXTRA_LIMIT) return false;
+		// Yarım birleşik karakter tamamlanmadı: hata kontrollerinden ÖNCE yanlışa çevrilir.
+		// letter: yanlış harf kelimede kalamaz → geri alınır, bu vuruş o konuma göre değerlendirilir.
+		const settled = this.settlePartial();
+		if (settled && this.config.stopOnError === 'letter') {
+			this.removeLast();
+			pos = this.typedCps.length;
+		}
 		const exact = pos < target.length && charsEqual(c, target[pos], this.config.asciiTolerant);
 		const prefix = !exact && pos < target.length && isDecompositionPrefix(c, target[pos]);
 		const ok = exact || prefix;
@@ -150,7 +157,12 @@ export class TypingSession {
 			return false;
 		}
 
-		this.settlePartial();
+		if (settled && this.config.difficulty === 'master') {
+			this.fail(t);
+			this.version++;
+			return false;
+		}
+
 		this.typedCps.push(c);
 		w.typed += c;
 		if (pos < target.length) w.chars[pos] = ok ? 'correct' : 'incorrect';
@@ -199,7 +211,7 @@ export class TypingSession {
 			return true;
 		}
 
-		this.settlePartial();
+		if (this.settlePartial() && this.config.stopOnError === 'letter') this.removeLast();
 		const correct = this.activeCorrect();
 		if (!correct && this.config.stopOnError !== 'off') {
 			// letter: eksik kelimede boşluk yanlış harf sayılır; word: yanlış kelime commit edilemez.
@@ -445,8 +457,8 @@ export class TypingSession {
 	}
 
 	/** Yarım kalan birleşik karakteri yanlışa çevirir (tamamlanmadan başka vuruş geldi). */
-	private settlePartial(): void {
-		if (this.partial < 0) return;
+	private settlePartial(): boolean {
+		if (this.partial < 0) return false;
 		const w = this.words[this.index];
 		if (w.chars[this.partial] === 'correct') w.chars[this.partial] = 'incorrect';
 		// Doğru sayılmış ilk vuruş aslında hataymış: doğruluk ve saniyelik hata dürüst kalsın.
@@ -460,6 +472,7 @@ export class TypingSession {
 		}
 		this.partial = -1;
 		this.partialKey = null;
+		return true;
 	}
 
 	/**

@@ -338,13 +338,10 @@ export interface ChallengeRow {
 export async function getChallenge(id: string): Promise<ChallengeRow | null> {
 	if (!/^[A-Za-z0-9]{8}$/.test(id)) return null;
 	const sb = requireSupabase();
-	return check<ChallengeRow | null>(
-		await sb
-			.from('challenges')
-			.select('id,creator,config,seed,keylog,wpm,accuracy,verified,created_at,expires_at')
-			.eq('id', id)
-			.maybeSingle()
-	);
+	// Tablo doğrudan okunamaz (listeleme kapalı); yalnız kimlikle RPC.
+	const rows = check<ChallengeRow[] | null>(await sb.rpc('get_challenge', { p_id: id }));
+	const row = rows?.[0];
+	return row ? { ...row, seed: Number(row.seed), wpm: Number(row.wpm), accuracy: Number(row.accuracy) } : null;
 }
 
 // ------------------------------------------------------------------ bildir / hesap

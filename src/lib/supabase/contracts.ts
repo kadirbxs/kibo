@@ -129,6 +129,7 @@ export type ApiErrorCode =
 	| 'token_expired'
 	| 'daily_already_played'
 	| 'room_unavailable'
+	| 'daily_not_finished'
 	| 'unsupported_mode'
 	| 'stale_client'
 	| 'wordlist_unavailable'

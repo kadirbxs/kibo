@@ -64,6 +64,55 @@ describe('Hintçe (Devanagari)', () => {
 		expect(r.accuracy).toBeLessThan(100);
 		expect(r.keylog[0].ok).toBe(false);
 	});
+
+	it('stopOnError=letter: yarım kalan karakter kelimede yanlış olarak kalmaz', () => {
+		const target = 'ऩ'.normalize('NFC');
+		const s = new TypingSession(cfg({ language: 'hi', words: 1, stopOnError: 'letter' }), [target + 'ा']);
+		s.type('न', 0);
+		expect(s.type('ा', 100)).toBe(false); // ़ unutuldu → hata, kabul edilmez
+		expect(s.words[0].typed).toBe('');
+		expect(s.words[0].chars).toEqual(['pending', 'pending']);
+		// Doğru yazımla devam edilebilir ve test biter.
+		s.type('न', 200);
+		s.type('़', 300);
+		s.type('ा', 400);
+		expect(s.finished).toBe(true);
+		expect(s.words[0].correct).toBe(true);
+		expect(s.result().accuracy).toBeLessThan(100);
+		const r = s.result();
+		const rp = replayResult(r);
+		expect(rp.wpm).toBe(r.wpm);
+		expect(rp.accuracy).toBe(r.accuracy);
+	});
+
+	it('stopOnError=letter: yarım karakterden sonra boşluk da onu kelimede bırakmaz', () => {
+		const target = 'ऩ'.normalize('NFC');
+		const s = new TypingSession(cfg({ language: 'hi', words: 2, stopOnError: 'letter' }), [target + 'ा', 'क']);
+		s.type('न', 0);
+		expect(s.space(100)).toBe(false);
+		expect(s.words[0].typed).toBe('');
+		expect(s.words[0].chars).toEqual(['pending', 'pending']);
+	});
+
+	it('master: yarım kalan karakter bir sonraki vuruşta testi başarısız bitirir', () => {
+		const target = 'ऩ'.normalize('NFC');
+		const s = new TypingSession(cfg({ language: 'hi', words: 2, difficulty: 'master' }), [target + 'ा', 'क']);
+		s.type('न', 0);
+		expect(s.finished).toBe(false);
+		s.type('ा', 100);
+		expect(s.finished).toBe(true);
+		expect(s.result().failed).toBe(true);
+	});
+
+	it('master + letter: yarım kalan karakter testi başarısız bitirir', () => {
+		const target = 'ऩ'.normalize('NFC');
+		const c = cfg({ language: 'hi', words: 2, difficulty: 'master', stopOnError: 'letter' });
+		const s = new TypingSession(c, [target + 'ा', 'क']);
+		s.type('न', 0);
+		s.type('ा', 100);
+		expect(s.finished).toBe(true);
+		expect(s.result().failed).toBe(true);
+	});
 });
 
 describe('Bengalce / Tamilce iki parçalı ünlü işaretleri', () => {

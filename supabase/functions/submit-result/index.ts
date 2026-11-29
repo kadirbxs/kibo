@@ -90,6 +90,19 @@ handle('required', async ({ req, env, cors, admin, user, ipKey }) => {
 	if (!v.ok) throw new HttpError(v.error, 422);
 	const r = v.result;
 
+	// 3b) Canlı oda: bitişi atomik olarak sahiplen (yalnız finished_at null iken); ikinci bitiş reddedilir.
+	if (roomId) {
+		const claim = await admin
+			.from('room_players')
+			.update({ finished_at: new Date().toISOString() })
+			.eq('room_id', roomId)
+			.eq('user_id', uid)
+			.is('finished_at', null)
+			.select('user_id');
+		if (claim.error) throw new Error(claim.error.message);
+		if (!claim.data || claim.data.length === 0) throw new HttpError('room_unavailable', 409);
+	}
+
 	// 4) Sonuç satırı (sunucu değerleriyle)
 	const ins = await admin
 		.from('results')
@@ -166,9 +179,10 @@ handle('required', async ({ req, env, cors, admin, user, ipKey }) => {
 	if (roomId) {
 		await admin
 			.from('room_players')
-			.update({ finished_at: new Date().toISOString(), wpm: r.wpm, accuracy: r.accuracy, result_id: resultId })
+			.update({ wpm: r.wpm, accuracy: r.accuracy, result_id: resultId })
 			.eq('room_id', roomId)
-			.eq('user_id', uid);
+			.eq('user_id', uid)
+			.is('result_id', null);
 		const { count } = await admin
 			.from('room_players')
 			.select('user_id', { count: 'exact', head: true })

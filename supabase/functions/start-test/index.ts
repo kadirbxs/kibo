@@ -126,9 +126,28 @@ handle('required', async ({ req, env, cors, admin, user, ipKey }) => {
 		})
 		.select('id')
 		.single();
+	let tokenId: string;
+	let tokenIssuedAt = issuedAt;
+	let tokenExpiresAt = expiresAt;
 	if (error) {
-		if (error.code === '23505') throw new HttpError('daily_already_played', 409);
-		throw new Error(error.message);
+		if (error.code !== '23505') throw new Error(error.message);
+		if (!roomId) throw new HttpError('daily_already_played', 409);
+		// Oda başına tek jeton (test_tokens_room_once_idx): kullanılmamış ve geçerli olanı geri ver.
+		const { data: prev, error: e2 } = await admin
+			.from('test_tokens')
+			.select('id, issued_at, expires_at, used_at')
+			.eq('user_id', uid)
+			.eq('room_id', roomId)
+			.maybeSingle();
+		if (e2) throw new Error(e2.message);
+		if (!prev || prev.used_at || Date.parse(prev.expires_at) <= Date.now()) {
+			throw new HttpError('room_unavailable', 409);
+		}
+		tokenId = prev.id;
+		tokenIssuedAt = new Date(prev.issued_at);
+		tokenExpiresAt = new Date(prev.expires_at);
+	} else {
+		tokenId = tok.id;
 	}
 	if (dailyDate) {
 		// Aynı gün zaten sayılmış sonuç varsa (eski jeton temizlenmiş olsa bile) reddet.
@@ -141,11 +160,11 @@ handle('required', async ({ req, env, cors, admin, user, ipKey }) => {
 	}
 
 	const res: StartTestResponse = {
-		token: await signToken(env.tokenSecret, tok.id, issuedAt.getTime()),
+		token: await signToken(env.tokenSecret, tokenId, tokenIssuedAt.getTime()),
 		seed,
 		config,
-		issuedAt: issuedAt.toISOString(),
-		expiresAt: expiresAt.toISOString(),
+		issuedAt: tokenIssuedAt.toISOString(),
+		expiresAt: tokenExpiresAt.toISOString(),
 		...(dailyDate ? { dailyDate } : {})
 	};
 	return json(res, 200, cors);
