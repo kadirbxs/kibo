@@ -8,6 +8,7 @@
 	import CommandPalette from '#lib/components/layout/CommandPalette.svelte';
 	import LanguagePicker from '#lib/components/language/LanguagePicker.svelte';
 	import LocaleBanner from '#lib/components/layout/LocaleBanner.svelte';
+	import AccountHost from '#lib/components/account/AccountHost.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -66,6 +67,7 @@
 
 <CommandPalette {lang} path={basePath} />
 <LanguagePicker {lang} />
+<AccountHost {lang} />
 
 <style>
 	.shell {

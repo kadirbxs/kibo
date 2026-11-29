@@ -5,6 +5,7 @@
 	import { listResults } from '#lib/stores/history.ts';
 	import DataControls from '#lib/components/stats/DataControls.svelte';
 	import GoalSetting from '#lib/components/stats/GoalSetting.svelte';
+	import AccountSettings from '#lib/components/account/AccountSettings.svelte';
 	import { resetSettings, settings, type Settings } from '#lib/stores/settings.svelte.ts';
 	import {
 		availableOptions,
@@ -28,7 +29,7 @@
 	/** Görünür bölüm (yan menüde işaretlenir). */
 	let activeGroup = $state<string>(SETTING_GROUPS[0]);
 
-	const groups = $derived([...SETTING_GROUPS, 'data' as const]);
+	const groups = $derived([...SETTING_GROUPS, 'data' as const, 'account' as const]);
 
 	onMount(() => {
 		void refreshCount();
@@ -309,6 +310,11 @@
 						</button>
 					</div>
 				</div>
+			</section>
+
+			<section id="group-account" aria-labelledby="h-account">
+				<h2 id="h-account">{t.settings.groups.account}</h2>
+				<AccountSettings {t} {lang} />
 			</section>
 
 			<p class="status" role="status" aria-live="polite">{status}</p>
