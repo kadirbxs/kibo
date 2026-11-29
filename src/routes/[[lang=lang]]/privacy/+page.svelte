@@ -7,7 +7,7 @@
 	const lang = $derived(langFromParam(params.lang));
 	const t = $derived(getT(lang));
 	const p = $derived(t.privacy);
-	const UPDATED = '2026-11-28';
+	const UPDATED = '2026-11-29';
 </script>
 
 <svelte:head>
@@ -24,6 +24,15 @@
 
 	<h2>{p.keylogTitle}</h2>
 	<p>{p.keylog}</p>
+
+	<h2 id="accounts">{p.accountsTitle}</h2>
+	<p>{p.accounts}</p>
+
+	<h2>{p.accountsControlTitle}</h2>
+	<p>
+		{p.accountsControl}
+		<a href={href('/settings/', lang) + '#group-account'}>{t.settings.groups.account}</a>
+	</p>
 
 	<h2>{p.analyticsTitle}</h2>
 	<p>{p.analytics}</p>
