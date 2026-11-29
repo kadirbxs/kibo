@@ -14,7 +14,9 @@
 		smoothCaret = true,
 		pace = null,
 		paceMs = 100,
-		dimmed = false
+		dimmed = false,
+		lang,
+		dir = 'ltr'
 	}: {
 		views: WordView[];
 		/** aktif kelime */
@@ -29,6 +31,10 @@
 		paceMs?: number;
 		/** odak kaybında bulanıklaştır */
 		dimmed?: boolean;
+		/** metnin dili (yazı tipi seçimi, ekran okuyucu) */
+		lang?: string;
+		/** yazı yönü; RTL dillerde kelimeler sağdan sola dizilir, imleç mantıksal konumda */
+		dir?: 'ltr' | 'rtl' | 'auto';
 	} = $props();
 
 	/** Satır adımı em cinsinden: kelime yüksekliği 1.6em + satır arası 0.4em. */
@@ -69,7 +75,13 @@
 </script>
 
 <div class="viewport" class:dimmed>
-	<div class="inner" bind:this={inner} style:transform="translateY({-scrollLine * LINE_EM}em)">
+	<div
+		class="inner"
+		bind:this={inner}
+		{lang}
+		{dir}
+		style:transform="translateY({-scrollLine * LINE_EM}em)"
+	>
 		{#each views as w, i (i)}
 			<Word {w} {blind} />
 		{/each}
@@ -125,5 +137,21 @@
 		transition: transform 180ms var(--ease);
 		user-select: none;
 		-webkit-user-select: none;
+	}
+
+	/*
+	 * Test yazı tiplerinin (JetBrains/Roboto/Plex Mono) Arapça/İbranice glifi yok; zincirin sonundaki
+	 * eş aralıklı yedekler (Cascadia/Courier) bitişik yazıyı bozuk ve okunaksız gösterir. Bu dillerde
+	 * doğal metin yazı tipleri kullanılır. Devanagari/Bengalce/Tamilce zaten sistem yazı tipine düşer.
+	 */
+	.inner:lang(ar),
+	.inner:lang(fa),
+	.inner:lang(ur) {
+		font-family:
+			'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, sans-serif;
+	}
+
+	.inner:lang(he) {
+		font-family: 'Segoe UI', 'Noto Sans Hebrew', 'Arial Hebrew', Arial, sans-serif;
 	}
 </style>

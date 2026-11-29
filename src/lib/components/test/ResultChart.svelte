@@ -173,7 +173,7 @@
 		display: inline-block;
 		width: 0.9em;
 		height: 2px;
-		margin-right: 0.4em;
+		margin-inline-end: 0.4em;
 		vertical-align: middle;
 		background: var(--accent);
 	}

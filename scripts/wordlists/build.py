@@ -10,6 +10,11 @@ Küfür filtresi: LDNOOBW (CC-BY 4.0), yoksa yerel ek liste.
        static/words/manifest.json      (dil başına üretilebilen boyutlar)
 Elle derlenmiş tr/en 200 ve 1k listelerine DOKUNMAZ (yalnızca 5k/10k üretir).
 
+İnceleme: her dil için scripts/wordlists/exclude/<code>.txt (satır başına bir kelime, # yorum)
+elle gözden geçirilen çöpleri (özel ad, marka, İngilizce, kısaltma, parça, küfür) çıkarır.
+JSON elle düzenlenmez — exclude listesi güncellenip üreteç yeniden çalıştırılır.
+REVIEW_MAX: incelemeyi büyük boyutlarda geçemeyen dilde yayınlanan en büyük boyut (ör. "1k").
+
 Kullanım (scratch venv):
   python -m venv .venv-wf && .venv-wf/Scripts/pip install wordfreq
   .venv-wf/Scripts/python scripts/wordlists/build.py [--only tr,de] [--dry]
@@ -25,11 +30,13 @@ import unicodedata
 import urllib.request
 from pathlib import Path
 
+import re
 import regex  # wordfreq bağımlılığı; \p{...} desteği için
 import wordfreq
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "static" / "words"
+EXCLUDE = Path(__file__).resolve().parent / "exclude"
 CACHE = Path(os.environ.get("KIBO_WF_CACHE", ROOT / ".cache" / "wordlists"))
 
 VERSION = 1
@@ -82,10 +89,22 @@ LANGS: dict[str, tuple[str, str, str, str, str, str | None]] = {
     "hi": ("hindi", "हिन्दी", "ltr", "hi", r"\p{Script=Devanagari}", "hi"),
     "bn": ("bengali", "বাংলা", "ltr", "bn", r"\p{Script=Bengali}", None),
     "ta": ("tamil", "தமிழ்", "ltr", "ta", r"\p{Script=Tamil}", None),
+    # Korece: wordfreq Korece'yi biçimbirimlere böler (는, 을, 하, 에 …) — yazma testi için
+    # kullanılamaz (eojeol tabanlı ayrı bir kaynak gerekir). Manifestte YOK.
     "ko": ("korean", "한국어", "ltr", "ko", r"\p{Script=Hangul}", "ko"),
 }
-# Boşluksuz yazılan diller (ja, zh) ve hece tabanlı vi ikinci aşamada.
-SKIP = {"vi"}
+# Boşluksuz yazılan diller (ja, zh) ve hece tabanlı vi ikinci aşamada; ko yukarıdaki nedenle.
+SKIP = {"vi", "ko"}
+# İncelemeyi büyük boyutlarda geçemeyen diller: en fazla bu boyut yayınlanır.
+# İnceleme (Faz C): fa/ur 5k–10k örneklerinde ~%17–20, hi/bn/ta ~%11–15 çöp (özel ad, parça,
+# harf adı) kaldı → 10k yayınlanmaz.
+# id/ms/fil: 10k ~%11–16 İngilizce/Taglish, özel ad, ek parçaları.
+REVIEW_MAX: dict[str, str] = {
+    "fa": "5k", "ur": "5k", "hi": "5k", "bn": "5k", "ta": "5k", "id": "5k", "ms": "5k", "fil": "5k",
+}
+# Dile özgü yasak harfler: standart Farsça/Urduca klavyede yazılmayan Arapça biçimler (ی ک ہ
+# yerine ي ك ة ى ه). Desene negatif ileri bakış olarak girer → doğrulayıcı da uygular.
+REJECT_CHARS: dict[str, str] = {"fa": "يىكة", "ur": "يىكةه"}
 
 LDNOOBW = "https://raw.githubusercontent.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/master/{}"
 
@@ -120,18 +139,53 @@ def profanity(code: str | None) -> set[str]:
     return words
 
 
-def word_ok_fn(alphabet: str):
+def word_pattern(alphabet: str, reject: str = "") -> str:
+    """Hem Python `regex` hem JS (`u` bayrağı) ile aynı anlamda çalışan kelime deseni.
+
+    Betik dillerinde: ilk karakter o betikten bir harf; sonrakiler o betikten (ya da Inherited)
+    harf veya birleşik işaret. Rakam, noktalama, ZWNJ (Cf) ve başka betikler dışarıda kalır.
+    Alfabe dillerinde: izinli küçük harf kümesi. Manifestte `pattern` olarak yayınlanır
+    (scripts/validate-data.mjs aynı deseni kullanır).
+    """
+    neg = "(?!.*[" + reject + "])" if reject else ""
     if alphabet.startswith("\\p"):
-        rx = regex.compile(rf"^(?:{alphabet}|\p{{M}})+$")
-        return lambda w: bool(rx.match(w)) and any(unicodedata.category(c).startswith("L") for c in w)
-    allowed = set(alphabet)
-    return lambda w: all(c in allowed for c in w)
+        sc = alphabet
+        return (
+            "^" + neg + "(?:(?=" + sc + r")\p{L})(?:(?=[" + sc + r"\p{Script=Inherited}])[\p{L}\p{M}])*$"
+        )
+    return "^" + neg + "[" + "".join(sorted(set(alphabet))) + "]+$"
+
+
+def word_ok_fn(alphabet: str, reject: str = ""):
+    rx = regex.compile(word_pattern(alphabet, reject))
+    return lambda w: bool(rx.match(w))
+
+
+def load_exclude(code: str) -> set[str]:
+    f = EXCLUDE / f"{code}.txt"
+    if not f.exists():
+        return set()
+    out = set()
+    for line in f.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            out.add(unicodedata.normalize("NFC", line))
+    return out
+
+
+def fix_word(code: str, w: str) -> str:
+    w = unicodedata.normalize("NFC", w)
+    if code == "el":
+        # wordfreq casefold ς → σ yapar; Yunancada sözcük sonu sigma ς yazılır.
+        w = re.sub("σ$", "ς", w)
+    return w
 
 
 def build(code: str, dry: bool) -> dict:
     wid, native, direction, case_locale, alphabet, ldn = LANGS[code]
-    ok = word_ok_fn(alphabet)
+    ok = word_ok_fn(alphabet, REJECT_CHARS.get(code, ""))
     bad = profanity(ldn)
+    excl = load_exclude(code)
     freqs = wordfreq.get_frequency_dict(code)
     en_freqs = EN_FREQS()
     zipf = lambda f: 9 + math.log10(f) if f > 0 else 0.0
@@ -140,12 +194,14 @@ def build(code: str, dry: bool) -> dict:
     is_latin = not alphabet.startswith("\\p")
     words: list[str] = []
     seen: set[str] = set()
-    dropped = {"chars": 0, "short": 0, "profane": 0, "english": 0, "rare": 0}
-    for w in raw:
-        w = unicodedata.normalize("NFC", w)
+    dropped = {"chars": 0, "short": 0, "profane": 0, "english": 0, "excluded": 0, "rare": 0}
+    for rw in raw:
+        w = fix_word(code, rw)
         if w in seen:
             continue
-        z = zipf(freqs.get(w, 0.0))
+        # Sıklık HAM anahtarla aranır: wordfreq bazı kelimeleri ayrışık saklar (el "μαΐου" =
+        # ι + ̈ + ́); NFC anahtarla aranınca 0 çıkıp döngüyü erken kesiyordu (el yalnız 983 kelime).
+        z = zipf(freqs.get(rw, 0.0) or freqs.get(w, 0.0))
         if z < MIN_ZIPF:
             dropped["rare"] += 1
             break  # liste frekansa göre sıralı; gerisi daha seyrek
@@ -158,6 +214,9 @@ def build(code: str, dry: bool) -> dict:
         if w in bad or any(len(b) >= 6 and b in w for b in bad):
             dropped["profane"] += 1
             continue
+        if w in excl:
+            dropped["excluded"] += 1
+            continue
         # Latin betikli dillerde İngilizce sızıntısını ele: İngilizcede belirgin daha sık ise at.
         if is_latin and code != "en" and zipf(en_freqs.get(w, 0.0)) - z > 0.8:
             dropped["english"] += 1
@@ -168,6 +227,8 @@ def build(code: str, dry: bool) -> dict:
             break
 
     sizes = [s for s, n in SIZES.items() if len(words) >= n]
+    if code in REVIEW_MAX:
+        sizes = sizes[: list(SIZES).index(REVIEW_MAX[code]) + 1]
     if not dry:
         OUT.mkdir(parents=True, exist_ok=True)
         for s in sizes:
@@ -185,6 +246,7 @@ def build(code: str, dry: bool) -> dict:
         "dir": direction,
         "caseLocale": case_locale,
         "sizes": sizes,
+        "pattern": word_pattern(alphabet, REJECT_CHARS.get(code, "")),
     }
 
 
@@ -204,6 +266,13 @@ def main() -> None:
         if a.sample:
             print("   ", " ".join(wordfreq.top_n_list(c, a.sample)))
     if not a.dry and not a.only:
+        # Yayınlanmayan dil/boyut dosyalarını sil (ör. ko, ya da REVIEW_MAX ile kısılan boyutlar).
+        keep = {f"{m['code']}_{s}.json" for m in manifest for s in m["sizes"]}
+        keep |= {f"{c}_{s}.json" for c, s in HAND_MADE}
+        for f in OUT.glob("*_*.json"):
+            if f.name not in keep:
+                print(f"  - siliniyor: {f.name}")
+                f.unlink()
         (OUT / "manifest.json").write_text(
             json.dumps({"version": VERSION, "source": "wordfreq (CC-BY-SA 4.0)", "languages": manifest},
                        ensure_ascii=False, indent="\t") + "\n",

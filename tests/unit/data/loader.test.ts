@@ -53,7 +53,7 @@ describe('loader', () => {
 	it('geçersiz argümanı reddeder', async () => {
 		// kayıtsız dil / dilde olmayan boyut / alıntısı olmayan dil
 		await expect(loadWords('xx', '200')).rejects.toThrow(/Geçersiz/);
-		await expect(loadWords('tr', '10k')).rejects.toThrow(/Geçersiz/);
+		await expect(loadWords('tr', '3k' as never)).rejects.toThrow(/Geçersiz/);
 		await expect(loadQuotes('xx')).rejects.toThrow(/Geçersiz/);
 	});
 });

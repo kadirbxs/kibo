@@ -1,8 +1,14 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Mode, PracticeKind, QuoteLength, Wordlist } from '#lib/engine/types.ts';
-	import { TYPING_LANGUAGES, getTypingLanguage } from '#lib/data/languages.ts';
-	import type { Dict } from '#lib/i18n/index.ts';
+	import type { Mode, PracticeKind, QuoteLength } from '#lib/engine/types.ts';
+	import {
+		getTypingLanguage,
+		hasQuotes,
+		typingLanguageLabel,
+		typingLanguageName
+	} from '#lib/data/languages.ts';
+	import { fmt, type Dict } from '#lib/i18n/index.ts';
+	import { openLanguagePicker } from '#lib/stores/ui.svelte.ts';
 	import {
 		settings,
 		SETTING_RANGES,
@@ -12,17 +18,20 @@
 
 	let { t, hidden = false }: { t: Dict; hidden?: boolean } = $props();
 
-	const MODES: Mode[] = ['time', 'words', 'quote', 'zen', 'custom', 'practice'];
+	const ALL_MODES: Mode[] = ['time', 'words', 'quote', 'zen', 'custom', 'practice'];
+	// Alıntı seti olmayan dillerde alıntı modu gizlenir.
+	const MODES = $derived(ALL_MODES.filter((m) => m !== 'quote' || hasQuotes(settings.language)));
 	const QUOTE_LENGTHS: QuoteLength[] = ['short', 'medium', 'long', 'all'];
 	const PRACTICE_KINDS: PracticeKind[] = ['weak', 'missed'];
-	// Faz C'de aranabilir bir dil seçici gelecek; şimdilik kayıttaki tüm diller düğme.
-	const LANGS = TYPING_LANGUAGES;
-	const LISTS = $derived<readonly Wordlist[]>(
-		getTypingLanguage(settings.language)?.sizes ?? ['200']
-	);
 
 	const generated = $derived(settings.mode === 'time' || settings.mode === 'words');
 	const hasLanguage = $derived(settings.mode !== 'zen' && settings.mode !== 'custom');
+	/** Mod çubuğundaki dil düğmesi: üretilen modlarda boyutla ('turkish 1k'), diğerlerinde dil adı. */
+	const langLabel = $derived(
+		generated || settings.mode === 'practice'
+			? typingLanguageLabel(settings.language, settings.wordlist)
+			: (getTypingLanguage(settings.language)?.name ?? settings.language)
+	);
 	const presets = $derived<readonly number[]>(
 		settings.mode === 'time' ? TIME_PRESETS : settings.mode === 'words' ? WORD_PRESETS : []
 	);
@@ -189,40 +198,22 @@
 
 	{#if hasLanguage}
 		<div class="plate">
-			<div class="sub" role="group" aria-label={t.modeBar.language}>
-				{#each LANGS as l (l.code)}
-					<button
-						type="button"
-						class="keycap quiet homing sm"
-						aria-pressed={settings.language === l.code}
-						title={l.nativeName}
-						lang={l.code}
-						onclick={() => (settings.language = l.code)}
-					>
-						<span aria-hidden="true">{l.code}</span><span class="visually-hidden">
-							{l.nativeName}
-						</span>
-					</button>
-				{/each}
-			</div>
-			{#if generated}
-				<span class="gap" aria-hidden="true"></span>
-				<div class="sub" role="group" aria-label={t.modeBar.wordlist}>
-					{#each LISTS as l (l)}
-						<button
-							type="button"
-							class="keycap quiet homing sm num"
-							aria-pressed={settings.wordlist === l}
-							title={t.wordlist[l]}
-							onclick={() => (settings.wordlist = l)}
-						>
-							<span aria-hidden="true">{l}</span><span class="visually-hidden">
-								{t.wordlist[l]}
-							</span>
-						</button>
-					{/each}
-				</div>
-			{/if}
+			<button
+				type="button"
+				class="keycap quiet sm lang"
+				aria-haspopup="dialog"
+				aria-label={fmt(t.langPicker.open, { current: langLabel })}
+				title={typingLanguageName(settings.language)}
+				onclick={openLanguagePicker}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="12" cy="12" r="9" />
+					<path
+						d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"
+					/>
+				</svg>
+				<span>{langLabel}</span>
+			</button>
 		</div>
 	{/if}
 </div>
@@ -294,18 +285,18 @@
 		max-width: 100%;
 	}
 
-	.sub {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
+	.lang {
+		gap: 0.4rem;
+		font-family: var(--font-mono);
 	}
 
-	/* Plaka içinde iki alt grup arasında ince ayraç. */
-	.gap {
-		align-self: stretch;
-		width: 1px;
-		margin: 4px 2px 7px;
-		background: var(--line);
+	.lang svg {
+		width: 0.95rem;
+		height: 0.95rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		opacity: 0.8;
 	}
 
 	.num {

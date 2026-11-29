@@ -191,7 +191,7 @@
 
 	.swatch.l0 {
 		background: var(--c0);
-		margin-left: 4px;
+		margin-inline-start: 4px;
 	}
 	.swatch.l1 {
 		background: var(--c1);
@@ -204,7 +204,7 @@
 	}
 	.swatch.l4 {
 		background: var(--c4);
-		margin-right: 4px;
+		margin-inline-end: 4px;
 	}
 
 	@media (forced-colors: active) {

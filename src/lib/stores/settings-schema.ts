@@ -1,6 +1,6 @@
 // Ayarların tanımı: ayarlar sayfası ve komut paleti aynı listeden üretilir.
 import type { Dict } from '#lib/i18n/index.ts';
-import { typingLanguageName } from '#lib/data/languages.ts';
+import { hasQuotes, hasWordlist, typingLanguageName } from '#lib/data/languages.ts';
 import {
 	SETTING_OPTIONS,
 	SETTING_RANGES,
@@ -124,4 +124,18 @@ export function optionLabel(
 			return entry ? pick(entry) : v;
 		}
 	}
+}
+
+/**
+ * Seçili test diline göre gösterilecek seçenekler (ayarlar sayfası, komut paleti): liste boyutu
+ * yalnız dilde olanlar; alıntı seti olmayan dilde alıntı modu yok.
+ */
+export function availableOptions(
+	key: keyof Settings,
+	options: readonly string[],
+	s: Pick<Settings, 'language'>
+): readonly string[] {
+	if (key === 'wordlist') return options.filter((o) => hasWordlist(s.language, o));
+	if (key === 'mode' && !hasQuotes(s.language)) return options.filter((o) => o !== 'quote');
+	return options;
 }

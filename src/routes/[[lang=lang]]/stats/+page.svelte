@@ -130,8 +130,13 @@
 	}
 
 	const MODE_FILTERS: readonly (ModeCategory | 'all')[] = ['all', ...MODE_CATEGORIES];
-	const LANGS: readonly TypingLang[] = TYPING_LANGUAGES.map((l) => l.code);
-	const LANG_FILTERS: readonly (TypingLang | 'all')[] = ['all', ...LANGS];
+	// 38+ dil var: yalnız geçmişte kullanılan diller (ve seçili test dili) süzgeç olarak gösterilir.
+	const LANGS = $derived.by<readonly TypingLang[]>(() => {
+		const used = new Set((results ?? []).map((r) => r.config.language));
+		used.add(settings.language);
+		return TYPING_LANGUAGES.map((l) => l.code).filter((c) => used.has(c));
+	});
+	const LANG_FILTERS = $derived<readonly (TypingLang | 'all')[]>(['all', ...LANGS]);
 
 	const modeLabels = $derived<Record<ModeCategory | 'all', string>>({
 		all: t.stats.all,
@@ -575,7 +580,7 @@
 	th,
 	td {
 		padding: var(--sp-2) var(--sp-3);
-		text-align: left;
+		text-align: start;
 		border-bottom: 1px solid var(--line);
 		vertical-align: baseline;
 	}
@@ -591,7 +596,7 @@
 	}
 
 	.n {
-		text-align: right;
+		text-align: end;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}

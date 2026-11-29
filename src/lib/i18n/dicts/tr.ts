@@ -643,5 +643,20 @@ export const tr: Dict = {
 		error: 'Bir şeyler ters gitti.',
 		backHome: 'teste dön',
 		notFound: 'Sayfa bulunamadı.'
+	},
+	// Faz C — test dili seçici (LanguagePicker)
+	langPicker: {
+		title: 'Test dili',
+		open: 'test dilini değiştir ({current})',
+		search: 'dil ara — ad, yerel ad ya da kod',
+		recent: 'son kullanılanlar',
+		all: 'tüm diller',
+		empty: 'eşleşen dil yok',
+		sizes: 'kelime listesi boyutu',
+		hint: '↑↓ dil · ←→ boyut · enter seç · esc kapat',
+		paletteSearch: 'tüm dillerde ara…',
+		paletteCommand: 'test dili…',
+		rtl: 'sağdan sola',
+		count: '{n} dil'
 	}
 };

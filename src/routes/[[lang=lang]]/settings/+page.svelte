@@ -7,6 +7,7 @@
 	import GoalSetting from '#lib/components/stats/GoalSetting.svelte';
 	import { resetSettings, settings, type Settings } from '#lib/stores/settings.svelte.ts';
 	import {
+		availableOptions,
 		optionLabel,
 		settingLabel,
 		SETTING_DEFS,
@@ -14,6 +15,8 @@
 		type SettingDef
 	} from '#lib/stores/settings-schema.ts';
 	import { themes } from '#lib/themes/index.ts';
+	import { getTypingLanguage, hasWordlist, typingLanguageLabel } from '#lib/data/languages.ts';
+	import { openLanguagePicker } from '#lib/stores/ui.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -127,6 +130,25 @@
 										<span class="led" aria-hidden="true"></span>
 										<span class="state">{on ? t.settings.on : t.settings.off}</span>
 									</button>
+								{:else if def.kind === 'enum' && def.key === 'language'}
+									{@const info = getTypingLanguage(settings.language)}
+									<!-- 38+ dil: çip yerine aranabilir seçici -->
+									<button
+										type="button"
+										class="keycap sm lang-btn"
+										aria-haspopup="dialog"
+										aria-labelledby={`${id}-label ${id}-current`}
+										aria-describedby={`${id}-desc`}
+										onclick={openLanguagePicker}
+									>
+										<span id={`${id}-current`} class="mono">
+											{typingLanguageLabel(settings.language, settings.wordlist)}
+										</span>
+										{#if info}
+											<span class="native" lang={info.code} dir={info.dir}>{info.nativeName}</span>
+										{/if}
+										<span aria-hidden="true">▾</span>
+									</button>
 								{:else if def.kind === 'enum'}
 									<div
 										class="plate"
@@ -134,7 +156,7 @@
 										aria-labelledby={`${id}-label`}
 										aria-describedby={`${id}-desc`}
 									>
-										{#each def.options as opt (opt)}
+										{#each availableOptions(def.key, def.options, settings) as opt (opt)}
 											<label
 												class="keycap quiet homing sm"
 												class:is-down={settings[def.key] === opt}
@@ -393,7 +415,7 @@
 
 	.row:target {
 		box-shadow: inset 3px 0 0 var(--accent);
-		padding-left: var(--sp-3);
+		padding-inline-start: var(--sp-3);
 	}
 
 	h3 {
@@ -486,7 +508,7 @@
 	output {
 		color: var(--text-dim);
 		min-width: 4.5rem;
-		text-align: right;
+		text-align: end;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -629,5 +651,19 @@
 		.row {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+
+	.lang-btn {
+		gap: var(--sp-2);
+	}
+
+	.lang-btn .mono {
+		font-family: var(--font-mono);
+	}
+
+	.lang-btn .native {
+		color: var(--legend-dim);
+		font-size: var(--fs-sm);
+		unicode-bidi: isolate;
 	}
 </style>

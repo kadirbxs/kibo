@@ -194,7 +194,7 @@
 	}
 
 	.sub {
-		margin-left: auto;
+		margin-inline-start: auto;
 		font-size: var(--fs-xs);
 		color: var(--text-dim);
 		font-variant-numeric: tabular-nums;

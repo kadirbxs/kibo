@@ -13,7 +13,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyz]+$"
 		},
 		{
 			"code": "tr",
@@ -26,7 +27,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnoprstuvyzçöüğış]+$"
 		},
 		{
 			"code": "de",
@@ -39,7 +41,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzßäöü]+$"
 		},
 		{
 			"code": "fr",
@@ -52,7 +55,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzàâæçèéêëîïôùûüÿœ]+$"
 		},
 		{
 			"code": "es",
@@ -65,7 +69,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzáéíñóúü]+$"
 		},
 		{
 			"code": "pt",
@@ -78,7 +83,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzàáâãçéêíóôõú]+$"
 		},
 		{
 			"code": "it",
@@ -91,7 +97,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzàèéìíîòóùú]+$"
 		},
 		{
 			"code": "nl",
@@ -104,7 +111,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzèéëïöü]+$"
 		},
 		{
 			"code": "pl",
@@ -117,7 +125,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzóąćęłńśźż]+$"
 		},
 		{
 			"code": "cs",
@@ -130,7 +139,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzáéíóúýčďěňřšťůž]+$"
 		},
 		{
 			"code": "sk",
@@ -143,7 +153,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzáäéíóôúýčďĺľňŕšťž]+$"
 		},
 		{
 			"code": "sl",
@@ -156,7 +167,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzčšž]+$"
 		},
 		{
 			"code": "sh",
@@ -169,7 +181,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzćčđšž]+$"
 		},
 		{
 			"code": "hu",
@@ -182,7 +195,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzáéíóöúüőű]+$"
 		},
 		{
 			"code": "ro",
@@ -195,7 +209,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzâîășț]+$"
 		},
 		{
 			"code": "sv",
@@ -208,7 +223,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzäåö]+$"
 		},
 		{
 			"code": "da",
@@ -221,7 +237,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzåæø]+$"
 		},
 		{
 			"code": "nb",
@@ -234,7 +251,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzåæø]+$"
 		},
 		{
 			"code": "fi",
@@ -247,7 +265,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzäåö]+$"
 		},
 		{
 			"code": "is",
@@ -260,7 +279,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzáæéíðóöúýþ]+$"
 		},
 		{
 			"code": "lt",
@@ -273,7 +293,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyząčėęįšūųž]+$"
 		},
 		{
 			"code": "lv",
@@ -286,7 +307,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzāčēģīķļņšūž]+$"
 		},
 		{
 			"code": "ca",
@@ -299,7 +321,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzàçèéíïòóúü]+$"
 		},
 		{
 			"code": "id",
@@ -310,9 +333,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyz]+$"
 		},
 		{
 			"code": "ms",
@@ -323,9 +346,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyz]+$"
 		},
 		{
 			"code": "fil",
@@ -336,9 +359,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^[abcdefghijklmnopqrstuvwxyzñ]+$"
 		},
 		{
 			"code": "ru",
@@ -351,7 +374,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[абвгдежзийклмнопрстуфхцчшщъыьэюяё]+$"
 		},
 		{
 			"code": "uk",
@@ -364,7 +388,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[абвгдежзийклмнопрстуфхцчшщьюяєіїґ]+$"
 		},
 		{
 			"code": "bg",
@@ -377,7 +402,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[абвгдежзийклмнопрстуфхцчшщъьюя]+$"
 		},
 		{
 			"code": "mk",
@@ -390,7 +416,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^[абвгдежзиклмнопрстуфхцчшѓѕјљњќџ]+$"
 		},
 		{
 			"code": "el",
@@ -399,8 +426,12 @@
 			"dir": "ltr",
 			"caseLocale": "el",
 			"sizes": [
-				"200"
-			]
+				"200",
+				"1k",
+				"5k",
+				"10k"
+			],
+			"pattern": "^[ΐάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ]+$"
 		},
 		{
 			"code": "ar",
@@ -413,7 +444,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^(?:(?=\\p{Script=Arabic})\\p{L})(?:(?=[\\p{Script=Arabic}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "fa",
@@ -424,9 +456,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^(?!.*[يىكة])(?:(?=\\p{Script=Arabic})\\p{L})(?:(?=[\\p{Script=Arabic}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "ur",
@@ -437,9 +469,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^(?!.*[يىكةه])(?:(?=\\p{Script=Arabic})\\p{L})(?:(?=[\\p{Script=Arabic}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "he",
@@ -452,7 +484,8 @@
 				"1k",
 				"5k",
 				"10k"
-			]
+			],
+			"pattern": "^(?:(?=\\p{Script=Hebrew})\\p{L})(?:(?=[\\p{Script=Hebrew}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "hi",
@@ -463,9 +496,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^(?:(?=\\p{Script=Devanagari})\\p{L})(?:(?=[\\p{Script=Devanagari}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "bn",
@@ -476,9 +509,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^(?:(?=\\p{Script=Bengali})\\p{L})(?:(?=[\\p{Script=Bengali}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		},
 		{
 			"code": "ta",
@@ -489,22 +522,9 @@
 			"sizes": [
 				"200",
 				"1k",
-				"5k",
-				"10k"
-			]
-		},
-		{
-			"code": "ko",
-			"name": "korean",
-			"nativeName": "한국어",
-			"dir": "ltr",
-			"caseLocale": "ko",
-			"sizes": [
-				"200",
-				"1k",
-				"5k",
-				"10k"
-			]
+				"5k"
+			],
+			"pattern": "^(?:(?=\\p{Script=Tamil})\\p{L})(?:(?=[\\p{Script=Tamil}\\p{Script=Inherited}])[\\p{L}\\p{M}])*$"
 		}
 	]
 }

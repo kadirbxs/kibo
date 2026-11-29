@@ -111,15 +111,14 @@
 
 	small {
 		font-size: 0.55em;
-		margin-left: 0.25em;
+		margin-inline-start: 0.25em;
 		font-weight: 400;
 		color: var(--text-dim);
 	}
 
 	.bar {
 		position: absolute;
-		left: 0;
-		right: 0;
+		inset-inline: 0;
 		bottom: -0.35rem;
 		height: 2px;
 		border-radius: 2px;

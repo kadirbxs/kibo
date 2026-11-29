@@ -636,6 +636,21 @@ export const en = {
 		error: 'Something went wrong.',
 		backHome: 'back to the test',
 		notFound: 'Page not found.'
+	},
+	// Faz C — test dili seçici (LanguagePicker)
+	langPicker: {
+		title: 'Test language',
+		open: 'change test language ({current})',
+		search: 'search languages — name, native name or code',
+		recent: 'recent',
+		all: 'all languages',
+		empty: 'no matching languages',
+		sizes: 'word list size',
+		hint: '↑↓ language · ←→ size · enter select · esc close',
+		paletteSearch: 'search all languages…',
+		paletteCommand: 'test language…',
+		rtl: 'right-to-left',
+		count: '{n} languages'
 	}
 };
 

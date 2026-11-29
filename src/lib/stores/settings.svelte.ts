@@ -15,6 +15,7 @@ import type {
 import {
 	TYPING_LANGUAGES,
 	WORDLIST_SIZES,
+	hasQuotes,
 	hasWordlist,
 	isTypingLang
 } from '#lib/data/languages.ts';
@@ -180,6 +181,8 @@ export function sanitizeSettings(input: unknown): Settings {
 	}
 	// Seçili dilde olmayan liste boyutu → en küçük liste.
 	if (!hasWordlist(out.language, out.wordlist)) out.wordlist = '200';
+	// Alıntı seti olmayan dilde alıntı modu olmaz → süre modu.
+	if (out.mode === 'quote' && !hasQuotes(out.language)) out.mode = 'time';
 	return out;
 }
 
@@ -247,6 +250,10 @@ if (typeof window !== 'undefined') {
 		// Dil değişince o dilde olmayan liste boyutu seçili kalmasın.
 		$effect(() => {
 			if (!hasWordlist(settings.language, settings.wordlist)) settings.wordlist = '200';
+		});
+		// Alıntısı olmayan dile geçilince alıntı modu süre moduna döner.
+		$effect(() => {
+			if (settings.mode === 'quote' && !hasQuotes(settings.language)) settings.mode = 'time';
 		});
 	});
 

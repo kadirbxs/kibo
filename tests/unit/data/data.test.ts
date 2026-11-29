@@ -132,3 +132,51 @@ describe('validateAll', () => {
 		expect(v.validateQuoteData(badQ, 'en').length).toBeGreaterThan(0);
 	});
 });
+
+describe('manifest ve tüm diller', () => {
+	const manifest = read<{
+		languages: { code: string; sizes: string[]; pattern: string; dir: string }[];
+	}>('words', 'manifest.json');
+
+	it('manifest yapısı geçerli, korece yok', () => {
+		expect(v.validateManifest(manifest)).toEqual([]);
+		const codes = manifest.languages.map((l) => l.code);
+		expect(codes).toEqual(expect.arrayContaining(['en', 'tr', 'ar', 'hi', 'el', 'he']));
+		expect(codes).not.toContain('ko');
+	});
+
+	it('betik desenleri: harf + birleşik işaret; rakam, Latin ve ZWNJ dışarıda', () => {
+		const re = (code: string) =>
+			new RegExp(manifest.languages.find((l) => l.code === code)!.pattern, 'u');
+		expect(re('ar').test('كتاب')).toBe(true);
+		expect(re('ar').test('كتاب١')).toBe(false);
+		expect(re('ar').test('book')).toBe(false);
+		expect(re('hi').test('नमस्ते')).toBe(true);
+		expect(re('hi').test('ाक')).toBe(false); // bağımlı ünlü işaretiyle başlayamaz
+		expect(re('fa').test('می‌خواهم')).toBe(false);
+		expect(re('el').test('καλημέρα')).toBe(true);
+		expect(re('de').test('straße')).toBe(true);
+		expect(re('de').test('Straße')).toBe(false);
+	});
+
+	it('her dil ve boyut doğrulanır (üretilen listeler önek zinciri)', () => {
+		for (const l of manifest.languages) {
+			for (const s of l.sizes) {
+				const data = read<WordData>('words', `${l.code}_${s}.json`);
+				expect(v.validateWordData(data, l.code, s, { manifest })).toEqual([]);
+			}
+		}
+	});
+
+	it('el: sözcük sonu sigma ς, sözcük içi σ', () => {
+		const el = read<WordData>('words', 'el_1k.json').words;
+		expect(el.some((w) => w.endsWith('ς'))).toBe(true);
+		expect(el.filter((w) => w.endsWith('σ'))).toEqual([]);
+		expect(el.filter((w) => w.slice(0, -1).includes('ς'))).toEqual([]);
+	});
+
+	it('bozuk betik verisini yakalar', () => {
+		const bad = { language: 'ar', name: '200', version: 1, words: ['كتاب', 'abc', '١٢'] };
+		expect(v.validateWordData(bad, 'ar', '200', { manifest }).length).toBeGreaterThan(0);
+	});
+});

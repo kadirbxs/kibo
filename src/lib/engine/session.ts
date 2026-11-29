@@ -9,7 +9,7 @@ import type {
 	TestResult,
 	WordState
 } from './types';
-import { charsEqual, nfc } from './text';
+import { charsEqual, composeWith, isDecompositionPrefix, nfc } from './text';
 import { consistency, round2, wpmFrom } from './stats';
 import { GENERATOR_VERSION } from './generator';
 
@@ -60,8 +60,17 @@ export class TypingSession {
 	private credited: number[] = [];
 	/** Aktif kelimenin yazılanı (kod noktaları). */
 	private typedCps: string[] = [];
-	/** Aktif kelimedeki 'incorrect' + 'extra' sayısı. */
+	/** Aktif kelimedeki 'incorrect' + 'extra' sayısı (+ yarım kalmış birleşik karakter). */
 	private activeWrong = 0;
+	/**
+	 * Yarım birleşik karakterin konumu (-1 yok). Hedef NFC'de tek kod noktası olan bir karakterin
+	 * (ör. Bengalce ো = ে + া, Tamilce ொ = ெ + ா, Devanagari ऩ = न + ़) ilk parçası yazıldığında
+	 * vuruş doğru sayılır ve harf doğru görünür, ama kelime tamamlanana dek doğru sayılmaz.
+	 * Bir sonraki birleşik işaret parçayı tamamlar (amend); başka bir vuruş gelirse yanlışa döner.
+	 */
+	private partial = -1;
+	/** Yarım vuruşun tuş günlüğündeki kaydı (tamamlanmazsa geriye dönük yanlışa çevrilir). */
+	private partialKey: KeyLogEntry | null = null;
 	private committedCorrectChars = 0;
 	private totalKeys = 0;
 	private correctKeys = 0;
@@ -120,8 +129,17 @@ export class TypingSession {
 			return true;
 		}
 
+		// Birleşik işaret, önceki kod noktasıyla NFC'de tek karaktere birleşiyorsa (ে + া → ো)
+		// önceki karakteri günceller: kod noktası karşılaştırması küme ortasında yanlış hata vermez.
+		if (pos > 0) {
+			const composed = composeWith(this.typedCps[pos - 1], c);
+			if (composed !== null) return this.amend(pos - 1, composed, c, t);
+		}
+
 		if (pos >= target.length + EXTRA_LIMIT) return false;
-		const ok = pos < target.length && charsEqual(c, target[pos], this.config.asciiTolerant);
+		const exact = pos < target.length && charsEqual(c, target[pos], this.config.asciiTolerant);
+		const prefix = !exact && pos < target.length && isDecompositionPrefix(c, target[pos]);
+		const ok = exact || prefix;
 		const entry: KeyLogEntry = { t: 0, k: 'char', c, ok };
 		if (!ok && pos < target.length) entry.e = target[pos];
 		this.recordKey(t, entry);
@@ -132,11 +150,17 @@ export class TypingSession {
 			return false;
 		}
 
+		this.settlePartial();
 		this.typedCps.push(c);
 		w.typed += c;
 		if (pos < target.length) w.chars[pos] = ok ? 'correct' : 'incorrect';
 		else w.chars.push('extra');
 		if (!ok) this.activeWrong++;
+		if (prefix) {
+			this.partial = pos;
+			this.partialKey = entry;
+			this.activeWrong++;
+		}
 
 		if (!ok && this.config.difficulty === 'master') {
 			this.fail(t);
@@ -146,7 +170,7 @@ export class TypingSession {
 
 		// Son kelimenin son harfi doğru yazıldıysa test biter (boşluk gerekmez).
 		if (
-			ok &&
+			exact &&
 			this.index === this.words.length - 1 &&
 			this.typedCps.length === target.length &&
 			(this.config.stopOnError === 'off' || this.activeWrong === 0)
@@ -175,6 +199,7 @@ export class TypingSession {
 			return true;
 		}
 
+		this.settlePartial();
 		const correct = this.activeCorrect();
 		if (!correct && this.config.stopOnError !== 'off') {
 			// letter: eksik kelimede boşluk yanlış harf sayılır; word: yanlış kelime commit edilemez.
@@ -379,6 +404,7 @@ export class TypingSession {
 	}
 
 	private commitActive(correct: boolean, withSpace: boolean): void {
+		this.settlePartial();
 		const w = this.words[this.index];
 		w.committed = true;
 		w.correct = correct;
@@ -391,6 +417,8 @@ export class TypingSession {
 	}
 
 	private loadActive(): void {
+		this.partial = -1;
+		this.partialKey = null;
 		const w = this.words[this.index];
 		this.typedCps = Array.from(w.typed);
 		let wrong = 0;
@@ -416,6 +444,74 @@ export class TypingSession {
 		this.loadActive();
 	}
 
+	/** Yarım kalan birleşik karakteri yanlışa çevirir (tamamlanmadan başka vuruş geldi). */
+	private settlePartial(): void {
+		if (this.partial < 0) return;
+		const w = this.words[this.index];
+		if (w.chars[this.partial] === 'correct') w.chars[this.partial] = 'incorrect';
+		// Doğru sayılmış ilk vuruş aslında hataymış: doğruluk ve saniyelik hata dürüst kalsın.
+		const e = this.partialKey;
+		if (e?.ok) {
+			e.ok = false;
+			e.e = this.targets[this.index][this.partial];
+			this.correctKeys--;
+			const sec = Math.floor(e.t / 1000);
+			this.errBuckets[sec] = (this.errBuckets[sec] ?? 0) + 1;
+		}
+		this.partial = -1;
+		this.partialKey = null;
+	}
+
+	/**
+	 * Birleşik işaret önceki karakterle birleşti: konum `at`taki yazılanı `composed` ile değiştirir
+	 * ve yeniden değerlendirir. İşaret vuruşu günlüğe ayrı kayıt olarak girer (replay aynı yolu izler).
+	 */
+	private amend(at: number, composed: string, mark: string, t: number): boolean {
+		const w = this.words[this.index];
+		const target = this.targets[this.index];
+		const prev = this.typedCps[at];
+		const wasPartial = this.partial === at;
+		const ok = at < target.length && charsEqual(composed, target[at], this.config.asciiTolerant);
+		const entry: KeyLogEntry = { t: 0, k: 'char', c: mark, ok };
+		if (!ok && at < target.length) entry.e = target[at];
+		this.recordKey(t, entry);
+		if (!ok && this.config.stopOnError === 'letter') {
+			if (this.config.difficulty === 'master') this.fail(t);
+			this.version++;
+			return false;
+		}
+		// Önceki durumun etkisini geri al.
+		if (wasPartial) {
+			this.partial = -1;
+			this.partialKey = null;
+			this.activeWrong--;
+		}
+		if (at >= target.length)
+			this.activeWrong--; // extra
+		else if (w.chars[at] === 'incorrect') this.activeWrong--;
+		// Yeni durumu uygula.
+		this.typedCps[at] = composed;
+		w.typed = w.typed.slice(0, w.typed.length - prev.length) + composed;
+		if (at < target.length) w.chars[at] = ok ? 'correct' : 'incorrect';
+		if (!ok) this.activeWrong++;
+		if (!ok && this.config.difficulty === 'master') {
+			this.fail(t);
+			this.version++;
+			return true;
+		}
+		if (
+			ok &&
+			this.index === this.words.length - 1 &&
+			this.typedCps.length === target.length &&
+			(this.config.stopOnError === 'off' || this.activeWrong === 0)
+		) {
+			this.commitActive(this.activeWrong === 0, false);
+			this.finishAt(t);
+		}
+		this.version++;
+		return true;
+	}
+
 	private removeLast(): void {
 		const w = this.words[this.index];
 		const target = this.targets[this.index];
@@ -427,6 +523,11 @@ export class TypingSession {
 			w.target = w.typed;
 			w.chars.pop();
 			return;
+		}
+		if (pos === this.partial) {
+			this.partial = -1;
+			this.partialKey = null;
+			this.activeWrong--;
 		}
 		if (pos >= target.length) {
 			w.chars.pop();
@@ -441,6 +542,8 @@ export class TypingSession {
 		const w = this.words[this.index];
 		this.typedCps = [];
 		this.activeWrong = 0;
+		this.partial = -1;
+		this.partialKey = null;
 		w.typed = '';
 		if (this.zen) {
 			this.targets[this.index] = [];

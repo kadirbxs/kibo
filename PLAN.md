@@ -9,9 +9,9 @@
 - [ ] A4 Repo yeniden adlandırma + tusla yönlendirme reposu (SW temizleyici)
 - [x] A5 Tip ayrımı UiLocale / TypingLang (config.language = dil kodu, geçmiş uyumlu)
 - [x] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir, dil menüsü + öneri bandı)
-- [ ] A7 CSS mantıksal özellikler + Arapça/Hintçe RTL denemesi
+- [x] A7 CSS mantıksal özellikler + Arapça/Hintçe RTL (satır içi harf span, küme bazlı caret)
 - [ ] B  Paylaşım Stüdyosu MVP → genişletme
-- [ ] C  Test dilleri
+- [x] C  Test dilleri (38 dil, aramalı seçici; korece çıkarıldı; fa/ur/hi/bn/ta/id/ms/fil 5k sınırı)
 - [ ] D  Supabase hesaplar + liderlik
 - [ ] E  Meydan okuma, arkadaşlar, canlı yarış
 - [ ] F  20 arayüz dili

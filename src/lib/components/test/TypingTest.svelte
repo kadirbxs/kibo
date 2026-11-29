@@ -28,7 +28,7 @@
 	import SharePanel from './SharePanel.svelte';
 	import KeysPanel from './KeysPanel.svelte';
 	import LiveKeyboard from '#lib/components/keyboard/LiveKeyboard.svelte';
-	import { hasKeyboardLayouts } from '#lib/data/languages.ts';
+	import { hasKeyboardLayouts, wordsDir } from '#lib/data/languages.ts';
 	import LayoutSuggest from '#lib/components/keyboard/LayoutSuggest.svelte';
 	import { layoutDetect } from '#lib/stores/layout-detect.svelte.ts';
 	import {
@@ -543,6 +543,8 @@
 								{pace}
 								paceMs={TICK_MS}
 								dimmed={overlay}
+								lang={cfg && cfg.mode !== 'custom' && cfg.mode !== 'zen' ? cfg.language : undefined}
+								dir={cfg ? wordsDir(cfg) : 'ltr'}
 							/>
 						</div>
 					{/key}
@@ -657,7 +659,7 @@
 
 	.hidden-input {
 		position: absolute;
-		left: 0;
+		inset-inline-start: 0;
 		top: 0;
 		width: 1px;
 		height: 1px;
@@ -713,7 +715,7 @@
 
 	.zen-hint {
 		position: absolute;
-		left: 0;
+		inset-inline-start: 0;
 		top: calc(var(--test-font-size) * 2);
 		margin: 0;
 		color: var(--text-dim);

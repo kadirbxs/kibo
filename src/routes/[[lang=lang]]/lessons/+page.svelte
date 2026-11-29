@@ -247,7 +247,7 @@
 	.path::before {
 		content: '';
 		position: absolute;
-		left: calc(var(--sp-3) + 1.25rem - 1px);
+		inset-inline-start: calc(var(--sp-3) + 1.25rem - 1px);
 		top: 1.5rem;
 		bottom: 1.5rem;
 		width: 2px;
@@ -316,7 +316,7 @@
 		content: '';
 		position: absolute;
 		top: 5px;
-		right: 5px;
+		inset-inline-end: 5px;
 		width: 5px;
 		height: 5px;
 		border-radius: 50%;
@@ -375,7 +375,7 @@
 		flex-direction: column;
 		align-items: flex-end;
 		gap: 2px;
-		text-align: right;
+		text-align: end;
 	}
 
 	.best {

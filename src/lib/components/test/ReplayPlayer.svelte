@@ -9,6 +9,7 @@
 	import type { TestResult } from '#lib/engine/types.ts';
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import { settings } from '#lib/stores/settings.svelte.ts';
+	import { wordsDir } from '#lib/data/languages.ts';
 	import { formatClock, replayStep, seekPosition } from '#lib/components/stats/helpers.ts';
 	import WordsView from './WordsView.svelte';
 	import { snapshotWord, syncViews, type WordView } from './helpers.ts';
@@ -139,6 +140,7 @@
 				{rev}
 				caretStyle={settings.caretStyle}
 				smoothCaret={!reduced && settings.smoothCaret}
+				dir={wordsDir(result.config)}
 			/>
 		</div>
 

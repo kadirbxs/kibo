@@ -13,6 +13,11 @@
 	}
 </script>
 
+<!--
+	Harfler satır içi <span>'ler (flex öğesi DEĞİL): Chromium/Firefox şekillendirmeyi tüm satır içi
+	metin üzerinde yapar, renk farkı şekillendirmeyi bölmez → Arapça harf bitişmesi ve Devanagari
+	kümeleri (virama, matra) korunur. Harf span'lerine dolgu/kenar boşluğu VERİLMEZ (bölerdi).
+-->
 <div class="word" class:wrong={w.committed && !w.correct && !blind}>
 	{#each w.letters as l, i (i)}
 		{#if !(blind && l.s === 'extra')}
@@ -23,7 +28,7 @@
 
 <style>
 	.word {
-		display: flex;
+		display: block;
 		height: 1.6em;
 		line-height: 1.6em;
 		white-space: pre;

@@ -13,7 +13,9 @@ README for full attribution.
 
 Changes made: lowercase NFC normalisation, filtering to each language's alphabet/script,
 removal of digits/punctuation, profanity filtering (LDNOOBW list, CC BY 4.0), removal of
-probable English loanwords, truncation to the most frequent N words.
+probable English loanwords, removal of manually reviewed garbage (names, brands, foreign words,
+abbreviations, fragments, vulgarities; per-language lists in `scripts/wordlists/exclude/`),
+Greek word-final sigma restored (ς), truncation to the most frequent N words.
 Generator: `scripts/wordlists/build.py`.
 
 These derived lists are distributed under the same CC BY-SA 4.0 licence. This licence applies

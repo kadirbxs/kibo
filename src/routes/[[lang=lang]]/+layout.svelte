@@ -6,6 +6,7 @@
 	import Header from '#lib/components/layout/Header.svelte';
 	import Footer from '#lib/components/layout/Footer.svelte';
 	import CommandPalette from '#lib/components/layout/CommandPalette.svelte';
+	import LanguagePicker from '#lib/components/language/LanguagePicker.svelte';
 	import LocaleBanner from '#lib/components/layout/LocaleBanner.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -64,6 +65,7 @@
 </div>
 
 <CommandPalette {lang} path={basePath} />
+<LanguagePicker {lang} />
 
 <style>
 	.shell {
@@ -85,7 +87,7 @@
 
 	.skip {
 		position: absolute;
-		left: var(--gutter);
+		inset-inline-start: var(--gutter);
 		top: -100px;
 		z-index: var(--z-skip);
 		padding: 0.5rem 1rem;

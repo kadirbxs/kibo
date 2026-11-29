@@ -44,7 +44,7 @@
 		padding: clamp(1.5rem, 6vh, 3.5rem) 0 3rem;
 	}
 	ul {
-		padding-left: 1.2rem;
+		padding-inline-start: 1.2rem;
 	}
 	li + li {
 		margin-top: 0.35rem;

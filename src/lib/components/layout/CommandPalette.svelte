@@ -8,8 +8,15 @@
 	import { href } from '#lib/i18n/links.ts';
 	import { emit } from '#lib/stores/events.ts';
 	import { resetSettings, settings, type Settings } from '#lib/stores/settings.svelte.ts';
-	import { optionLabel, settingLabel, SETTING_DEFS } from '#lib/stores/settings-schema.ts';
-	import { closePalette, openPalette, ui } from '#lib/stores/ui.svelte.ts';
+	import {
+		availableOptions,
+		optionLabel,
+		settingLabel,
+		SETTING_DEFS
+	} from '#lib/stores/settings-schema.ts';
+	import { closePalette, openLanguagePicker, openPalette, ui } from '#lib/stores/ui.svelte.ts';
+	import { TYPING_LANGUAGES, hasWordlist, typingLanguageLabel } from '#lib/data/languages.ts';
+	import { foldSearch } from '#lib/data/language-picker.ts';
 	import { applyTheme, themes } from '#lib/themes/index.ts';
 	import { filterCommands, flattenCommands, type Command } from './palette';
 
@@ -28,6 +35,38 @@
 
 	function set<K extends keyof Settings>(key: K, value: Settings[K]) {
 		settings[key] = value;
+	}
+
+	/** Test dili: önce aranabilir seçiciyi açan komut, sonra tüm dil × boyut kimlikleri. */
+	function languageCommand(): Command {
+		return {
+			id: 'set:language',
+			label: t.langPicker.paletteCommand,
+			detail: typingLanguageLabel(settings.language, settings.wordlist),
+			keywords: 'language test typing dil yazma wordlist',
+			children: () => [
+				{
+					id: 'picker',
+					label: t.langPicker.paletteSearch,
+					keywords: 'search ara picker',
+					// Palet kapanıp odağı geri verdikten sonra aç.
+					run: () => setTimeout(openLanguagePicker, 0)
+				},
+				...TYPING_LANGUAGES.flatMap((l) =>
+					l.sizes.map((size) => ({
+						id: `${l.code}_${size}`,
+						label: typingLanguageLabel(l.code, size),
+						detail: l.nativeName,
+						keywords: `${l.code} ${l.nativeName} ${foldSearch(l.nativeName)}`,
+						checked: settings.language === l.code && settings.wordlist === size,
+						run: () => {
+							settings.language = l.code;
+							settings.wordlist = size;
+						}
+					}))
+				)
+			]
+		};
 	}
 
 	function buildRoot(): Command[] {
@@ -67,13 +106,18 @@
 					break;
 				}
 				case 'enum':
+					if (key === 'language') {
+						cmds.push(languageCommand());
+						break;
+					}
 					cmds.push({
 						id: `set:${key}`,
 						label: `${label}…`,
 						detail: optionLabel(t, key, settings[key]),
 						keywords: key,
 						children: () =>
-							def.options.map((opt) => ({
+							// Liste boyutu yalnız seçili dilde olanlar; alıntısız dilde alıntı modu yok.
+							availableOptions(key, def.options, settings).map((opt) => ({
 								id: opt,
 								label: optionLabel(t, key, opt),
 								keywords: opt,

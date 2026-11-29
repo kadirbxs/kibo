@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { CaretStyle } from '#lib/stores/settings.svelte.ts';
+	import { graphemes } from '#lib/engine/text.ts';
 
 	let {
 		container,
@@ -32,6 +33,8 @@
 	let w = $state(0);
 	let h = $state(0);
 	let ready = $state(false);
+	/** Kelime sağdan sola mı (blok imleç kutusu kenarın soluna çizilir). */
+	let rtl = $state(false);
 	let idle = $state(true);
 	let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -48,6 +51,36 @@
 		return { left, top };
 	}
 
+	/**
+	 * Kod noktası indeksi → görsel küme (grapheme) sınırı. İmleç yalnız küme sınırlarında durur:
+	 * yarım yazılmış bir küme (ör. Hintçe "स्ते" içinde) bitene dek imleç kümenin başında kalır.
+	 * Dönen [start, end) kod noktası aralığı; ci metnin sonundaysa son küme ve after = true.
+	 */
+	function clusterAt(cps: string[], ci: number): { start: number; end: number; after: boolean } {
+		const lens = graphemes(cps.join('')).map((g) => Array.from(g).length);
+		let start = 0;
+		for (const len of lens) {
+			const end = start + len;
+			if (ci < end) return { start, end, after: false };
+			start = end;
+		}
+		const last = lens.at(-1) ?? 0;
+		return { start: cps.length - last, end: cps.length, after: true };
+	}
+
+	/** Harf span'leri [a, b) aralığının ekran kutusu (Range: küme/ligatür bütün olarak ölçülür). */
+	function rangeRect(letters: HTMLCollection, a: number, b: number): DOMRect | null {
+		const first = letters[a] as HTMLElement | undefined;
+		const last = letters[b - 1] as HTMLElement | undefined;
+		if (!first || !last) return null;
+		const range = document.createRange();
+		const lastText = last.firstChild;
+		range.setStart(first.firstChild ?? first, 0);
+		range.setEnd(lastText ?? last, lastText ? (lastText.textContent?.length ?? 0) : 0);
+		const r = range.getBoundingClientRect();
+		return r.width > 0 || r.height > 0 ? r : null;
+	}
+
 	function measure(root: HTMLElement, wi: number, ci: number) {
 		const wEl = root.children[wi] as HTMLElement | undefined;
 		if (!wEl || !wEl.classList.contains('word')) return;
@@ -56,20 +89,31 @@
 		const n = letters.length;
 		const c = Math.max(0, Math.min(ci, n));
 		const fs = parseFloat(getComputedStyle(root).fontSize) || 16;
+		const isRtl = getComputedStyle(wEl).direction === 'rtl';
 		let left: number;
 		let width: number;
-		if (c < n) {
-			const l = letters[c] as HTMLElement;
-			left = offsetIn(l, root).left;
-			width = l.offsetWidth;
-		} else if (n > 0) {
-			const l = letters[n - 1] as HTMLElement;
-			left = offsetIn(l, root).left + l.offsetWidth;
-			width = l.offsetWidth;
-		} else {
-			left = wPos.left;
+		if (n === 0) {
+			left = isRtl ? wPos.left + wEl.offsetWidth : wPos.left;
 			width = fs * 0.6;
+		} else {
+			// Harf kutuları span offset'leriyle değil Range ile ölçülür: RTL'de ve birleşik
+			// işaretli betiklerde (Devanagari, Arapça harekeler) span'ler tek başına yanıltıcıdır.
+			const cps = Array.from(letters, (l) => l.textContent ?? '');
+			const k = clusterAt(cps, c);
+			const r = rangeRect(letters, k.start, k.end);
+			const base = root.getBoundingClientRect().left;
+			if (r) {
+				const startEdge = isRtl ? r.right : r.left;
+				const endEdge = isRtl ? r.left : r.right;
+				left = (k.after ? endEdge : startEdge) - base;
+				width = r.width;
+			} else {
+				const l = letters[Math.min(c, n - 1)] as HTMLElement;
+				left = offsetIn(l, root).left + (c >= n ? l.offsetWidth : 0);
+				width = l.offsetWidth;
+			}
 		}
+		rtl = isRtl;
 		const moved = left !== x || wPos.top !== y;
 		x = left;
 		y = wPos.top;
@@ -95,13 +139,15 @@
 	$effect(() => () => clearTimeout(idleTimer));
 
 	const box = $derived.by(() => {
+		// RTL'de x kutunun SAĞ kenarıdır (mantıksal başlangıç): genişlikli imleçler sola çizilir.
+		const flip = rtl ? -w : 0;
 		switch (caretStyle) {
 			case 'block':
-				return { dx: 0, dy: h * 0.1, bw: w, bh: h * 0.78 };
+				return { dx: flip, dy: h * 0.1, bw: w, bh: h * 0.78 };
 			case 'underline':
-				return { dx: 0, dy: h * 0.86, bw: w, bh: Math.max(2, h * 0.07) };
+				return { dx: flip, dy: h * 0.86, bw: w, bh: Math.max(2, h * 0.07) };
 			case 'outline':
-				return { dx: 0, dy: h * 0.1, bw: w, bh: h * 0.78 };
+				return { dx: flip, dy: h * 0.1, bw: w, bh: h * 0.78 };
 			default:
 				return { dx: -1, dy: h * 0.14, bw: Math.max(2, h * 0.06), bh: h * 0.7 };
 		}
@@ -123,6 +169,7 @@
 
 <style>
 	.caret {
+		/* Konum translate3d ile fiziksel x'ten verilir (RTL'de de); bu yüzden kasıtlı olarak left. */
 		position: absolute;
 		left: 0;
 		top: 0;
