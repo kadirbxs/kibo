@@ -10,19 +10,30 @@ export const OAUTH_PROVIDERS: readonly OAuthProvider[] = ['google', 'discord', '
 export const RETURN_TO_KEY = 'kibo:auth-return';
 
 /**
- * Callback adresi: `<origin><base>/auth/callback/` (trailingSlash = always).
- * Supabase "Redirect URLs" listesinde birebir bulunmalı (docs/supabase.md).
+ * Callback adresi: `<origin><base>[/<dil>]/auth/callback/` (trailingSlash = always). Dil öneki
+ * (`tr`) verilirse callback sayfası o dilde açılır. Supabase "Redirect URLs" listesinde birebir
+ * bulunmalı (docs/supabase.md; ör. `…/kibo/auth/callback/` ve `…/kibo/tr/auth/callback/`).
  */
-export function callbackUrl(origin: string, base: string): string {
+export function callbackUrl(origin: string, base: string, localePrefix?: string | null): string {
 	const b = base.replace(/\/+$/, '');
-	return `${origin.replace(/\/+$/, '')}${b}/auth/callback/`;
+	const l =
+		localePrefix && /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/.test(localePrefix) ? `/${localePrefix}` : '';
+	return `${origin.replace(/\/+$/, '')}${b}${l}/auth/callback/`;
 }
 
-/** Yalnız aynı origin'deki göreli yolları kabul eder (açık yönlendirme önleme). */
+/**
+ * Yalnız aynı origin'deki, base altındaki göreli yolları kabul eder (açık yönlendirme önleme;
+ * aynı origin'deki diğer GitHub Pages projelerine de dönülmez). Callback sayfasının kendisi
+ * (döngü) kökle değiştirilir.
+ */
 export function safeReturnPath(path: string | null | undefined, base: string): string {
-	const fallback = `${base.replace(/\/+$/, '')}/`;
-	if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return fallback;
+	const b = base.replace(/\/+$/, '');
+	const fallback = `${b}/`;
+	if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\'))
+		return fallback;
 	if (/[\u0000-\u001f]/.test(path)) return fallback;
+	if (b && path !== b && !path.startsWith(b + '/') && !path.startsWith(b + '?')) return fallback;
+	if (/\/auth\/callback\/?(?:[?#]|$)/.test(path)) return fallback;
 	return path;
 }
 
@@ -32,19 +43,26 @@ export function safeReturnPath(path: string | null | undefined, base: string): s
  */
 export async function signInWithProvider(
 	provider: OAuthProvider,
-	opts: { base: string; returnTo?: string }
+	opts: { base: string; returnTo?: string; localePrefix?: string | null }
 ): Promise<void> {
 	const sb = requireSupabase();
 	try {
-		sessionStorage.setItem(RETURN_TO_KEY, safeReturnPath(opts.returnTo ?? location.pathname, opts.base));
+		sessionStorage.setItem(
+			RETURN_TO_KEY,
+			safeReturnPath(opts.returnTo ?? location.pathname + location.search, opts.base)
+		);
 	} catch {
 		/* gizli mod: dönüş yolu kök olur */
 	}
 	const scopes =
-		provider === 'github' ? 'read:user user:email' : provider === 'discord' ? 'identify email' : undefined;
+		provider === 'github'
+			? 'read:user user:email'
+			: provider === 'discord'
+				? 'identify email'
+				: undefined;
 	const { error } = await sb.auth.signInWithOAuth({
 		provider,
-		options: { redirectTo: callbackUrl(location.origin, opts.base), scopes }
+		options: { redirectTo: callbackUrl(location.origin, opts.base, opts.localePrefix), scopes }
 	});
 	if (error) throw new Error(error.message);
 }
@@ -57,7 +75,10 @@ export async function signInWithEmail(
 	const sb = requireSupabase();
 	const { error } = await sb.auth.signInWithOtp({
 		email,
-		options: { emailRedirectTo: callbackUrl(location.origin, opts.base), captchaToken: opts.captchaToken }
+		options: {
+			emailRedirectTo: callbackUrl(location.origin, opts.base),
+			captchaToken: opts.captchaToken
+		}
 	});
 	if (error) throw new Error(error.message);
 }
@@ -66,7 +87,10 @@ export async function signInWithEmail(
  * `/auth/callback/` sayfası çağırır: URL'deki `?code=` PKCE kodunu oturuma çevirir, dönüş yolunu
  * verir. Hata parametresi (`?error_description=`) varsa fırlatır.
  */
-export async function completeSignIn(url: URL, base: string): Promise<{ user: User | null; returnTo: string }> {
+export async function completeSignIn(
+	url: URL,
+	base: string
+): Promise<{ user: User | null; returnTo: string }> {
 	const sb = requireSupabase();
 	const err = url.searchParams.get('error_description') ?? url.searchParams.get('error');
 	if (err) throw new Error(err);

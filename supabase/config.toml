@@ -45,8 +45,10 @@ site_url = "https://kadirbxs.github.io/kibo/"
 # OAuth dönüşü `<base>/auth/callback/` (trailingSlash = always). Joker yerine tam adresler.
 additional_redirect_urls = [
   "https://kadirbxs.github.io/kibo/auth/callback/",
+  "https://kadirbxs.github.io/kibo/tr/auth/callback/",
   "https://kadirbxs.github.io/kibo/",
   "http://localhost:5173/auth/callback/",
+  "http://localhost:5173/tr/auth/callback/",
   "http://localhost:5173/",
   "http://localhost:4173/kibo/auth/callback/",
   "http://127.0.0.1:5173/auth/callback/"

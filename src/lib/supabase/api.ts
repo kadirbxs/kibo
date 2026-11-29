@@ -84,7 +84,9 @@ export function submitBody(token: string, r: TestResult, platform: Platform): Su
 }
 
 /** Kaba platform tespiti (sunucu doğrulayamaz; tahtaları ayırmak için beyan). */
-export function detectPlatform(nav: { userAgent?: string; maxTouchPoints?: number } | undefined): Platform {
+export function detectPlatform(
+	nav: { userAgent?: string; maxTouchPoints?: number } | undefined
+): Platform {
 	if (!nav) return 'desktop';
 	const ua = nav.userAgent ?? '';
 	if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return 'mobile';
@@ -115,7 +117,10 @@ async function invoke<T>(name: string, body?: unknown): Promise<T> {
 }
 
 /** PostgREST yanıtı → veri (hata → ApiError). Tip, çağıranın beklediği satır şeklidir. */
-function check<T = unknown>(res: { data: unknown; error: { message: string; code?: string } | null }): T {
+function check<T = unknown>(res: {
+	data: unknown;
+	error: { message: string; code?: string } | null;
+}): T {
 	if (res.error) throw new ApiError(res.error.code ?? res.error.message);
 	return res.data as T;
 }
@@ -126,7 +131,11 @@ export function startTest(req: StartTestRequest): Promise<StartTestResponse> {
 	return invoke<StartTestResponse>('start-test', req);
 }
 
-export function submitResult(token: string, r: TestResult, platform: Platform): Promise<SubmitResultResponse> {
+export function submitResult(
+	token: string,
+	r: TestResult,
+	platform: Platform
+): Promise<SubmitResultResponse> {
 	return invoke<SubmitResultResponse>('submit-result', submitBody(token, r, platform));
 }
 
@@ -167,7 +176,12 @@ export async function leaderboard(opts: {
 			p_offset: offset
 		})
 	);
-	const rows = (data ?? []).map((r) => ({ ...r, rank: Number(r.rank), wpm: Number(r.wpm), accuracy: Number(r.accuracy) }));
+	const rows = (data ?? []).map((r) => ({
+		...r,
+		rank: Number(r.rank),
+		wpm: Number(r.wpm),
+		accuracy: Number(r.accuracy)
+	}));
 	const self = rows.find((r) => r.is_self) ?? null;
 	return { rows: rows.filter((r) => r.rank > offset && r.rank <= offset + limit), self };
 }
@@ -212,7 +226,9 @@ export interface PublicProfile {
 
 export async function profileByUsername(username: string): Promise<PublicProfile | null> {
 	const sb = requireSupabase();
-	return check<PublicProfile | null>(await sb.rpc('profile_by_username', { p_username: normalizeUsername(username) }));
+	return check<PublicProfile | null>(
+		await sb.rpc('profile_by_username', { p_username: normalizeUsername(username) })
+	);
 }
 
 export interface OwnProfile {
@@ -233,7 +249,9 @@ export async function myProfile(userId: string): Promise<OwnProfile | null> {
 	return check<OwnProfile | null>(
 		await sb
 			.from('profiles')
-			.select('id,username,display_name,avatar_path,country,keyboard_layout,xp,level,verified_tests,username_changed_at')
+			.select(
+				'id,username,display_name,avatar_path,country,keyboard_layout,xp,level,verified_tests,username_changed_at'
+			)
 			.eq('id', userId)
 			.maybeSingle()
 	);
@@ -250,7 +268,10 @@ export async function updateProfile(
 
 export type SetUsernameResult =
 	| { ok: true; username: string }
-	| { ok: false; error: UsernameProblem | 'taken' | 'cooldown' | 'rate_limited' | 'not_authenticated' };
+	| {
+			ok: false;
+			error: UsernameProblem | 'taken' | 'cooldown' | 'rate_limited' | 'not_authenticated';
+	  };
 
 /** Önce istemcide denetler (anlık geri bildirim), sonra RPC (asıl denetim + hız sınırı). */
 export async function setUsername(input: string): Promise<SetUsernameResult> {
@@ -258,18 +279,44 @@ export async function setUsername(input: string): Promise<SetUsernameResult> {
 	const local = usernameProblem(name);
 	if (local) return { ok: false, error: local };
 	const sb = requireSupabase();
-	const data = check<{ ok: boolean; username?: string; error?: string }>(await sb.rpc('set_username', { p_name: name }));
+	const data = check<{ ok: boolean; username?: string; error?: string }>(
+		await sb.rpc('set_username', { p_name: name })
+	);
 	if (data.ok && data.username) return { ok: true, username: data.username };
-	return { ok: false, error: (data.error ?? 'format') as Exclude<SetUsernameResult, { ok: true }>['error'] };
+	return {
+		ok: false,
+		error: (data.error ?? 'format') as Exclude<SetUsernameResult, { ok: true }>['error']
+	};
+}
+
+/**
+ * Ad boşta mı (onboarding'de anlık geri bildirim; asıl denetim set_username'de). profiles herkese
+ * okunur (RLS), yalnız kimlik sütunu istenir. Kendi adın boşta sayılır.
+ */
+export async function usernameAvailable(input: string, selfId?: string | null): Promise<boolean> {
+	const name = normalizeUsername(input);
+	const sb = requireSupabase();
+	const row = check<{ id: string } | null>(
+		await sb.from('profiles').select('id').eq('username', name).maybeSingle()
+	);
+	return !row || (!!selfId && row.id === selfId);
 }
 
 /** Avatar: kırp → 256 px WebP ≤ 60 KB → Storage `avatars/<uid>.webp` → profiles.avatar_path. */
-export async function uploadAvatar(userId: string, file: Blob, focus?: { x: number; y: number }): Promise<string> {
+export async function uploadAvatar(
+	userId: string,
+	file: Blob,
+	focus?: { x: number; y: number }
+): Promise<string> {
 	const sb = requireSupabase();
 	const blob = await resizeAvatar(file, focus);
 	const up = await sb.storage
 		.from('avatars')
-		.upload(avatarObjectName(userId), blob, { upsert: true, contentType: 'image/webp', cacheControl: '3600' });
+		.upload(avatarObjectName(userId), blob, {
+			upsert: true,
+			contentType: 'image/webp',
+			cacheControl: '3600'
+		});
 	if (up.error) throw new ApiError(up.error.message);
 	const path = avatarPath(userId);
 	check(await sb.from('profiles').update({ avatar_path: path }).eq('id', userId));
@@ -301,7 +348,9 @@ export async function unfollow(me: string, userId: string): Promise<void> {
 
 export async function followingIds(me: string): Promise<string[]> {
 	const sb = requireSupabase();
-	const rows = check<{ followee: string }[] | null>(await sb.from('follows').select('followee').eq('follower', me));
+	const rows = check<{ followee: string }[] | null>(
+		await sb.from('follows').select('followee').eq('follower', me)
+	);
 	return (rows ?? []).map((r) => r.followee);
 }
 
@@ -341,7 +390,9 @@ export async function getChallenge(id: string): Promise<ChallengeRow | null> {
 	// Tablo doğrudan okunamaz (listeleme kapalı); yalnız kimlikle RPC.
 	const rows = check<ChallengeRow[] | null>(await sb.rpc('get_challenge', { p_id: id }));
 	const row = rows?.[0];
-	return row ? { ...row, seed: Number(row.seed), wpm: Number(row.wpm), accuracy: Number(row.accuracy) } : null;
+	return row
+		? { ...row, seed: Number(row.seed), wpm: Number(row.wpm), accuracy: Number(row.accuracy) }
+		: null;
 }
 
 // ------------------------------------------------------------------ bildir / hesap
