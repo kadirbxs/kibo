@@ -86,6 +86,16 @@ function vendorize() {
 		mkdirSync(dirname(to), { recursive: true });
 		cpSync(from, to, { recursive: true });
 	}
+	// languages.ts dil manifestini JSON olarak içe aktarır (../../../static/words/manifest.json →
+	// _shared/static/words/manifest.json). Deno JSON için import özniteliği ister.
+	const manifestTo = join(shared, 'static', 'words', 'manifest.json');
+	mkdirSync(dirname(manifestTo), { recursive: true });
+	cpSync(join(root, 'static', 'words', 'manifest.json'), manifestTo);
+	for (const f of walk(vendor)) {
+		const s = readFileSync(f, 'utf8');
+		const t = s.replace(/(import\s+\w+\s+from\s+'[^']+\.json')(\s*;)/g, "$1 with { type: 'json' }$2");
+		if (t !== s) writeFileSync(f, t);
+	}
 	const problems = new Map();
 	for (const f of walk(vendor)) {
 		const missing = addExtensions(f);
