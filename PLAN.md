@@ -10,9 +10,9 @@
 - [x] A5 Tip ayrımı UiLocale / TypingLang (config.language = dil kodu, geçmiş uyumlu)
 - [x] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir, dil menüsü + öneri bandı)
 - [x] A7 CSS mantıksal özellikler + Arapça/Hintçe RTL (satır içi harf span, küme bazlı caret)
-- [ ] B  Paylaşım Stüdyosu MVP → genişletme
+- [x] B  Paylaşım Stüdyosu MVP (genişletme turu sonra: Grafik/Rekor/Düello şablonları, 16:9)
 - [x] C  Test dilleri (38 dil, aramalı seçici; korece çıkarıldı; fa/ur/hi/bn/ta/id/ms/fil 5k sınırı)
-- [ ] D  Supabase hesaplar + liderlik
+- [~] D  Supabase: şema+fonksiyonlar+istemci hazır; SIRADA: proje kurulumu (Chrome), OAuth, UI (giriş, profil, liderlik)
 - [ ] E  Meydan okuma, arkadaşlar, canlı yarış
 - [ ] F  20 arayüz dili
 - [ ] G  Son kapı

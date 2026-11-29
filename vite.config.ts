@@ -7,6 +7,8 @@ import { defineConfig } from 'vitest/config';
 const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 
 export default defineConfig({
+	// PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY istemciye girer (herkese açık anahtarlar; RLS korur).
+	envPrefix: ['VITE_', 'PUBLIC_'],
 	plugins: [
 		sveltekit({
 			compilerOptions: {

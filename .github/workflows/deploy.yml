@@ -31,6 +31,9 @@ jobs:
         env:
           # Repo adı <kullanıcı>.github.io ise boş, değilse /<repo>
           BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '' || format('/{0}', github.event.repository.name) }}
+          # Supabase herkese açık ayarları (repo Variables). Boşsa site backend'siz çalışır.
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
       - run: touch build/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
