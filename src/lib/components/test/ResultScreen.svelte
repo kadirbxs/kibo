@@ -4,6 +4,7 @@
 	import { fmt, type Dict } from '#lib/i18n/index.ts';
 	import Tabs, { type TabItem } from '#lib/components/ui/Tabs.svelte';
 	import ResultChart from './ResultChart.svelte';
+	import Confetti from '#lib/components/share/Confetti.svelte';
 	import { easeOutCubic, testTypeLabel, type PbOutcome } from './helpers.ts';
 
 	let {
@@ -16,7 +17,7 @@
 		onrepeat,
 		keys,
 		replay,
-		share
+		onshare
 	}: {
 		t: Dict;
 		result: TestResult;
@@ -29,8 +30,8 @@
 		keys?: Snippet;
 		/** "tekrar izle" sekmesinin içeriği (oynatıcı). Yoksa sekme gizlenir. */
 		replay?: Snippet;
-		/** "paylaş" sekmesinin içeriği (kart, eylemler). Yoksa sekme gizlenir. */
-		share?: Snippet;
+		/** Paylaşım stüdyosunu açar (WPM'in altındaki birincil düğme, kısayol S). Yoksa gizlenir. */
+		onshare?: () => void;
 	} = $props();
 
 	let root = $state<HTMLElement>();
@@ -54,7 +55,6 @@
 		const list: TabItem[] = [{ id: 'summary', label: t.resultTabs.summary }];
 		if (keys) list.push({ id: 'keys', label: t.resultTabs.keys });
 		if (replay) list.push({ id: 'replay', label: t.resultTabs.replay });
-		if (share) list.push({ id: 'share', label: t.resultTabs.share });
 		return list;
 	});
 
@@ -89,6 +89,7 @@
 	<h2 id="kibo-result-title" class="visually-hidden">{t.result.title}</h2>
 
 	<div class="top">
+		{#if pb?.isPb}<Confetti />{/if}
 		<div class="hero">
 			<div class="wpm" class:failed={result.failed}>
 				<span class="value" aria-hidden="true">{Math.round(shownWpm)}</span>
@@ -100,6 +101,24 @@
 				<span class="unit">{t.result.accuracy}</span>
 				<span class="visually-hidden">{t.result.accuracy} {Math.floor(result.accuracy)}%</span>
 			</div>
+			{#if onshare}
+				<div class="share-cta">
+					<button
+						type="button"
+						class="keycap mod share-btn"
+						class:pb={pb?.isPb}
+						onclick={onshare}
+						title={t.studio.openHint}
+						aria-keyshortcuts="s"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+						</svg>
+						{pb?.isPb ? t.studio.pbHighlight : t.studio.open}
+						<kbd aria-hidden="true">S</kbd>
+					</button>
+				</div>
+			{/if}
 			<div class="badges" aria-live="polite">
 				{#if pb?.isPb}
 					<span class="badge-pb">{t.result.newPb}</span>
@@ -153,8 +172,6 @@
 				{@render keys()}
 			{:else if id === 'replay' && replay}
 				{@render replay()}
-			{:else if id === 'share' && share}
-				{@render share()}
 			{:else}
 				{@render summary()}
 			{/if}
@@ -236,6 +253,7 @@
 	}
 
 	.top {
+		position: relative;
 		display: grid;
 		grid-template-columns: minmax(11rem, auto) minmax(0, 1fr);
 		gap: var(--sp-8);
@@ -300,6 +318,59 @@
 		font-size: var(--fs-md);
 		color: var(--accent);
 		font-weight: 500;
+	}
+
+	.share-cta {
+		grid-column: 1 / -1;
+		grid-row: 3;
+		padding-top: var(--sp-3);
+	}
+
+	.share-btn {
+		--kc-h: 3rem;
+		padding: 0 1.3em;
+		font-size: var(--fs-md);
+		font-weight: 600;
+		gap: 0.6em;
+	}
+
+	.share-btn svg {
+		width: 1.15em;
+		height: 1.15em;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.share-btn kbd {
+		background: color-mix(in srgb, var(--keycap-edge) 30%, transparent);
+		color: inherit;
+		box-shadow: none;
+		margin: 0;
+		opacity: 0.8;
+	}
+
+	.share-btn.pb {
+		--kc-face: var(--accent-2);
+		--kc-edge: color-mix(in srgb, var(--accent-2) 45%, var(--keycap-edge));
+		color: var(--bg);
+		animation: pb-glow 1.6s var(--ease) 2;
+	}
+
+	@keyframes pb-glow {
+		50% {
+			box-shadow:
+				0 0 0 6px color-mix(in srgb, var(--accent-2) 30%, transparent),
+				0 var(--key-depth) 0 var(--kc-edge);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.share-btn.pb {
+			animation: none;
+		}
 	}
 
 	.badges {
