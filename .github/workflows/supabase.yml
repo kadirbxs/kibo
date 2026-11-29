@@ -1,0 +1,71 @@
+name: Supabase (migrations + functions)
+
+# main'e supabase/** (ya da Edge Function'ların kullandığı motor) değişince göçleri uygular ve
+# fonksiyonları dağıtır. Sırlar yoksa (proje henüz kurulmadı) iş başarısız olmadan atlanır.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'src/lib/engine/**'
+      - 'src/lib/data/languages.ts'
+      - 'src/lib/supabase/boards.ts'
+      - 'src/lib/supabase/contracts.ts'
+      - 'src/lib/supabase/compress.ts'
+      - 'src/lib/supabase/username.ts'
+      - '.github/workflows/supabase.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
+            echo "Supabase secrets are not configured; skipping deploy."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - uses: supabase/setup-cli@v1
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          version: 2.122.1
+
+      - name: Link project
+        if: steps.secrets.outputs.ok == 'true'
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Push migrations
+        if: steps.secrets.outputs.ok == 'true'
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD" --include-all
+
+      - name: Vendor engine into functions
+        if: steps.secrets.outputs.ok == 'true'
+        run: node supabase/scripts/vendor-engine.mjs
+
+      - name: Deploy functions
+        if: steps.secrets.outputs.ok == 'true'
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --use-api

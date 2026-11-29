@@ -1,0 +1,164 @@
+# Kibo — Supabase CLI yapılandırması (CLI 2.122.x ile üretilen şablondan sadeleştirildi).
+# Uzak projeye `supabase config push` ile auth ayarları da gönderilebilir; sırlar yalnız
+# ortam değişkeninden (`env(...)`) okunur, asla bu dosyaya yazılmaz. Kurulum: docs/supabase.md.
+project_id = "kibo"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "1MiB"
+
+# Uzak projede bucket göçle oluşturulur (20261129000600_storage_realtime.sql); bu blok yerel içindir.
+[storage.buckets.avatars]
+public = true
+file_size_limit = "100KiB"
+allowed_mime_types = ["image/webp"]
+
+[auth]
+enabled = true
+# GitHub Pages proje sitesi (alan adı alınınca güncellenir)
+site_url = "https://kadirbxs.github.io/kibo/"
+# OAuth dönüşü `<base>/auth/callback/` (trailingSlash = always). Joker yerine tam adresler.
+additional_redirect_urls = [
+  "https://kadirbxs.github.io/kibo/auth/callback/",
+  "https://kadirbxs.github.io/kibo/",
+  "http://localhost:5173/auth/callback/",
+  "http://localhost:5173/",
+  "http://localhost:4173/kibo/auth/callback/",
+  "http://127.0.0.1:5173/auth/callback/"
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+# Canlı yarışta misafir oyuncu (Faz E) için ileride açılabilir; şimdilik kapalı.
+enable_anonymous_sign_ins = false
+# Aynı e-postalı farklı sağlayıcılar otomatik bağlanır (doğrulanmış e-postada); elle bağlama kapalı.
+enable_manual_linking = false
+minimum_password_length = 10
+# PKCE: istemci tarafı ayarıdır (src/lib/supabase/client.ts → flowType: 'pkce');
+# sunucu, `code_challenge` ile gelen akışı otomatik PKCE olarak işler.
+
+[auth.rate_limit]
+email_sent = 2
+anonymous_users = 30
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+
+# E-posta sağlayıcısı: kod/arayüz hazır, alan adı + SMTP (Resend/Brevo) gelene dek KAPALI.
+# Açarken: enable_signup = true, [auth.email.smtp] + [auth.captcha] (Turnstile) bloklarını etkinleştir.
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 3600
+
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(SUPABASE_AUTH_SMTP_PASS)"
+# admin_email = "no-reply@<alan-adı>"
+# sender_name = "Kibo"
+
+# Turnstile: e-posta formu açılınca etkinleştirilir (OAuth akışında captcha yoktur).
+# [auth.captcha]
+# enabled = true
+# provider = "turnstile"
+# secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+
+[auth.sms]
+enable_signup = false
+
+[auth.mfa.totp]
+enroll_enabled = false
+verify_enabled = false
+
+# OAuth sağlayıcıları — her birinin geri dönüş (callback) adresi:
+#   https://<project-ref>.supabase.co/auth/v1/callback
+# redirect_uri boş bırakılırsa bu varsayılan kullanılır.
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+
+[auth.external.discord]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_DISCORD_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_DISCORD_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+
+[auth.external.github]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+deno_version = 2
+
+# Edge Function sırları (yerel `supabase functions serve` için; uzakta `supabase secrets set`).
+[edge_runtime.secrets]
+TOKEN_SECRET = "env(KIBO_TOKEN_SECRET)"
+TURNSTILE_SECRET_KEY = "env(KIBO_TURNSTILE_SECRET_KEY)"
+IP_HASH_SALT = "env(KIBO_IP_HASH_SALT)"
+ALLOWED_ORIGINS = "env(KIBO_ALLOWED_ORIGINS)"
+WORDLIST_BASE_URL = "env(KIBO_WORDLIST_BASE_URL)"
+
+# JWT doğrulaması kod içinde yapılır (yeni `sb_publishable_` anahtarları JWT değildir; ayrıca
+# create-challenge hesapsız çağrılabilir). Her fonksiyon Authorization başlığını kendisi denetler.
+[functions.start-test]
+verify_jwt = false
+
+[functions.submit-result]
+verify_jwt = false
+
+[functions.create-challenge]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
+
+[functions.export-data]
+verify_jwt = false
+
+[analytics]
+enabled = false
