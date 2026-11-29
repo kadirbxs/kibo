@@ -222,13 +222,13 @@
 	{/if}
 </div>
 
-<dialog bind:this={numDialog} class="dlg small" aria-labelledby="tusla-num-title">
+<dialog bind:this={numDialog} class="dlg small" aria-labelledby="kibo-num-title">
 	<form onsubmit={saveNumber}>
-		<label id="tusla-num-title" for="tusla-num">
+		<label id="kibo-num-title" for="kibo-num">
 			{numField === 'time' ? t.modeBar.customTimePrompt : t.modeBar.customWordsPrompt}
 		</label>
 		<input
-			id="tusla-num"
+			id="kibo-num"
 			type="number"
 			inputmode="numeric"
 			min={SETTING_RANGES[numField].min}
@@ -245,11 +245,11 @@
 	</form>
 </dialog>
 
-<dialog bind:this={textDialog} class="dlg" aria-labelledby="tusla-text-title">
+<dialog bind:this={textDialog} class="dlg" aria-labelledby="kibo-text-title">
 	<form onsubmit={saveText}>
-		<label id="tusla-text-title" for="tusla-text">{t.test.customTextLabel}</label>
+		<label id="kibo-text-title" for="kibo-text">{t.test.customTextLabel}</label>
 		<textarea
-			id="tusla-text"
+			id="kibo-text"
 			bind:this={textArea}
 			bind:value={textValue}
 			rows="8"

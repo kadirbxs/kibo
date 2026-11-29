@@ -5,7 +5,7 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 ## Yığın notları
 
 - SvelteKit 3 + Svelte 5 (runes zorunlu). Yapılandırma `vite.config.ts` içinde (svelte.config.js YOK).
-- `adapter-static`, `paths.base` = `BASE_PATH` env (canlıda `/tusla`). Tüm iç linkler ve fetch'ler base'e duyarlı olmalı (`$app/paths`).
+- `adapter-static`, `paths.base` = `BASE_PATH` env (canlıda `/kibo`). Tüm iç linkler ve fetch'ler base'e duyarlı olmalı (`$app/paths`).
 - `src/routes/+layout.ts`: `prerender = true`, `trailingSlash = 'always'`.
 - Test: Vitest (`tests/unit/**`, `src/**/*.test.ts`). DOM gerekirse dosya başına `// @vitest-environment jsdom`.
 - Bağımlılıklar kurulu: `uplot`, `idb-keyval`, `jsdom` (dev). Yeni bağımlılık eklemeyin.
@@ -34,7 +34,7 @@ Tipler: `src/lib/engine/types.ts` (kaynak gerçek). Aşağıdaki API'ler modüll
 
 ## Platform — `src/lib/stores/`, `src/lib/i18n/`, `src/lib/themes/`
 
-- `stores/settings.svelte.ts`: `settings` ($state, localStorage `tusla:settings`, bozuk veride varsayılana dön, try/catch), `Settings` tipi, `DEFAULT_SETTINGS`, `resetSettings()`, `testConfigFrom(s: Settings, seed: number): TestConfig`.
+- `stores/settings.svelte.ts`: `settings` ($state, localStorage `kibo:settings`, bozuk veride varsayılana dön, try/catch), `Settings` tipi, `DEFAULT_SETTINGS`, `resetSettings()`, `testConfigFrom(s: Settings, seed: number): TestConfig`.
   - Settings alanları: TestConfig'in seed/customText hariç tüm alanları + `customText: string`, `theme: string`, `font: 'jetbrains' | 'roboto' | 'plex' | 'system' | 'lexend'`, `fontSize: number` (1–3, rem), `caretStyle: 'line' | 'block' | 'underline' | 'outline'`, `smoothCaret: boolean`, `liveWpm`, `liveAcc`, `showProgress`, `focusMode: boolean`, `paceCaret: 'off' | 'pb' | 'average' | 'custom'`, `paceWpm: number`, `sound: 'off' | 'click' | 'soft' | 'typewriter'`, `errorSound: boolean`, `quickRestart: 'tab' | 'esc'`, `showKeyboard: boolean`.
 - `stores/history.ts` (IndexedDB, idb-keyval): `saveResult(r: TestResult)`, `listResults(limit?)`, `pbKey(cfg)`, `getPersonalBest(cfg): Promise<TestResult | null>`, `averageWpm(cfg, lastN = 10)`, `clearHistory()`, `exportHistory(): Promise<string>`.
 - `stores/events.ts`: basit olay yolu — `emit('restart' | 'repeat' | 'focus-input')`, `on(name, fn): () => void`.
@@ -86,9 +86,9 @@ Tipler: `types.ts` — `Mode` += `'practice'`, `PracticeKind = 'weak' | 'missed'
 
 ### Depolar
 
-- `stores/keystats.ts` (IDB `tusla-keystats`/`agg`, anahtar = dil): `recordResultStats(r)`, `getKeyAggregate(lang): Promise<KeyAggregate | null>`, `clearKeyStats()`, saf `analyzable(r)`, `resultStats(r)`.
-- `stores/missed.ts` (IDB `tusla-missed`/`words`, anahtar `lang:word`): Leitner `LEITNER_DAYS = [1,2,4,8,16]`. `recordMissed(r, { now?, exclude? })` (kaçırılan → kutu 1, hemen vadeli), `dueWords(lang, n, now?)`, `reviewOutcome(lang, word, correct, now?)` (doğru → üst kutu, kutu 5'te doğru → silinir; yanlış → kutu 1, vade 1 gün), `listMissed(lang?)`, `clearMissed()`. Saf: `missedFromResult(r)`, `applyMiss`, `applyReview`, `selectDue`, `reviewOutcomes(r, words)`.
-- `stores/lessons.ts` (localStorage `tusla:lessons`): `LessonProgress = { bestWpm, bestAcc, stars, completedAt | null }`, `loadLessonProgress()`, `recordLessonResult(lesson, wpm, acc, now?)`, `clearLessonProgress()`, saf `parseLessonProgress(raw)`, `mergeLessonResult(...)`.
+- `stores/keystats.ts` (IDB `tusla-keystats` (eski ad korunur)/`agg`, anahtar = dil): `recordResultStats(r)`, `getKeyAggregate(lang): Promise<KeyAggregate | null>`, `clearKeyStats()`, saf `analyzable(r)`, `resultStats(r)`.
+- `stores/missed.ts` (IDB `tusla-missed` (eski ad korunur)/`words`, anahtar `lang:word`): Leitner `LEITNER_DAYS = [1,2,4,8,16]`. `recordMissed(r, { now?, exclude? })` (kaçırılan → kutu 1, hemen vadeli), `dueWords(lang, n, now?)`, `reviewOutcome(lang, word, correct, now?)` (doğru → üst kutu, kutu 5'te doğru → silinir; yanlış → kutu 1, vade 1 gün), `listMissed(lang?)`, `clearMissed()`. Saf: `missedFromResult(r)`, `applyMiss`, `applyReview`, `selectDue`, `reviewOutcomes(r, words)`.
+- `stores/lessons.ts` (localStorage `kibo:lessons`): `LessonProgress = { bestWpm, bestAcc, stars, completedAt | null }`, `loadLessonProgress()`, `recordLessonResult(lesson, wpm, acc, now?)`, `clearLessonProgress()`, saf `parseLessonProgress(raw)`, `mergeLessonResult(...)`.
 - `stores/goals.ts` (saf): `DailyGoal = { kind: 'minutes'|'tests', value (0 = kapalı) }`, `sanitizeGoal`, `dayKey(date)`, `activityByDay(results): Map<'YYYY-MM-DD', { tests, seconds }>`, `currentStreak(map, today?)` (bugün boşsa dünden sayar), `longestStreak(map)`, `goalProgress(goal, map, today?): { done, target, ratio, reached } | null`.
 - `stores/history.ts`: `pbKey` practice için `practice:<kind>`; `importHistory(json): Promise<{ added, duplicates, invalid }>` (timestamp'e göre tekrar atlanır, bozuk dosya hata fırlatır), saf `parseHistoryImport(json)`, `isResultShape(v)`.
 - `stores/layout-detect.svelte.ts`: `layoutDetect` ($state `{ detected, samples }`), `addKeySample(code, key)` (son 60 örnek), `resetKeySamples()`. TypingTest `onKeySample`'ı buna bağlar.

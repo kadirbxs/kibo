@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tuşla içerik verisi doğrulayıcı: static/words/*.json ve static/quotes/*.json.
+// Kibo içerik verisi doğrulayıcı: static/words/*.json ve static/quotes/*.json.
 // Kullanım: node scripts/validate-data.mjs   (hata varsa çıkış kodu 1)
 
 import { readFileSync, existsSync } from 'node:fs';

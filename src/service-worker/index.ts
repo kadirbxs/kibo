@@ -1,4 +1,4 @@
-// Tuşla service worker — çevrimdışı çalışma ve "yeni sürüm hazır" akışı.
+// Kibo service worker — çevrimdışı çalışma ve "yeni sürüm hazır" akışı.
 // SvelteKit bu dosyayı otomatik derler ve kaydeder (<base>/service-worker.js, kapsam <base>/).
 //
 // Stratejiler:
@@ -13,10 +13,10 @@ import { self } from '$app/service-worker';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
 
-const PREFIX = 'tusla-';
+const PREFIX = 'kibo-';
 const CACHE = `${PREFIX}${version || 'dev'}`;
 
-/** Kapsam URL'si = köken + base + '/' (ör. https://kadirbxs.github.io/tusla/). */
+/** Kapsam URL'si = köken + base + '/' (ör. https://kadirbxs.github.io/kibo/). */
 const scope = new URL(self.registration.scope);
 
 /** Base'e göre göreli yolu (başında '/' olsun ya da olmasın) mutlak URL'ye çevirir. */
@@ -58,7 +58,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		(async () => {
-			// Aynı kökende (github.io) başka uygulamaların önbelleklerine dokunma: yalnızca tusla-*.
+			// Aynı kökende (github.io) başka uygulamaların önbelleklerine dokunma: yalnızca kibo-*.
 			for (const key of await caches.keys()) {
 				if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
 			}

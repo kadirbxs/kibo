@@ -62,7 +62,7 @@ async function ensureFonts(): Promise<void> {
 	// fonts.ready yalnızca kullanımdaki yüzleri bekler; kartta kullanılanları açıkça iste.
 	await Promise.all(
 		[`700 100px ${MONO}`, `500 40px ${MONO}`, `600 40px ${SANS}`, `400 24px ${SANS}`].map((f) =>
-			fonts.load(f, '0123456789wpmşTuşla').catch(() => [])
+			fonts.load(f, '0123456789wpmKibo').catch(() => [])
 		)
 	);
 	await fonts.ready;
@@ -117,6 +117,31 @@ function keycap(ctx: Ctx, b: Box, c: CardColors, depth = 14, radius = 22): Box {
 	ctx.stroke();
 	ctx.restore();
 	return face;
+}
+
+/**
+ * Kibo logosundaki geometrik "k" (Logo.svelte ile aynı 32×32 geometri), (cx, cy) merkezli.
+ * Gövde + kol metin renginde, bacak vurgu renginde.
+ */
+export function drawLogoK(
+	ctx: CanvasRenderingContext2D,
+	cx: number,
+	cy: number,
+	scale: number,
+	ink: string,
+	accent: string
+): void {
+	ctx.save();
+	ctx.translate(cx - 16.25 * scale, cy - 14.5 * scale);
+	ctx.scale(scale, scale);
+	ctx.lineWidth = 2.6;
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+	ctx.strokeStyle = ink;
+	ctx.stroke(new Path2D('M12 7.5v14M20 8l-7.2 7.2'));
+	ctx.strokeStyle = accent;
+	ctx.stroke(new Path2D('M15.4 13.1l5.1 8.4'));
+	ctx.restore();
 }
 
 /** Metni verilen genişliğe sığdırmak için punto küçültür. */
@@ -181,11 +206,8 @@ export async function renderShareCard(
 
 	// Üst sol: logo keycap + ad.
 	const logo = keycap(ctx, { x: 64, y: 44, w: 68, h: 64 }, c, 8, 14);
+	drawLogoK(ctx, logo.x + logo.w / 2, logo.y + logo.h / 2 - 2, logo.h / 26, c.text, c.accent2);
 	ctx.fillStyle = c.text;
-	ctx.font = `600 40px ${SANS}`;
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	ctx.fillText('ş', logo.x + logo.w / 2, logo.y + logo.h / 2 - 2);
 	ctx.textAlign = 'left';
 	ctx.textBaseline = 'alphabetic';
 	ctx.font = `600 36px ${SANS}`;

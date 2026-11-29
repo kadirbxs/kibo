@@ -3,9 +3,9 @@
 > Eski plan (Tuşla v2, Faz 0–2 tamam): `docs/PLAN-v2-tusla.md`. Mimari: `docs/architecture.md`.
 
 ## İlerleme (her alt adımda güncellenir — context sıfırlanırsa buradan devam)
-- [ ] A1 Marka: Kibo adı + logo + ikonlar
+- [x] A1 Marka: Kibo adı + logo + ikonlar
 - [ ] A2 Veri göçü (tusla→kibo anahtarları, tr/en→kimlikler)
-- [ ] A3 Lisans: tescilli
+- [x] A3 Lisans: tescilli
 - [ ] A4 Repo yeniden adlandırma + tusla yönlendirme reposu (SW temizleyici)
 - [ ] A5 Tip ayrımı UiLocale / TypingLanguageId
 - [ ] A6 i18n çok dilli altyapı (EN kök, /tr/ …, tembel sözlük, dir)

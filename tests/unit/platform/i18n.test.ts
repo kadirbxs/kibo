@@ -51,8 +51,8 @@ describe('i18n yolları', () => {
 		expect(localeFromPath('/en')).toBe('en');
 		expect(localeFromPath('/en/about/')).toBe('en');
 		expect(localeFromPath('/english/')).toBe('tr');
-		expect(localeFromPath('/tusla/en/settings/', '/tusla')).toBe('en');
-		expect(localeFromPath('/tusla/settings/', '/tusla')).toBe('tr');
+		expect(localeFromPath('/kibo/en/settings/', '/kibo')).toBe('en');
+		expect(localeFromPath('/kibo/settings/', '/kibo')).toBe('tr');
 	});
 
 	it('localizedHref', () => {

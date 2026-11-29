@@ -12,11 +12,6 @@
 	<ul>
 		<li><a href={href('/about/', lang)}>{t.ui.nav.about}</a></li>
 		<li><a href={href('/privacy/', lang)}>{t.ui.nav.privacy}</a></li>
-		<li>
-			<a href="https://github.com/kadirbxs/tusla" rel="noopener" aria-label={t.footer.githubLabel}>
-				{t.footer.github}
-			</a>
-		</li>
 	</ul>
 </footer>
 

@@ -1,4 +1,4 @@
-// Kullanıcı ayarları — tek kaynak. localStorage `tusla:settings` içinde saklanır.
+// Kullanıcı ayarları — tek kaynak. localStorage `kibo:settings` içinde saklanır.
 // Bozuk / eski / eksik veride alan alan doğrulanır, geçersiz alan varsayılana döner.
 import type {
 	Confidence,
@@ -134,7 +134,7 @@ export const SETTING_RANGES = {
 export const TIME_PRESETS = [15, 30, 60, 120] as const;
 export const WORD_PRESETS = [10, 25, 50, 100] as const;
 
-export const SETTINGS_KEY = 'tusla:settings';
+export const SETTINGS_KEY = 'kibo:settings';
 const MAX_CUSTOM_TEXT = 20000;
 
 function isRecord(v: unknown): v is Record<string, unknown> {

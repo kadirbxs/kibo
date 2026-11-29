@@ -5,10 +5,10 @@ export const en: Dict = {
 	meta: {
 		lang: 'en',
 		langName: 'English',
-		siteName: 'Tuşla',
-		title: 'Tuşla — typing speed test',
+		siteName: 'Kibo',
+		title: 'Kibo — typing speed test',
 		description:
-			'Tuşla: a Turkish and English typing speed test. Ad-free, fast, friendly to F and Q layouts. No account needed.',
+			'Kibo: a fast, clean typing speed test. Dozens of languages, friendly to every layout, no account needed.',
 		skipToContent: 'Skip to content'
 	},
 	nav: {
@@ -17,17 +17,15 @@ export const en: Dict = {
 		settings: 'settings',
 		about: 'about',
 		privacy: 'privacy',
-		home: 'Tuşla home',
+		home: 'Kibo home',
 		language: 'Language',
 		switchTo: 'Türkçe',
 		switchToLabel: 'Türkçe’ye geç',
 		commandPalette: 'Command palette'
 	},
 	footer: {
-		github: 'GitHub',
-		githubLabel: 'Source code on GitHub',
 		privacy: 'privacy',
-		madeWith: 'open source · ad-free · no account',
+		madeWith: 'free · no account needed',
 		version: 'version {v}'
 	},
 	modes: {
@@ -312,15 +310,15 @@ export const en: Dict = {
 	},
 	about: {
 		title: 'About',
-		lead: 'Tuşla is a calm, fast and ad-free typing speed test for Turkish and English.',
+		lead: 'Kibo is a calm, fast and clean typing speed test.',
 		purposeTitle: 'Purpose',
 		purpose:
-			'Measuring typing speed is easy; measuring it correctly and improving it is harder. Tuşla treats Turkish as a first-class language: the İ/ı distinction works properly, F and Q layouts are taken into account, and an ascii-tolerant mode helps keyboards without Turkish letters.',
+			'Measuring typing speed is easy; measuring it correctly and improving it is harder. Kibo treats Turkish as a first-class language: the İ/ı distinction works properly, F and Q layouts are taken into account, and an ascii-tolerant mode helps keyboards without Turkish letters.',
 		measureTitle: 'How we measure',
 		measure:
 			'wpm is the characters of correctly typed words (including the spaces between them) ÷ 5 ÷ minutes. raw counts every key you pressed, including deleted ones. Accuracy is the share of correct keystrokes. Consistency shows how little your per-second speed fluctuates.',
-		openSourceTitle: 'Open source',
-		openSource: 'Tuşla’s source code is open; bug reports and contributions are welcome on GitHub.',
+		openSourceTitle: 'Feedback',
+		openSource: 'Your suggestions and bug reports help us improve Kibo.',
 		creditsTitle: 'Credits',
 		credits: [
 			'Interface: SvelteKit and Svelte (MIT).',
@@ -347,7 +345,7 @@ export const en: Dict = {
 			'There are currently no analytics tools, ads or tracking cookies. If analytics are added later, a cookieless tool that does not collect personal data will be chosen and this page will be updated.',
 		controlTitle: 'You are in control',
 		control:
-			'On the settings page you can export your history as JSON or delete it entirely. Clearing your browser data also removes all Tuşla data.',
+			'On the settings page you can export your history as JSON or delete it entirely. Clearing your browser data also removes all Kibo data.',
 		lawTitle: 'KVKK and GDPR',
 		law: 'Without an account we do not process or transfer personal data; it stays on your device, under your control. When optional accounts are added, data will be hosted in the EU, and this page will explain your rights of access, correction and erasure under KVKK and GDPR in detail.',
 		updated: 'Last updated: {date}'
@@ -368,8 +366,8 @@ export const en: Dict = {
 		failed: 'Could not complete that.',
 		percent: '{n}%',
 		failedBadge: 'failed',
-		shareTitle: 'My Tuşla result',
-		text: '{wpm} wpm at {acc} accuracy on Tuşla ({mode}). How fast do you type? {url}'
+		shareTitle: 'My Kibo result',
+		text: '{wpm} wpm at {acc} accuracy on Kibo ({mode}). How fast do you type? {url}'
 	},
 	pwa: {
 		updateReady: 'New version ready',
@@ -386,7 +384,7 @@ export const en: Dict = {
 			about: 'About',
 			privacy: 'Privacy'
 		},
-		footerNote: 'Open source, ad-free, no account needed.',
+		footerNote: 'Free, no account needed.',
 		notifications: 'Notifications',
 		dismiss: 'Dismiss notification',
 		paletteHint: 'Use the arrow keys to move, enter to choose, esc to close.',
@@ -458,9 +456,9 @@ export const en: Dict = {
 	},
 	lessons: {
 		title: 'Lessons',
-		metaTitle: 'Touch typing lessons — Tuşla',
+		metaTitle: 'Touch typing lessons — Kibo',
 		metaDescription:
-			'Step-by-step touch typing lessons for Turkish F, Turkish Q and US English keyboards. Free, ad-free, no account needed.',
+			'Step-by-step touch typing lessons for Turkish F, Turkish Q and US English keyboards. Free, no account needed.',
 		lead: 'Learn touch typing one step at a time: the home row first, then the top and bottom rows, and finally capitals, punctuation and numbers.',
 		layoutLabel: 'Keyboard layout',
 		groups: {
@@ -621,7 +619,7 @@ export const en: Dict = {
 		importDesc:
 			'Add a JSON file you exported earlier. Results that are already saved are not added twice.',
 		imported: '{added} results added, {duplicates} duplicates skipped, {invalid} invalid.',
-		importFailed: 'Could not read the file. Choose a JSON file exported from Tuşla.',
+		importFailed: 'Could not read the file. Choose a JSON file exported from Kibo.',
 		clearKeys: 'clear key data',
 		clearKeysDesc: 'Delete weak key, pair and missed word records. Your test history stays.',
 		clearKeysConfirm: 'Delete key stats and missed words? This cannot be undone.',

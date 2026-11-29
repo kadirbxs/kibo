@@ -5,7 +5,7 @@
 
 	Varyantlar:
 	  - düğme (varsayılan): <Keycap onclick={…}>Kaydet</Keycap>
-	  - bağlantı: <Keycap href="/tusla/settings/">Ayarlar</Keycap>
+	  - bağlantı: <Keycap href="/kibo/settings/">Ayarlar</Keycap>
 	  - toggle: <Keycap pressed={on} led onclick={() => (on = !on)}>noktalama</Keycap>
 	Görünüm: tone 'default' | 'mod' (vurgu renkli, birincil eylem) | 'danger'; size 'md' | 'sm';
 	icon (kare, yalnızca ikon — aria-label verin); quiet (seçili değilken soluk legend);

@@ -1,4 +1,4 @@
-// Kaçırılan kelimeler — Leitner kutuları (1/2/4/8/16 gün), IndexedDB (`tusla-missed`).
+// Kaçırılan kelimeler — Leitner kutuları (1/2/4/8/16 gün), IndexedDB (`tusla-missed` — eski ad, veri kaybı olmasın diye korunur).
 // Yanlış commit edilen kelime kutu 1'e girer ve hemen vadesi gelir; tekrarda doğru yazılan bir üst
 // kutuya geçer (vade = kutunun gün sayısı), yanlış yazılan kutu 1'e döner (vade 1 gün).
 // Kutu 5'te doğru yazılan kelime listeden çıkar. Saf çekirdek fonksiyonlar ayrıca dışa açıktır.

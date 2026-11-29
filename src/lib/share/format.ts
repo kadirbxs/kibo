@@ -35,9 +35,9 @@ export function shareText(result: TestResult, t: Dict, url: string): string {
 	return result.failed ? `${text} (${t.share.failedBadge})` : text;
 }
 
-/** İndirilen PNG'nin adı: tusla-87wpm.png */
+/** İndirilen PNG'nin adı: kibo-87wpm.png */
 export function shareFilename(result: TestResult): string {
-	return `tusla-${Math.max(0, Math.round(result.wpm))}wpm.png`;
+	return `kibo-${Math.max(0, Math.round(result.wpm))}wpm.png`;
 }
 
 /** Kartta gösterilecek site adresi: protokol ve sondaki '/' olmadan. */

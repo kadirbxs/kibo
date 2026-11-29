@@ -31,7 +31,7 @@ function ensureFontLoaded(font: FontId): void {
 	load().catch(() => loaded.delete(font));
 }
 
-export const FONT_CACHE_KEY = 'tusla:font-vars';
+export const FONT_CACHE_KEY = 'kibo:font-vars';
 
 /** Yazı tipini ve boyutunu `:root`'a uygular (`--font-mono`, `--test-font-size`). SSR'de no-op. */
 export function applyFont(font: FontId, sizeRem: number): void {

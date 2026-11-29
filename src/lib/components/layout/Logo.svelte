@@ -1,4 +1,4 @@
-<!-- Tuşla logosu: içinde "ş" olan bir tuş kapağı. Renkler temadan gelir. -->
+<!-- Kibo logosu: içinde geometrik "k" olan bir tuş kapağı; "k"nin bacağı vurgu renginde (hız/hareket). Renkler temadan gelir. -->
 <script lang="ts">
 	let { size = 32 }: { size?: number } = $props();
 </script>
@@ -14,11 +14,8 @@
 	<rect class="edge" x="1" y="3" width="30" height="28" rx="6.5" />
 	<rect class="face" x="1" y="1" width="30" height="27" rx="6.5" />
 	<rect class="dish" x="4.5" y="3" width="23" height="21" rx="4.5" />
-	<path
-		class="legend"
-		d="M19.6 9.9c-.8-1-2.1-1.6-3.6-1.6-2.1 0-3.6 1.1-3.6 2.7 0 3.6 7.4 2.1 7.4 5.7 0 1.7-1.6 2.8-3.9 2.8-1.7 0-3.1-.7-3.9-1.8"
-	/>
-	<path class="legend cedilla" d="M16.1 21.3l-.4 1.5c1.4-.2 2.3.3 2.2 1-.1.8-1.3 1.2-3 .9" />
+	<path class="legend" d="M12 7.5v14M20 8l-7.2 7.2" />
+	<path class="legend leg" d="M15.4 13.1l5.1 8.4" />
 </svg>
 
 <style>
@@ -41,13 +38,13 @@
 
 	.legend {
 		fill: none;
-		stroke: var(--accent-2);
-		stroke-width: 2.1;
+		stroke: var(--text);
+		stroke-width: 2.6;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	.cedilla {
-		stroke-width: 1.5;
+	.leg {
+		stroke: var(--accent-2);
 	}
 </style>

@@ -1,9 +1,9 @@
 {
 	"id": "./",
-	"name": "Tuşla",
-	"short_name": "Tuşla",
-	"description": "Türkçe ve İngilizce yazma hızı testi. Reklamsız, hesapsız, çevrimdışı çalışır.",
-	"lang": "tr",
+	"name": "Kibo",
+	"short_name": "Kibo",
+	"description": "Fast, clean typing speed test in dozens of languages. Works offline.",
+	"lang": "en",
 	"dir": "ltr",
 	"start_url": "./",
 	"scope": "./",

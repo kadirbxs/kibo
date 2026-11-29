@@ -1,4 +1,4 @@
-// Tuşla renk takımları ("colourway") — tamamı özgün. Bir tema yalnızca CSS değişkenlerini değiştirir.
+// Kibo renk takımları ("colourway") — tamamı özgün. Bir tema yalnızca CSS değişkenlerini değiştirir.
 // Her takım: bir "plaka" (bg), üzerinde tuş kapakları (surface) ve kapakların alt kenarı
 // (keycapEdge); iki vurgu tonu: accent (mod tuşları, seçili durum) ve accent2 (imleç, rekor, LED).
 // Kontrast kuralları (tests/unit/platform/themes.test.ts doğrular):
@@ -355,7 +355,7 @@ export function themeVars(theme: Theme): Record<string, string> {
 }
 
 /** app.html'deki satır içi betik ilk boyamadan önce bu anahtarı okur (FOUC yok). */
-export const THEME_CACHE_KEY = 'tusla:theme-vars';
+export const THEME_CACHE_KEY = 'kibo:theme-vars';
 
 /** Temayı `:root`'a uygular ve ilk boyama önbelleğine yazar. SSR'de no-op. */
 export function applyTheme(id: string): void {

@@ -1,5 +1,5 @@
 // Prerender sırasında <html lang> özniteliğini sayfanın diline göre yazar.
-// app.html'deki `%tusla.lang%` yer tutucusu burada doldurulur (adapter-static ile çalışır).
+// app.html'deki `%kibo.lang%` / `%kibo.dir%` yer tutucuları burada doldurulur (adapter-static ile çalışır).
 import type { Handle } from '@sveltejs/kit/hooks';
 import { localeFromPath } from '#lib/i18n/index.ts';
 
@@ -11,6 +11,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 				: 'tr'
 			: localeFromPath(event.url.pathname);
 	return resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%tusla.lang%', lang)
+		transformPageChunk: ({ html }) => html.replace('%kibo.lang%', lang).replace('%kibo.dir%', 'ltr')
 	});
 };

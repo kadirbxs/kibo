@@ -1,4 +1,4 @@
-// Ders ilerlemesi — localStorage `tusla:lessons`. Bozuk veride boş ilerleme; SSR'da no-op.
+// Ders ilerlemesi — localStorage `kibo:lessons`. Bozuk veride boş ilerleme; SSR'da no-op.
 import { lessonStars, type Lesson } from '#lib/lessons/index.ts';
 
 export interface LessonProgress {
@@ -12,7 +12,7 @@ export interface LessonProgress {
 
 export type LessonProgressMap = Record<string, LessonProgress>;
 
-export const LESSONS_KEY = 'tusla:lessons';
+export const LESSONS_KEY = 'kibo:lessons';
 
 const num = (v: unknown, min: number, max: number): number | null =>
 	typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : null;

@@ -1,9 +1,8 @@
-// Tuşla uygulama ikonlarını üretir: static/icons/{icon.svg, icon-192.png, icon-512.png,
+// Kibo uygulama ikonlarını üretir: static/icons/{icon.svg, icon-192.png, icon-512.png,
 // maskable-512.png, apple-touch-icon.png}. Çıktılar repoya commitlenir; yalnızca tasarım
 // değiştiğinde `npm run icons` ile yeniden üretin.
 //
-// "ş" harfi sistem yazı tipinden (Segoe UI / Arial / sans-serif) çizilir, ardından resvg ile
-// path'e çevrilir; böylece yayınlanan icon.svg tarayıcının yazı tiplerine bağlı değildir.
+// "k" harfi saf path olarak çizilir (yazı tipine bağımlılık yok).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,10 +17,11 @@ const C = {
 	faceLight: '#353943',
 	edge: '#17191d',
 	legend: '#e8e2d4',
-	accent: '#5aa9b5'
+	accent: '#5aa9b5',
+	leg: '#e2b44b'
 };
 
-/** 512×512 tuval üzerinde keycap (etek + üst yüzey + "ş" + F/J kabartması). */
+/** 512×512 tuval üzerinde keycap (etek + üst yüzey + "k" + F/J kabartması). */
 function keycap() {
 	return `
 	<defs>
@@ -33,7 +33,10 @@ function keycap() {
 	<rect x="40" y="52" width="432" height="424" rx="76" fill="${C.edge}"/>
 	<rect x="82" y="68" width="348" height="330" rx="58" fill="url(#face)"/>
 	<rect x="83.5" y="69.5" width="345" height="327" rx="56.5" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="3"/>
-	<text x="256" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="250" fill="${C.legend}">ş</text>
+	<g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+		<path stroke="${C.legend}" d="M196 120v214M318 128L208 238"/>
+		<path stroke="${C.leg}" d="M248 200l78 128"/>
+	</g>
 	<rect x="222" y="362" width="68" height="10" rx="5" fill="${C.accent}"/>`;
 }
 

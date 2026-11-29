@@ -1,4 +1,4 @@
-// Tuşla yazma motoru — ortak tipler (sözleşme). Değiştirmeden önce docs/architecture.md'yi güncelleyin.
+// Kibo yazma motoru — ortak tipler (sözleşme). Değiştirmeden önce docs/architecture.md'yi güncelleyin.
 
 export type Language = 'tr' | 'en';
 export type Mode = 'time' | 'words' | 'quote' | 'zen' | 'custom' | 'practice';

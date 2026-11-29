@@ -49,7 +49,7 @@
 <header class="chrome">
 	<a class="brand" href={href('/', lang)} aria-label={t.nav.home}>
 		<Logo size={34} />
-		<span class="word" aria-hidden="true">tuşla</span>
+		<span class="word" aria-hidden="true">kibo</span>
 	</a>
 
 	<nav aria-label={t.nav.label}>

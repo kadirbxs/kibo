@@ -42,7 +42,7 @@ function isQuoteData(v: unknown, lang: Language): v is QuoteData {
 }
 
 async function fetchJson(path: string): Promise<unknown> {
-	// asset(): paths.assets ya da paths.base önekini ekler (canlıda /tusla). SvelteKit 3: baştaki / olmadan.
+	// asset(): paths.assets ya da paths.base önekini ekler (canlıda /kibo). SvelteKit 3: baştaki / olmadan.
 	const url = asset(path as Parameters<typeof asset>[0]);
 	let res: Response;
 	try {

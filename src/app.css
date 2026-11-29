@@ -1,4 +1,4 @@
-/* Tuşla — "tuş atölyesi" temel stili.
+/* Kibo — "tuş atölyesi" temel stili.
    Temalar yalnızca renk değişkenlerini değiştirir (src/lib/themes). Ortak tuş kapağı stili
    (.keycap / .btn) ve plaka (.plate) burada; bileşenler bu sınıfları doğrudan kullanabilir. */
 @import './lib/themes/fonts/core.css';

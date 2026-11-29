@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/paths', () => ({
-	asset: (p: string) => '/tusla/' + p.replace(/^\//, '')
+	asset: (p: string) => '/kibo/' + p.replace(/^\//, '')
 }));
 
 import { clearDataCache, loadQuotes, loadWords } from '../../../src/lib/data/loader';
@@ -12,7 +12,7 @@ const staticDir = join(__dirname, '..', '..', '..', 'static');
 
 function fakeFetch(status = 200) {
 	return vi.fn(async (url: string) => {
-		const rel = url.replace(/^\/tusla\//, '');
+		const rel = url.replace(/^\/kibo\//, '');
 		if (status !== 200) return new Response('nope', { status });
 		return new Response(readFileSync(join(staticDir, rel), 'utf8'), { status: 200 });
 	});
@@ -30,7 +30,7 @@ describe('loader', () => {
 		expect(a.words).toHaveLength(200);
 		expect(a).toBe(b);
 		expect(f).toHaveBeenCalledTimes(1);
-		expect(f).toHaveBeenCalledWith('/tusla/words/tr_200.json');
+		expect(f).toHaveBeenCalledWith('/kibo/words/tr_200.json');
 	});
 
 	it('alıntıları yükler', async () => {
@@ -38,7 +38,7 @@ describe('loader', () => {
 		vi.stubGlobal('fetch', f);
 		const q = await loadQuotes('en');
 		expect(q.language).toBe('en');
-		expect(f).toHaveBeenCalledWith('/tusla/quotes/en.json');
+		expect(f).toHaveBeenCalledWith('/kibo/quotes/en.json');
 	});
 
 	it('HTTP hatasında anlamlı Error verir ve önbelleğe almaz', async () => {

@@ -4,10 +4,10 @@ export const tr = {
 	meta: {
 		lang: 'tr',
 		langName: 'Türkçe',
-		siteName: 'Tuşla',
-		title: 'Tuşla — yazma hızı testi',
+		siteName: 'Kibo',
+		title: 'Kibo — yazma hızı testi',
 		description:
-			'Tuşla: Türkçe ve İngilizce yazma hızı testi. Reklamsız, hızlı, F ve Q klavye dostu. Hesap gerekmez.',
+			'Kibo: hızlı ve sade yazma hızı testi. Onlarca dil, F ve Q klavye dostu, hesap gerekmez.',
 		skipToContent: 'İçeriğe geç'
 	},
 	nav: {
@@ -16,17 +16,15 @@ export const tr = {
 		settings: 'ayarlar',
 		about: 'hakkında',
 		privacy: 'gizlilik',
-		home: 'Tuşla ana sayfa',
+		home: 'Kibo ana sayfa',
 		language: 'Dil',
 		switchTo: 'English',
 		switchToLabel: 'Switch to English',
 		commandPalette: 'Komut paleti'
 	},
 	footer: {
-		github: 'GitHub',
-		githubLabel: 'Kaynak kodu GitHub’da',
 		privacy: 'gizlilik',
-		madeWith: 'açık kaynak · reklamsız · hesapsız',
+		madeWith: 'ücretsiz · hesap gerekmez',
 		version: 'sürüm {v}'
 	},
 	modes: {
@@ -314,16 +312,15 @@ export const tr = {
 	},
 	about: {
 		title: 'Hakkında',
-		lead: 'Tuşla, Türkçe ve İngilizce için sakin, hızlı ve reklamsız bir yazma hızı testidir.',
+		lead: 'Kibo, sakin, hızlı ve sade bir yazma hızı testidir.',
 		purposeTitle: 'Amaç',
 		purpose:
-			'Yazma hızını ölçmek kolay; doğru ölçmek ve geliştirmek daha zor. Tuşla, Türkçe’yi birinci sınıf bir dil olarak ele alır: İ/ı ayrımı doğru çalışır, F ve Q klavyeler düşünülerek tasarlanır, Türkçe karakteri olmayan klavyeler için ascii-tolere modu vardır.',
+			'Yazma hızını ölçmek kolay; doğru ölçmek ve geliştirmek daha zor. Kibo, Türkçe’yi birinci sınıf bir dil olarak ele alır: İ/ı ayrımı doğru çalışır, F ve Q klavyeler düşünülerek tasarlanır, Türkçe karakteri olmayan klavyeler için ascii-tolere modu vardır.',
 		measureTitle: 'Nasıl ölçüyoruz?',
 		measure:
 			'wpm, doğru yazılmış kelimelerin karakterleri (aradaki boşluklar dahil) ÷ 5 ÷ dakikadır. raw, silinenler dahil basılan tüm tuşlardır. Doğruluk, doğru tuş vuruşlarının oranıdır. Tutarlılık, saniyelik hızındaki dalgalanmanın ne kadar az olduğunu gösterir.',
-		openSourceTitle: 'Açık kaynak',
-		openSource:
-			'Tuşla’nın kaynak kodu açıktır; hata bildirimleri ve katkılar GitHub’da memnuniyetle karşılanır.',
+		openSourceTitle: 'Geri bildirim',
+		openSource: 'Öneri ve hata bildirimlerin Kibo’yu geliştirmemize yardım eder.',
 		creditsTitle: 'Atıflar',
 		credits: [
 			'Arayüz: SvelteKit ve Svelte (MIT).',
@@ -350,7 +347,7 @@ export const tr = {
 			'Şu anda hiçbir analitik aracı, reklam ya da takip çerezi kullanılmıyor. İleride eklenirse çerezsiz ve kişisel veri toplamayan bir araç seçilecek ve bu sayfa güncellenecektir.',
 		controlTitle: 'Kontrol sende',
 		control:
-			'Ayarlar sayfasından geçmişini JSON olarak dışa aktarabilir veya tamamen silebilirsin. Tarayıcı verilerini temizlemek de tüm Tuşla verisini siler.',
+			'Ayarlar sayfasından geçmişini JSON olarak dışa aktarabilir veya tamamen silebilirsin. Tarayıcı verilerini temizlemek de tüm Kibo verisini siler.',
 		lawTitle: 'KVKK ve GDPR',
 		law: 'Hesapsız kullanımda kişisel veri işlemiyor ve aktarmıyoruz; veriler yalnızca senin cihazında, senin kontrolünde durur. İleride isteğe bağlı hesaplar eklendiğinde veriler AB bölgesinde barındırılacak, KVKK ve GDPR kapsamındaki erişim, düzeltme ve silme hakların için bu sayfada ayrıntılı bilgi verilecektir.',
 		updated: 'Son güncelleme: {date}'
@@ -371,8 +368,8 @@ export const tr = {
 		failed: 'İşlem tamamlanamadı.',
 		percent: '%{n}',
 		failedBadge: 'başarısız',
-		shareTitle: 'Tuşla sonucum',
-		text: 'Tuşla’da {wpm} wpm, {acc} doğruluk ({mode}). Sen kaç yazıyorsun? {url}'
+		shareTitle: 'Kibo sonucum',
+		text: 'Kibo’da {wpm} wpm, {acc} doğruluk ({mode}). Sen kaç yazıyorsun? {url}'
 	},
 	pwa: {
 		updateReady: 'Yeni sürüm hazır',
@@ -389,7 +386,7 @@ export const tr = {
 			about: 'Hakkında',
 			privacy: 'Gizlilik'
 		},
-		footerNote: 'Açık kaynak, reklamsız, hesap gerektirmez.',
+		footerNote: 'Ücretsiz, hesap gerektirmez.',
 		notifications: 'Bildirimler',
 		dismiss: 'Bildirimi kapat',
 		paletteHint: 'Oklarla gez, enter ile seç, esc ile kapat.',
@@ -461,9 +458,9 @@ export const tr = {
 	},
 	lessons: {
 		title: 'Dersler',
-		metaTitle: 'Dokunarak yazma dersleri — Tuşla',
+		metaTitle: 'Dokunarak yazma dersleri — Kibo',
 		metaDescription:
-			'Türkçe F, Türkçe Q ve İngilizce klavye için adım adım dokunarak yazma dersleri. Ücretsiz, reklamsız, hesap gerektirmez.',
+			'Türkçe F, Türkçe Q ve İngilizce klavye için adım adım dokunarak yazma dersleri. Ücretsiz, hesap gerektirmez.',
 		lead: 'Dokunarak yazmayı adım adım öğren: önce ana sıra, sonra üst ve alt sıralar, en sonda büyük harf, noktalama ve rakamlar.',
 		layoutLabel: 'Klavye düzeni',
 		groups: {
@@ -513,7 +510,7 @@ export const tr = {
 	resultTabs: {
 		label: 'Sonuç görünümü',
 		summary: 'Özet',
-		keys: 'Tuşlar',
+		keys: 'Kibor',
 		replay: 'Tekrar izle',
 		share: 'Paylaş'
 	},
@@ -567,7 +564,7 @@ export const tr = {
 		pbDate: 'tarih',
 		pbEmpty:
 			'Süre, kelime ya da alıntı modunda bir test bitirdiğinde rekorların burada listelenir.',
-		keysTitle: 'Tuşlar',
+		keysTitle: 'Kibor',
 		keysDesc: 'Son testlerinden biriken, zamanla eskiyen tuş verisi.',
 		keysLanguage: 'Tuş verisinin dili',
 		weakTitle: 'Zayıf tuşlar',
@@ -624,7 +621,7 @@ export const tr = {
 		importDesc:
 			'Daha önce dışa aktardığın JSON dosyasını ekle. Zaten kayıtlı olan sonuçlar ikinci kez eklenmez.',
 		imported: '{added} sonuç eklendi, {duplicates} tekrar atlandı, {invalid} geçersiz kayıt.',
-		importFailed: 'Dosya okunamadı. Tuşla’dan dışa aktarılmış bir JSON dosyası seç.',
+		importFailed: 'Dosya okunamadı. Kibo’dan dışa aktarılmış bir JSON dosyası seç.',
 		clearKeys: 'tuş verisini temizle',
 		clearKeysDesc:
 			'Zayıf tuş, ikili ve kaçırılan kelime kayıtlarını sil. Test geçmişin olduğu gibi kalır.',

@@ -85,8 +85,8 @@
 	});
 </script>
 
-<section class="result" aria-labelledby="tusla-result-title" tabindex="-1" bind:this={root}>
-	<h2 id="tusla-result-title" class="visually-hidden">{t.result.title}</h2>
+<section class="result" aria-labelledby="kibo-result-title" tabindex="-1" bind:this={root}>
+	<h2 id="kibo-result-title" class="visually-hidden">{t.result.title}</h2>
 
 	<div class="top">
 		<div class="hero">

@@ -75,7 +75,7 @@ describe('share/format', () => {
 	});
 
 	it('shareText kısa ve URL içerir', () => {
-		const url = 'https://kadirbxs.github.io/tusla/';
+		const url = 'https://kadirbxs.github.io/kibo/';
 		const txt = shareText(makeResult(), tr, url);
 		expect(txt).toContain('87 wpm');
 		expect(txt).toContain('%97');
@@ -88,12 +88,12 @@ describe('share/format', () => {
 	});
 
 	it('shareFilename', () => {
-		expect(shareFilename(makeResult())).toBe('tusla-87wpm.png');
-		expect(shareFilename(makeResult({ wpm: -3 }))).toBe('tusla-0wpm.png');
+		expect(shareFilename(makeResult())).toBe('kibo-87wpm.png');
+		expect(shareFilename(makeResult({ wpm: -3 }))).toBe('kibo-0wpm.png');
 	});
 
 	it('displayUrl', () => {
-		expect(displayUrl('https://kadirbxs.github.io/tusla/en/')).toBe('kadirbxs.github.io/tusla/en');
+		expect(displayUrl('https://kadirbxs.github.io/kibo/en/')).toBe('kadirbxs.github.io/kibo/en');
 		expect(displayUrl('http://localhost:5173/')).toBe('localhost:5173');
 	});
 
@@ -127,7 +127,7 @@ describe('PWA manifest ve ikonlar', () => {
 	const manifest = JSON.parse(readFileSync('static/manifest.webmanifest', 'utf8'));
 
 	it('manifest göreli ve kurulabilir', () => {
-		expect(manifest.name).toBe('Tuşla');
+		expect(manifest.name).toBe('Kibo');
 		expect(manifest.start_url).toBe('./');
 		expect(manifest.scope).toBe('./');
 		expect(manifest.display).toBe('standalone');

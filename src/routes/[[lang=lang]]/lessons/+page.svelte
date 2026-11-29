@@ -23,7 +23,7 @@
 	const t = $derived(getT(lang));
 	const L = $derived(t.lessons);
 
-	const LAYOUT_KEY = 'tusla:lesson-layout';
+	const LAYOUT_KEY = 'kibo:lesson-layout';
 
 	let chosen = $state<KeyboardLayout | null>(null);
 	let progress = $state<LessonProgressMap>({});

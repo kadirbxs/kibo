@@ -1,4 +1,4 @@
-// Dil başına birikmiş tuş / bigram istatistiği — IndexedDB (ayrı veritabanı `tusla-keystats`).
+// Dil başına birikmiş tuş / bigram istatistiği — IndexedDB (ayrı veritabanı `tusla-keystats` — eski ad, veri kaybı olmasın diye korunur).
 // Her kaydedilen sonuçta sönümlü olarak güncellenir; geçmiş baştan taranmaz.
 // SSR / IndexedDB'siz ortamda güvenli no-op (null döner).
 import { clear, createStore, get, set, type UseStore } from 'idb-keyval';

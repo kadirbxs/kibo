@@ -17,7 +17,7 @@
 	let { lang }: { lang: Language } = $props();
 	const t = $derived(getT(lang));
 
-	const REACHED_KEY = 'tusla:goal-reached';
+	const REACHED_KEY = 'kibo:goal-reached';
 	const R = 7;
 	const C = 2 * Math.PI * R;
 

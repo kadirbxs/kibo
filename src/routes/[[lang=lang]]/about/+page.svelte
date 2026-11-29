@@ -25,7 +25,7 @@
 	<h2>{a.openSourceTitle}</h2>
 	<p>
 		{a.openSource}
-		<a href="https://github.com/kadirbxs/tusla" rel="noopener">github.com/kadirbxs/tusla</a>
+		<a href="https://github.com/kadirbxs/kibo/issues" rel="noopener">GitHub Issues</a>
 	</p>
 
 	<h2>{a.creditsTitle}</h2>

@@ -8,7 +8,10 @@ let store: UseStore | null | undefined;
 function getStore(): UseStore | null {
 	if (store !== undefined) return store;
 	try {
-		store = typeof indexedDB === 'undefined' ? null : createStore('tusla', 'results');
+		store =
+			typeof indexedDB === 'undefined'
+				? null
+				: createStore('tusla', 'results'); /* eski IDB adı korunur: kullanıcı verisi kaybolmasın */
 	} catch {
 		store = null;
 	}
@@ -113,7 +116,7 @@ export async function clearHistory(): Promise<void> {
 export async function exportHistory(): Promise<string> {
 	const results = await listResults();
 	return JSON.stringify(
-		{ app: 'tusla', version: 1, exportedAt: new Date().toISOString(), results },
+		{ app: 'kibo', version: 1, exportedAt: new Date().toISOString(), results },
 		null,
 		2
 	);
