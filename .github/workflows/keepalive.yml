@@ -1,0 +1,31 @@
+name: Supabase keepalive
+
+# Ücretsiz katman 7 gün istek almayan projeyi duraklatır. Haftada iki kez gerçek bir tabloyu
+# (herkese açık `badges`) anon anahtarla REST üzerinden sorgular. Sırlar yoksa atlanır.
+# Not: GitHub, 60 gün commit olmayan depoda zamanlanmış iş akışlarını kapatır (docs/supabase.md).
+on:
+  schedule:
+    - cron: '23 6 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Query a real table
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Supabase secrets are not configured; skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o /tmp/out.json -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/badges?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "HTTP $status"; cat /tmp/out.json; echo
+          test "$status" = "200"

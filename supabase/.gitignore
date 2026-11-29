@@ -1,0 +1,7 @@
+# Supabase CLI yerel durumu
+.branches
+.temp
+.env
+.env.*
+# vendor-engine.mjs çıktısı (deploy öncesi üretilir; kaynak src/lib)
+functions/_shared/vendor/
