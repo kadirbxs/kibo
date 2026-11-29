@@ -71,7 +71,7 @@ async function ensureFonts(): Promise<void> {
 
 type Ctx = CanvasRenderingContext2D;
 
-function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
 	const rr = Math.min(r, w / 2, h / 2);
 	ctx.beginPath();
 	ctx.moveTo(x + rr, y);
@@ -82,7 +82,7 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
 	ctx.closePath();
 }
 
-interface Box {
+export interface Box {
 	x: number;
 	y: number;
 	w: number;
@@ -93,7 +93,7 @@ interface Box {
  * Keycap çizer: koyu etek (alt kısmı daha kalın → derinlik) + hafif degrade üst yüzey.
  * Üst yüzeyin kutusunu döndürür.
  */
-function keycap(ctx: Ctx, b: Box, c: CardColors, depth = 14, radius = 22): Box {
+export function keycap(ctx: Ctx, b: Box, c: CardColors, depth = 14, radius = 22): Box {
 	roundRect(ctx, b.x, b.y, b.w, b.h + depth, radius);
 	ctx.fillStyle = c.edge;
 	ctx.fill();
